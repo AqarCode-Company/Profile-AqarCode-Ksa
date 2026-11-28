@@ -48,7 +48,7 @@ export function SiteNav() {
             : "text-onmedia bg-transparent",
         )}
       >
-        <a href="#top" className="flex min-w-0 items-center gap-2.5">
+        <a href="#top" className="flex min-h-11 min-w-0 items-center">
           <BrandLockup size="sm" withMark />
         </a>
 
