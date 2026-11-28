@@ -1,11 +1,13 @@
 import { useState } from "react";
 
 import { SectionHeader } from "@/components/shared/SectionHeader";
+import { useI18n } from "@/i18n/use-i18n";
 
-import { roles } from "./content";
 import { RoleCard } from "./RoleCard";
 
 export function Experience() {
+  const { t } = useI18n();
+  const copy = t.experience;
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
@@ -16,21 +18,21 @@ export function Experience() {
       />
       <div className="relative mx-auto max-w-6xl">
         <SectionHeader
-          index="03"
-          eyebrow="Track record"
-          title="Where I've delivered"
-          lede="Two chapters, one throughline: property systems that stay fast, isolated and observable while the business grows around them."
+          index={copy.index}
+          eyebrow={copy.eyebrow}
+          title={copy.title}
+          lede={copy.lede}
           aside={
-            <div className="hairline rounded-2xl px-5 py-4 text-right">
-              <p className="figure text-3xl">4+</p>
-              <p className="eyebrow mt-1">Years in production</p>
+            <div className="hairline rounded-2xl px-5 py-4 text-end">
+              <p className="figure text-3xl">{copy.years}</p>
+              <p className="eyebrow mt-1">{copy.yearsLabel}</p>
             </div>
           }
         />
 
-        <div className="spine relative mt-10 sm:mt-12 pl-6 sm:pl-10">
+        <div className="spine relative mt-10 sm:mt-12 ps-6 sm:ps-10">
           <div className="space-y-6">
-            {roles.map((role, index) => (
+            {copy.roles.map((role, index) => (
               <RoleCard
                 key={role.company}
                 role={role}

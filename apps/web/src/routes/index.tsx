@@ -1,9 +1,11 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-import { createPageMeta } from "@/app/config/seo";
-import { HomePage } from "@/app/layouts/HomePage";
+import { detectInitialLocale } from "@/i18n/detect.functions";
 
+/** `/` is a negotiation-only entry point; content always lives at `/en` or `/ar`. */
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: createPageMeta() }),
-  component: HomePage,
+  loader: async () => {
+    const locale = await detectInitialLocale();
+    throw redirect({ to: "/$locale", params: { locale }, replace: true });
+  },
 });

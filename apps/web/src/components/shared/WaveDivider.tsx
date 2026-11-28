@@ -34,7 +34,7 @@ export function WaveDivider({ position = "bottom", className = "" }: WaveDivider
     >
       {/* Back swell: softer, drifts the other way, feathered + blurred so it
           blends into the front layer without a clipped hard edge. */}
-      <span className="wave-drift-slow absolute inset-y-0 left-0 flex w-[200%] opacity-30 blur-[1.5px]">
+      <span className="wave-drift-slow absolute inset-y-0 start-0 flex w-[200%] opacity-30 blur-[1.5px]">
         <svg
           className="h-full w-1/2 shrink-0"
           viewBox={`0 0 1440 ${VIEW_H}`}
@@ -55,7 +55,7 @@ export function WaveDivider({ position = "bottom", className = "" }: WaveDivider
 
       {/* Front swell: solid edge that meets the adjacent section.
           No hard translate offset — the back layer feathers behind it. */}
-      <span className="wave-drift absolute inset-y-0 left-0 flex w-[200%]">
+      <span className="wave-drift absolute inset-y-0 start-0 flex w-[200%]">
         <svg
           className="h-full w-1/2 shrink-0"
           viewBox={`0 0 1440 ${VIEW_H}`}

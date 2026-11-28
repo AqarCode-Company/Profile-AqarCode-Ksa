@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { THEME_STORAGE_KEY } from "@/app/config/theme";
+import { useI18n } from "@/i18n/use-i18n";
 import { cn } from "@/utils/cn";
 
 type Theme = "light" | "dark";
@@ -16,6 +17,7 @@ function apply(theme: Theme) {
 }
 
 export function ThemeToggle({ className }: { className?: string }) {
+  const { t } = useI18n();
   const [theme, setTheme] = useState<Theme>("light");
   const [mounted, setMounted] = useState(false);
   const themeRef = useRef<Theme>("light");
@@ -99,9 +101,9 @@ export function ThemeToggle({ className }: { className?: string }) {
       ref={buttonRef}
       type="button"
       onClick={toggle}
-      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      aria-label={isDark ? t.theme.toLight : t.theme.toDark}
       aria-pressed={isDark}
-      title={isDark ? "Light mode" : "Dark mode"}
+      title={isDark ? t.theme.light : t.theme.dark}
       className={cn(
         "group relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-full border border-border bg-card/70 backdrop-blur-md transition-[transform,background-color,border-color] duration-300 hover:-translate-y-0.5 hover:border-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
         className,

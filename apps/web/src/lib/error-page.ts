@@ -1,12 +1,22 @@
-export function renderErrorPage(): string {
+import { getDictionary, negotiateLocale, type Locale } from "@/i18n";
+
+/**
+ * Last-resort HTML for failures that happen before React can render a route.
+ * It is deliberately self-contained and localized from the request header.
+ */
+export function renderErrorPage(locale: Locale = "en"): string {
+  const copy = getDictionary(locale).errors;
+  const dir = locale === "ar" ? "rtl" : "ltr";
+
   return `<!doctype html>
-<html lang="en">
+<html lang="${locale}" dir="${dir}">
   <head>
     <meta charset="utf-8" />
-    <title>This page didn't load</title>
+    <title>${copy.errorTitle}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>
       body { font: 15px/1.5 system-ui, -apple-system, sans-serif; background: #fafafa; color: #111; display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 1.5rem; }
+      [dir="rtl"] body { font-family: "Readex Pro Variable", system-ui, sans-serif; }
       .card { max-width: 28rem; width: 100%; text-align: center; padding: 2rem; }
       h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
       p { color: #4b5563; margin: 0 0 1.5rem; }
@@ -18,13 +28,18 @@ export function renderErrorPage(): string {
   </head>
   <body>
     <div class="card">
-      <h1>This page didn't load</h1>
-      <p>Something went wrong on our end. You can try refreshing or head back home.</p>
+      <h1>${copy.errorTitle}</h1>
+      <p>${copy.errorBody}</p>
       <div class="actions">
-        <button class="primary" onclick="location.reload()">Try again</button>
-        <a class="secondary" href="/">Go home</a>
+        <button class="primary" onclick="location.reload()">${copy.retry}</button>
+        <a class="secondary" href="/${locale}">${copy.goHome}</a>
       </div>
     </div>
   </body>
 </html>`;
+}
+
+/** Convenience for server entrypoints that already hold the incoming Request. */
+export function renderErrorPageForRequest(request: Request): string {
+  return renderErrorPage(negotiateLocale(request.headers.get("accept-language")));
 }

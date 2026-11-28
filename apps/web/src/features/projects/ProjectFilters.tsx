@@ -1,3 +1,4 @@
+import { useI18n } from "@/i18n/use-i18n";
 import { cn } from "@/utils/cn";
 
 import { projectFilters, type ProjectFilter } from "./types";
@@ -9,10 +10,15 @@ export function ProjectFilters({
   active: ProjectFilter;
   onSelect: (filter: ProjectFilter) => void;
 }) {
+  const { t } = useI18n();
+
+  const label = (filter: ProjectFilter) =>
+    filter === "all" ? t.projects.all : t.projects.categories[filter];
+
   return (
     <div
       role="group"
-      aria-label="Filter projects by domain"
+      aria-label={t.projects.filterAria}
       className="flex flex-wrap gap-2 md:max-w-[15rem] md:justify-end"
     >
       {projectFilters.map((filter) => (
@@ -28,7 +34,7 @@ export function ProjectFilters({
               : "hairline text-muted-foreground hover:bg-secondary hover:text-foreground",
           )}
         >
-          {filter}
+          {label(filter)}
         </button>
       ))}
     </div>

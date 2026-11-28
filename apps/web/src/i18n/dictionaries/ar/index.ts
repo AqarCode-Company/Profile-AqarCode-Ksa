@@ -1,0 +1,32 @@
+import type { Dictionary } from "../en";
+
+import { about } from "./about";
+import { contact } from "./contact";
+import { errors } from "./errors";
+import { expertise } from "./expertise";
+import { experience } from "./experience";
+import { footer } from "./footer";
+import { hero } from "./hero";
+import { impact } from "./impact";
+import { language } from "./language";
+import { meta } from "./meta";
+import { nav } from "./navigation";
+import { projects } from "./projects";
+import { theme } from "./theme";
+
+/** Every section is checked against English at compile time — no silent drift. */
+export const ar: Dictionary = {
+  meta,
+  nav,
+  language,
+  theme,
+  hero,
+  impact,
+  projects,
+  expertise,
+  experience,
+  about,
+  contact,
+  footer,
+  errors,
+};

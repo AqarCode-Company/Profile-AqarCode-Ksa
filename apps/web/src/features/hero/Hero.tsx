@@ -1,17 +1,19 @@
 import { ArrowUpRight } from "lucide-react";
 
 import heroEstate from "@/assets/hero-estate.jpg";
-
-import { heroStats, wordmark } from "./content";
+import { useI18n } from "@/i18n/use-i18n";
 
 export function Hero() {
+  const { t } = useI18n();
+  const copy = t.hero;
+
   return (
     <section id="top" className="relative px-2 pt-2 sm:px-3 sm:pt-3">
       <div className="relative isolate overflow-hidden rounded-3xl">
         {/* Backdrop */}
         <img
           src={heroEstate}
-          alt="Modern luxury villa at golden hour with reflecting pool"
+          alt={copy.imageAlt}
           width={1536}
           height={1024}
           className="hero-media parallax-media absolute inset-0 size-full object-cover"
@@ -31,40 +33,40 @@ export function Hero() {
                 className="hero-in text-[0.62rem] tracking-[0.22em] uppercase text-onmedia/80"
                 style={{ "--d": "80ms" } as React.CSSProperties}
               >
-                Since 2021
+                {copy.since}
               </p>
               <h1
                 className="hero-in mt-3 max-w-xl font-display text-3xl leading-[1.06] uppercase sm:text-5xl"
                 style={{ "--d": "180ms" } as React.CSSProperties}
               >
-                Engineering the platforms that move real estate
+                {copy.title}
               </h1>
               <p
                 className="hero-in mt-4 max-w-xs text-xs leading-relaxed text-onmedia/85"
                 style={{ "--d": "300ms" } as React.CSSProperties}
               >
-                I'm Mostafa Samir — senior full stack engineer building listing portals,
-                multi-tenant brokerage platforms and property intelligence on .NET 8.
+                {copy.intro}
               </p>
             </div>
 
             <p
-              className="hero-in hidden max-w-[9rem] text-right text-[0.62rem] leading-relaxed tracking-[0.14em] uppercase text-onmedia/80 sm:block"
+              className="hero-in hidden max-w-[9rem] text-end text-[0.62rem] leading-relaxed tracking-[0.14em] uppercase text-onmedia/80 sm:block"
               style={{ "--d": "380ms" } as React.CSSProperties}
             >
-              Step Into The
-              <br />
-              Future Of
-              <br />
-              PropTech
+              {copy.aside.map((line, i) => (
+                <span key={line}>
+                  {i > 0 ? <br /> : null}
+                  {line}
+                </span>
+              ))}
             </p>
           </div>
 
           {/* Giant wordmark + glass stat cards */}
           <div className="relative">
-            <div className="overflow-hidden sm:pr-60 lg:pr-64">
+            <div className="overflow-hidden sm:pe-60 lg:pe-64">
               <p className="pointer-events-none flex flex-wrap gap-x-[0.22em] font-display text-[clamp(2.6rem,12.5vw,10.5rem)] leading-[0.86] tracking-[-0.02em] uppercase">
-                {wordmark.map((word, i) => (
+                {copy.wordmark.map((word, i) => (
                   <span
                     key={word}
                     className="hero-word"
@@ -76,10 +78,10 @@ export function Hero() {
               </p>
             </div>
 
-            <div className="mt-6 flex flex-col items-stretch gap-3 sm:absolute sm:top-1/2 sm:right-0 sm:mt-0 sm:-translate-y-1/3 sm:items-end">
-              {heroStats.map((s, i) => (
+            <div className="mt-6 flex flex-col items-stretch gap-3 sm:absolute sm:top-1/2 sm:end-0 sm:mt-0 sm:-translate-y-1/3 sm:items-end">
+              {copy.stats.map((s, i) => (
                 <div
-                  key={s.value}
+                  key={s.label}
                   className="hero-in group w-full rounded-2xl border border-onmedia/20 bg-scrim/45 p-5 backdrop-blur-md transition-[transform,background-color,border-color] duration-500 ease-out hover:-translate-y-1 hover:border-onmedia/35 hover:bg-scrim/60 sm:w-56"
                   style={{ "--d": `${640 + i * 140}ms` } as React.CSSProperties}
                 >
@@ -103,27 +105,27 @@ export function Hero() {
               className="hero-in max-w-[10rem] text-[0.62rem] leading-relaxed tracking-[0.14em] uppercase text-onmedia/80"
               style={{ "--d": "820ms" } as React.CSSProperties}
             >
-              I Build Speed, Security And Scale Into Every Property Platform
+              {copy.bottom}
             </p>
 
             <a
               href="#portfolio"
-              className="hero-in group focus-visible:ring-onmedia/70 inline-flex items-center gap-4 rounded-full border border-onmedia/20 bg-scrim/55 py-2 pr-2 pl-6 backdrop-blur-md transition-colors duration-300 outline-none hover:bg-scrim/75 focus-visible:ring-2 focus-visible:ring-offset-0"
+              className="hero-in group focus-visible:ring-onmedia/70 inline-flex items-center gap-4 rounded-full border border-onmedia/20 bg-scrim/55 py-2 pe-2 ps-6 backdrop-blur-md transition-colors duration-300 outline-none hover:bg-scrim/75 focus-visible:ring-2 focus-visible:ring-offset-0"
               style={{ "--d": "900ms" } as React.CSSProperties}
             >
               <span className="text-[0.7rem] font-medium tracking-[0.18em] uppercase">
-                Discover more
+                {copy.discover}
               </span>
               <span className="grid size-9 place-items-center rounded-full bg-onmedia text-scrim transition-transform duration-500 ease-out group-hover:rotate-45 group-active:scale-90">
-                <ArrowUpRight className="size-4" />
+                <ArrowUpRight className="size-4" aria-hidden="true" />
               </span>
             </a>
 
             <p
-              className="hero-in hidden max-w-[9rem] text-right text-[0.62rem] leading-relaxed tracking-[0.14em] uppercase text-onmedia/80 sm:block"
+              className="hero-in hidden max-w-[9rem] text-end text-[0.62rem] leading-relaxed tracking-[0.14em] uppercase text-onmedia/80 sm:block"
               style={{ "--d": "980ms" } as React.CSSProperties}
             >
-              Available Worldwide · Tanta, Egypt
+              {copy.availability}
             </p>
           </div>
         </div>

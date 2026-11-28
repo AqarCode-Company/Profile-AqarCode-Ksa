@@ -2,9 +2,11 @@ import { ChevronDown } from "lucide-react";
 
 import { Reveal } from "@/components/shared/Reveal";
 import { SpotlightCard } from "@/components/shared/SpotlightCard";
+import { useI18n } from "@/i18n/use-i18n";
+import type { Dictionary } from "@/i18n";
 import { cn } from "@/utils/cn";
 
-import type { ExperienceRole } from "./content";
+type ExperienceRole = Dictionary["experience"]["roles"][number];
 
 export function RoleCard({
   role,
@@ -17,6 +19,7 @@ export function RoleCard({
   isOpen: boolean;
   onToggle: () => void;
 }) {
+  const { t } = useI18n();
   const panelId = `experience-panel-${index}`;
 
   return (
@@ -27,11 +30,11 @@ export function RoleCard({
       >
         <span
           aria-hidden="true"
-          className="absolute -left-6 top-11 hidden h-px w-6 bg-[var(--edge-seam)] sm:-left-10 sm:block sm:w-10"
+          className="absolute -start-6 top-11 hidden h-px w-6 bg-[var(--edge-seam)] sm:-start-10 sm:block sm:w-10"
         />
         <span
           aria-hidden="true"
-          className="absolute -left-[1.7rem] top-[2.6rem] size-2.5 rounded-full bg-accent ring-4 ring-background sm:-left-[2.95rem]"
+          className="absolute -start-[1.7rem] top-[2.6rem] size-2.5 rounded-full bg-accent ring-4 ring-background sm:-start-[2.95rem]"
         />
 
         <h3 className="sr-only">{role.role}</h3>
@@ -40,7 +43,7 @@ export function RoleCard({
           onClick={onToggle}
           aria-expanded={isOpen}
           aria-controls={panelId}
-          className="group flex w-full flex-wrap items-start justify-between gap-x-8 gap-y-4 text-left"
+          className="group flex w-full flex-wrap items-start justify-between gap-x-8 gap-y-4 text-start"
         >
           <span className="block min-w-0">
             <span className="flex flex-wrap items-center gap-3">
@@ -56,13 +59,14 @@ export function RoleCard({
           </span>
 
           <span className="flex items-start gap-5">
-            <span className="figure block text-sm text-muted-foreground sm:text-right">
+            <span className="figure block text-sm text-muted-foreground sm:text-end">
               {role.period}
               <span className="mt-1 block text-xs uppercase tracking-[0.18em]">{role.place}</span>
             </span>
             <span className="hairline grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors group-hover:text-accent">
               <ChevronDown
                 className={cn("size-4 transition-transform duration-300", isOpen && "rotate-180")}
+                aria-hidden="true"
               />
             </span>
           </span>
@@ -76,7 +80,7 @@ export function RoleCard({
               <p className="eyebrow mt-1">{metric.label}</p>
             </div>
           ))}
-          <div className="ml-auto flex flex-wrap gap-2">
+          <div className="ms-auto flex flex-wrap gap-2">
             {role.stack.map((technology) => (
               <span
                 key={technology}
@@ -99,7 +103,7 @@ export function RoleCard({
         >
           <div className="overflow-hidden">
             <div className="border-t border-[var(--edge-line)] pt-6">
-              <p className="eyebrow">Highlights</p>
+              <p className="eyebrow">{t.experience.highlights}</p>
               <ul className="mt-4 grid gap-4 sm:grid-cols-2">
                 {role.points.map((point) => (
                   <li

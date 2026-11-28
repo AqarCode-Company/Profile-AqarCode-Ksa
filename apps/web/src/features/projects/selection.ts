@@ -15,7 +15,7 @@ export function selectProjects(
   pageSize: number,
 ): ProjectSelection {
   const filtered =
-    active === "All" ? projects : projects.filter((project) => project.category === active);
+    active === "all" ? projects : projects.filter((project) => project.category === active);
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const current = Math.min(Math.max(requestedPage, 1), pageCount);
   const visible = filtered.slice((current - 1) * pageSize, current * pageSize);

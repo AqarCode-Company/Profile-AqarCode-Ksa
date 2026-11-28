@@ -5,7 +5,7 @@ import { selectProjects } from "./selection";
 import { projectFilters, type ProjectFilter } from "./types";
 
 export function useProjectFilters() {
-  const [active, setActive] = useState<ProjectFilter>("All");
+  const [active, setActive] = useState<ProjectFilter>("all");
   const [page, setPage] = useState(1);
 
   const { current, pageCount, visible } = useMemo(

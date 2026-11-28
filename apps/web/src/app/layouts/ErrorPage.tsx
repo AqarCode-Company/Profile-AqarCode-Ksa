@@ -1,12 +1,13 @@
-import { useRouter } from "@tanstack/react-router";
-import type { ErrorComponentProps } from "@tanstack/react-router";
+import { Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { useEffect } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/i18n/use-i18n";
 import { reportApplicationError } from "@/lib/error-reporting";
 
 export function ErrorPage({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
+  const { locale, t } = useI18n();
 
   useEffect(() => {
     reportApplicationError(error, { boundary: "root_error_component" });
@@ -16,11 +17,9 @@ export function ErrorPage({ error, reset }: ErrorComponentProps) {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn&apos;t load
+          {t.errors.errorTitle}
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{t.errors.errorBody}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <Button
             type="button"
@@ -29,10 +28,12 @@ export function ErrorPage({ error, reset }: ErrorComponentProps) {
               reset();
             }}
           >
-            Try again
+            {t.errors.retry}
           </Button>
           <Button asChild variant="outline">
-            <a href="/">Go home</a>
+            <Link to="/$locale" params={{ locale }}>
+              {t.errors.goHome}
+            </Link>
           </Button>
         </div>
       </div>

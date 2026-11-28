@@ -1,0 +1,15 @@
+export const nav = {
+  main: "Primary",
+  name: "Mostafa Samir",
+  role: "PropTech Engineering",
+  portfolio: "Work",
+  expertise: "Approach",
+  trackRecord: "Journey",
+  about: "About",
+  contact: "Contact",
+  cta: "Start a project",
+  openMenu: "Open menu",
+  closeMenu: "Close menu",
+  footer: "Footer",
+  backToTop: "Back to top",
+};

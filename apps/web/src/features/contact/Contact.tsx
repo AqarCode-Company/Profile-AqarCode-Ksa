@@ -1,8 +1,12 @@
 import { Reveal } from "@/components/shared/Reveal";
+import { useI18n } from "@/i18n/use-i18n";
 
-import { contactChannels, contactEmailHref, contactPhoneHref, engagements } from "./content";
+import { contactChannels, contactEmailHref, contactPhoneHref } from "./content";
 
 export function Contact() {
+  const { t } = useI18n();
+  const copy = t.contact;
+
   return (
     <section id="contact" className="px-4 pb-14 sm:pb-20">
       <div className="mx-auto max-w-6xl">
@@ -12,44 +16,38 @@ export function Contact() {
               aria-hidden="true"
               className="grid-paper-lg pointer-events-none absolute inset-0 opacity-50"
             />
-            <div className="float-soft pointer-events-none absolute -right-16 -top-16 size-72 rounded-full bg-accent/25 blur-3xl" />
+            <div className="float-soft pointer-events-none absolute -end-16 -top-16 size-72 rounded-full bg-accent/25 blur-3xl" />
 
             <div className="relative grid gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
               <div className="max-w-2xl">
                 <div className="flex flex-wrap items-center gap-4">
-                  <p className="eyebrow !text-primary-foreground/60">Contact</p>
+                  <p className="eyebrow !text-primary-foreground/60">{copy.eyebrow}</p>
                   <span className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/20 px-3 py-1 text-[0.68rem] uppercase tracking-[0.16em] text-primary-foreground/75">
                     <span className="relative flex size-1.5">
                       <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-70" />
                       <span className="relative inline-flex size-1.5 rounded-full bg-accent" />
                     </span>
-                    Available for Q3 projects
+                    {copy.availability}
                   </span>
                 </div>
-                <h2 className="mt-5 text-balance text-4xl sm:text-5xl">
-                  Have a property platform to build or rescue?
-                </h2>
-                <p className="mt-5 leading-relaxed text-primary-foreground/70">
-                  Property portals, brokerage back-offices, smart-building dashboards or a listings
-                  frontend that needs to load in under a second — tell me the problem and I&apos;ll
-                  map the architecture.
-                </p>
+                <h2 className="mt-5 text-balance text-4xl sm:text-5xl">{copy.title}</h2>
+                <p className="mt-5 leading-relaxed text-primary-foreground/70">{copy.body}</p>
                 <div className="mt-9 flex flex-wrap items-center gap-4">
                   <a
                     href={contactEmailHref}
                     className="sheen inline-flex rounded-full bg-accent px-8 py-4 text-sm font-medium text-accent-foreground transition-transform duration-300 hover:-translate-y-0.5"
                   >
-                    Send a brief
+                    {copy.primaryCta}
                   </a>
                   <a
                     href={contactPhoneHref}
                     className="inline-flex rounded-full border border-primary-foreground/25 px-7 py-4 text-sm transition-colors duration-300 hover:border-accent hover:text-accent"
                   >
-                    Book a call
+                    {copy.secondaryCta}
                   </a>
                 </div>
                 <p className="mt-5 text-xs uppercase tracking-[0.18em] text-primary-foreground/45">
-                  Replies within one business day
+                  {copy.replyNote}
                 </p>
               </div>
 
@@ -58,7 +56,7 @@ export function Contact() {
                 stagger={90}
                 className="divide-y divide-primary-foreground/15 border-y border-primary-foreground/15 lg:mt-2"
               >
-                {engagements.map((e) => (
+                {copy.engagements.map((e) => (
                   <li key={e.title} className="group py-5">
                     <p className="text-sm transition-colors duration-300 group-hover:text-accent">
                       {e.title}
@@ -73,8 +71,8 @@ export function Contact() {
 
             <dl className="relative mt-10 grid sm:mt-12 gap-8 border-t border-primary-foreground/15 pt-10 sm:grid-cols-2 lg:grid-cols-4">
               {contactChannels.map((c) => (
-                <div key={c.label}>
-                  <dt className="eyebrow !text-primary-foreground/55">{c.label}</dt>
+                <div key={c.key}>
+                  <dt className="eyebrow !text-primary-foreground/55">{copy.channels[c.key]}</dt>
                   <dd className="mt-2">
                     <a
                       href={c.href}

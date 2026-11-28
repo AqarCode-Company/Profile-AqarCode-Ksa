@@ -1,10 +1,16 @@
 import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
+
 import { mobileNavigation, primaryNavigation } from "@/app/constants/navigation";
-import { cn } from "@/utils/cn";
+import { useI18n } from "@/i18n/use-i18n";
 import { scheduleFrame } from "@/lib/motion";
+import { cn } from "@/utils/cn";
+
 import { ThemeToggle } from "./ThemeToggle";
 
 export function SiteNav() {
+  const { locale, t } = useI18n();
+  const otherLocale = locale === "en" ? "ar" : "en";
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -42,7 +48,7 @@ export function SiteNav() {
       )}
     >
       <nav
-        aria-label="Main"
+        aria-label={t.nav.main}
         className={cn(
           "mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl px-3 py-2.5 transition-all duration-500 sm:gap-6 sm:rounded-full sm:px-5 sm:py-3 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]",
           scrolled || open
@@ -55,9 +61,9 @@ export function SiteNav() {
             M
           </span>
           <span className="min-w-0 font-display text-lg leading-none sm:text-xl">
-            <span className="block truncate">Mostafa Samir</span>
+            <span className="block truncate">{t.nav.name}</span>
             <span className="mt-0.5 block truncate font-sans text-[0.58rem] tracking-[0.18em] uppercase opacity-70 sm:text-[0.62rem]">
-              PropTech Engineering
+              {t.nav.role}
             </span>
           </span>
         </a>
@@ -67,25 +73,36 @@ export function SiteNav() {
             <li key={l.href}>
               <a
                 href={l.href}
-                className="relative py-1 transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-right after:scale-x-0 after:bg-accent after:transition-transform after:duration-300 hover:opacity-100 hover:after:origin-left hover:after:scale-x-100"
+                className="relative py-1 transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-end after:scale-x-0 after:bg-accent after:transition-transform after:duration-300 hover:opacity-100 hover:after:origin-start hover:after:scale-x-100"
               >
-                {l.label}
+                {t.nav[l.key]}
               </a>
             </li>
           ))}
         </ul>
 
         <div className="flex items-center justify-end gap-2">
+          <Link
+            to="/$locale"
+            params={{ locale: otherLocale }}
+            aria-label={
+              otherLocale === "ar" ? t.language.switchToArabic : t.language.switchToEnglish
+            }
+            title={otherLocale === "ar" ? t.language.switchToArabic : t.language.switchToEnglish}
+            className="hairline rounded-full px-2.5 py-2 text-[0.62rem] font-medium uppercase tracking-[0.12em] transition-colors hover:border-accent hover:text-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            {otherLocale === "ar" ? t.language.ar : t.language.en}
+          </Link>
           <ThemeToggle />
           <a
             href="#contact"
             className="hidden rounded-full bg-primary px-5 py-2.5 text-sm font-medium whitespace-nowrap text-primary-foreground transition-transform duration-300 hover:-translate-y-0.5 md:inline-flex"
           >
-            Book a consultation
+            {t.nav.cta}
           </a>
           <button
             type="button"
-            aria-label={open ? "Close menu" : "Open menu"}
+            aria-label={open ? t.nav.closeMenu : t.nav.openMenu}
             aria-expanded={open}
             aria-controls="mobile-navigation"
             onClick={() => setOpen((v) => !v)}
@@ -94,19 +111,19 @@ export function SiteNav() {
             <span className="relative block h-3 w-4">
               <span
                 className={cn(
-                  "absolute left-0 block h-px w-4 bg-foreground transition-all duration-500 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)]",
+                  "absolute start-0 block h-px w-4 bg-foreground transition-all duration-500 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)]",
                   open ? "top-1.5 rotate-45" : "top-0",
                 )}
               />
               <span
                 className={cn(
-                  "absolute top-1.5 left-0 block h-px w-4 bg-foreground transition-all duration-300",
+                  "absolute top-1.5 start-0 block h-px w-4 bg-foreground transition-all duration-300",
                   open ? "scale-x-0 opacity-0" : "opacity-100",
                 )}
               />
               <span
                 className={cn(
-                  "absolute left-0 block h-px w-4 bg-foreground transition-all duration-500 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)]",
+                  "absolute start-0 block h-px w-4 bg-foreground transition-all duration-500 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)]",
                   open ? "top-1.5 -rotate-45" : "top-3",
                 )}
               />
@@ -138,7 +155,7 @@ export function SiteNav() {
                 onClick={() => setOpen(false)}
                 className="block rounded-xl px-4 py-3 text-sm transition-colors hover:bg-muted"
               >
-                {l.label}
+                {t.nav[l.key]}
               </a>
             </li>
           ))}

@@ -1,3 +1,7 @@
+/* Self-hosted, subset-split fonts: no third-party request, no render-blocking
+   stylesheet. Preloads in RootShell fetch only the active script's subsets. */
+@import "@fontsource-variable/readex-pro/wght.css";
+@import "@fontsource/instrument-serif/latin-400.css";
 @import "tailwindcss" source(none);
 @source "..";
 @import "tw-animate-css";
@@ -13,8 +17,8 @@
   --radius-3xl: calc(var(--radius) + 28px);
   --radius-4xl: calc(var(--radius) + 44px);
 
-  --font-display: "Instrument Serif", Georgia, serif;
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Instrument Serif", "Readex Pro Variable", Georgia, serif;
+  --font-sans: "Readex Pro Variable", ui-sans-serif, system-ui, sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -184,6 +188,51 @@ html.dark {
   }
 }
 
+/* ---------- Arabic / RTL typography ----------
+   Readex Pro is a modern variable family drawn for both Latin and Arabic;
+   Instrument Serif is Latin-only, so Arabic headings use the same family as
+   body copy with tighter tracking (Arabic glyphs need no extra letter-spacing). */
+[dir="rtl"] :where(body, .font-sans) {
+  font-family: "Readex Pro Variable", system-ui, sans-serif;
+}
+
+[dir="rtl"] :where(h1, h2, h3, .font-display, .figure) {
+  font-family: "Readex Pro Variable", system-ui, sans-serif;
+  letter-spacing: 0;
+}
+
+[dir="rtl"] :where(.eyebrow, .uppercase) {
+  letter-spacing: 0.08em;
+}
+
+/* Mirrors composited motion so the page never reads as "reversed" English. */
+[dir="rtl"] .marquee-track,
+[dir="rtl"] .wave-drift,
+[dir="rtl"] .wave-drift-slow {
+  animation-direction: reverse;
+}
+
+[dir="rtl"] .scroll-progress {
+  transform-origin: 100% 50%;
+}
+
+[dir="rtl"] .spine::before {
+  inset-inline-start: 0;
+  left: auto;
+}
+
+[dir="rtl"] .sheen::after {
+  inset: 0 0 0 auto;
+}
+
+[dir="rtl"] .reveal-mask {
+  clip-path: inset(0 0 0 100%);
+}
+
+[dir="rtl"] .reveal-mask[data-visible="true"] {
+  clip-path: inset(0 0 0 0);
+}
+
 @utility shadow-estate {
   box-shadow: var(--shadow-estate);
 }
@@ -314,11 +363,70 @@ html.dark {
   animation: hero-hint 2.4s ease-in-out infinite;
 }
 
+/* ---------- 404: a calm "lost compass" scene ---------- */
+
+@keyframes notfound-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) rotate(1.5deg);
+  }
+}
+
+@utility notfound-digits {
+  display: inline-block;
+  animation: notfound-float 6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  text-shadow: 0 30px 70px -30px oklch(0.34 0.055 152 / 0.5);
+}
+
+@keyframes notfound-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@utility notfound-orbit {
+  position: absolute;
+  inset: -12% -8%;
+  border: 1px dashed var(--edge-line);
+  border-radius: 999px;
+  animation: notfound-spin 28s linear infinite;
+}
+
+@utility notfound-ring {
+  position: absolute;
+  inset: 4% 8%;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--color-accent) 18%, transparent),
+    transparent 70%
+  );
+  filter: blur(26px);
+  animation: float-soft 7s ease-in-out infinite;
+}
+
+@utility notfound-marker {
+  position: absolute;
+  top: 6%;
+  inset-inline-end: 6%;
+  width: 3rem;
+  height: 3rem;
+  border-width: 1px;
+  animation: hero-hint 2.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-media,
   .hero-word,
   .hero-in,
-  .hero-hint {
+  .hero-hint,
+  .notfound-digits,
+  .notfound-orbit,
+  .notfound-ring,
+  .notfound-marker {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;

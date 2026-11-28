@@ -1,41 +1,21 @@
 import { siteConfig } from "@/app/config/site";
 
 export interface ContactChannel {
-  readonly label: string;
+  readonly key: "email" | "phone" | "linkedin" | "github";
   readonly value: string;
   readonly href: string;
 }
 
 export const contactChannels: readonly ContactChannel[] = [
-  { label: "Email", value: siteConfig.email, href: `mailto:${siteConfig.email}` },
-  { label: "Phone", value: siteConfig.phone, href: "tel:+201067358073" },
+  { key: "email", value: siteConfig.email, href: `mailto:${siteConfig.email}` },
+  { key: "phone", value: siteConfig.phone, href: siteConfig.phoneHref },
   {
-    label: "LinkedIn",
+    key: "linkedin",
     value: "in/mostafasamirsaid",
-    href: "https://linkedin.com/in/mostafasamirsaid",
+    href: siteConfig.linkedinHref,
   },
-  { label: "GitHub", value: "Mostafa-SAID7", href: "https://github.com/Mostafa-SAID7" },
-];
-
-export interface Engagement {
-  readonly title: string;
-  readonly note: string;
-}
-
-export const engagements: readonly Engagement[] = [
-  {
-    title: "Platform build",
-    note: "Greenfield listing or brokerage product, architecture to launch.",
-  },
-  {
-    title: "Rescue & scale",
-    note: "Slow search, tangled tenancy, brittle deploys — triaged and rebuilt.",
-  },
-  {
-    title: "Fractional lead",
-    note: "Part-time senior ownership across backend and frontend delivery.",
-  },
+  { key: "github", value: "Mostafa-SAID7", href: siteConfig.githubHref },
 ];
 
 export const contactEmailHref = `mailto:${siteConfig.email}`;
-export const contactPhoneHref = "tel:+201067358073";
+export const contactPhoneHref = siteConfig.phoneHref;

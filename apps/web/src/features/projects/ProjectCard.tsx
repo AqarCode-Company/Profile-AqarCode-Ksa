@@ -2,10 +2,15 @@ import { ArrowUpRight } from "lucide-react";
 
 import { Reveal } from "@/components/shared/Reveal";
 import { SpotlightCard } from "@/components/shared/SpotlightCard";
+import { useI18n } from "@/i18n/use-i18n";
 
 import type { Project } from "./types";
 
 export function ProjectCard({ project, index }: { project: Project; index: number }) {
+  const { t } = useI18n();
+  const copy = t.projects;
+  const item = copy.items[project.id];
+
   return (
     <Reveal delay={index * 90} variant="reveal-blur">
       <SpotlightCard
@@ -15,10 +20,11 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
         <div className="relative overflow-hidden">
           <img
             src={project.image}
-            alt={`${project.title} interface`}
+            alt={`${item.title} ${copy.imageAltSuffix}`}
             loading="lazy"
-            width={1536}
-            height={896}
+            decoding="async"
+            width={1400}
+            height={826}
             className="h-64 w-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]"
           />
           <span
@@ -27,15 +33,15 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
           />
           <div className="absolute inset-x-5 bottom-4 flex items-end justify-between gap-3">
             <span className="rounded-full bg-card/85 px-4 py-1.5 text-[0.68rem] tracking-[0.16em] uppercase backdrop-blur-md edge-panel">
-              {project.category}
+              {copy.categories[project.category]}
             </span>
             <span className="figure text-sm text-onmedia/85">{project.ref}</span>
           </div>
         </div>
 
         <div className="flex flex-1 flex-col p-7 sm:p-8">
-          <h3 className="text-2xl leading-tight">{project.title}</h3>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{project.summary}</p>
+          <h3 className="text-2xl leading-tight">{item.title}</h3>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{item.summary}</p>
 
           {project.stack.length > 0 ? (
             <ul className="mt-6 flex flex-wrap gap-2">
@@ -57,7 +63,7 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
               rel="noopener noreferrer"
               className="focus-visible:ring-accent inline-flex w-fit items-center gap-2 rounded-full border border-foreground/20 px-4 py-2 text-xs font-medium tracking-[0.12em] uppercase transition-colors outline-none hover:border-accent hover:text-accent focus-visible:ring-2"
             >
-              View live demo
+              {copy.viewDemo}
               <ArrowUpRight className="size-4" aria-hidden="true" />
             </a>
           </div>

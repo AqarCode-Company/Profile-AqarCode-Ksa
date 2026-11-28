@@ -1,31 +1,32 @@
 import portraitImg from "@/assets/portrait-cutout.webp";
-import { siteConfig } from "@/app/config/site";
 import { Reveal } from "@/components/shared/Reveal";
 import { SectionHeader } from "@/components/shared/SectionHeader";
-
-import { credentials, principles } from "./content";
+import { useI18n } from "@/i18n/use-i18n";
 
 export function About() {
+  const { t } = useI18n();
+  const copy = t.about;
+
   return (
     <section id="about" className="px-4 py-14 sm:py-20">
       <div className="mx-auto max-w-6xl">
         <SectionHeader
-          index="04"
-          eyebrow="About"
-          title="A builder's mindset, applied to property technology"
-          lede="Real estate software fails in the details: stale listings, brokers who can't see each other's data, dashboards that lag behind the site."
+          index={copy.index}
+          eyebrow={copy.eyebrow}
+          title={copy.title}
+          lede={copy.lede}
         />
 
         <div className="mt-10 grid sm:mt-12 items-start gap-14 lg:grid-cols-[0.85fr_1fr]">
           <Reveal variant="reveal-img" className="relative">
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-5 -left-5 h-full w-full rounded-4xl border border-accent/35"
+              className="pointer-events-none absolute -bottom-5 -start-5 h-full w-full rounded-4xl border border-accent/35"
             />
             <div className="relative h-[26rem] w-full overflow-hidden rounded-4xl bg-gradient-to-b from-card to-background shadow-estate sm:h-[30rem] lg:h-[36rem]">
               <img
                 src={portraitImg}
-                alt={`Portrait of ${siteConfig.name}`}
+                alt={copy.portraitAlt}
                 loading="lazy"
                 decoding="async"
                 width={848}
@@ -33,31 +34,22 @@ export function About() {
                 className="h-full w-full object-cover object-top"
               />
             </div>
-            <div className="edge-card absolute bottom-6 right-6 max-w-[13rem] rounded-2xl bg-card/95 p-5 backdrop-blur">
-              <p className="figure text-2xl">4+ yrs</p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Building listing, brokerage and smart-building systems end to end.
-              </p>
+            <div className="edge-card absolute bottom-6 end-6 max-w-[13rem] rounded-2xl bg-card/95 p-5 backdrop-blur">
+              <p className="figure text-2xl">{copy.years}</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{copy.yearsNote}</p>
             </div>
           </Reveal>
 
           <Reveal delay={100} variant="reveal-blur">
-            <p className="leading-relaxed text-muted-foreground">
-              I design systems around those failure points — bounded services, clean domain models
-              and caching strategies that keep search instant even as inventory scales.
-            </p>
-            <p className="mt-4 leading-relaxed text-muted-foreground">
-              Over 4+ years I've moved teams from monoliths to .NET 8 microservices, made platforms
-              multi-tenant without leaking a row, and shipped home-buyer-facing frontends that rank
-              and convert.
-            </p>
+            <p className="leading-relaxed text-muted-foreground">{copy.bodyOne}</p>
+            <p className="mt-4 leading-relaxed text-muted-foreground">{copy.bodyTwo}</p>
 
             <Reveal
               as="ul"
               stagger={80}
               className="mt-10 grid gap-px overflow-hidden rounded-3xl bg-[var(--edge-line)] sm:grid-cols-2"
             >
-              {principles.map((p, i) => (
+              {copy.principles.map((p, i) => (
                 <li
                   key={p}
                   className="group flex items-baseline gap-4 bg-background p-6 transition-colors duration-300 hover:bg-card"
@@ -71,7 +63,7 @@ export function About() {
             </Reveal>
 
             <dl className="mt-10 divide-y divide-[var(--edge-line)] border-t border-[var(--edge-line)]">
-              {credentials.map((c) => (
+              {copy.credentials.map((c) => (
                 <div
                   key={c.label}
                   className="grid gap-1 py-5 sm:grid-cols-[11rem_1fr] sm:items-baseline sm:gap-6"

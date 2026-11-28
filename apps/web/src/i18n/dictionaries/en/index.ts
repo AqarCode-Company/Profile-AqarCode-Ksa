@@ -1,0 +1,36 @@
+import { about } from "./about";
+import { contact } from "./contact";
+import { errors } from "./errors";
+import { expertise } from "./expertise";
+import { experience } from "./experience";
+import { footer } from "./footer";
+import { hero } from "./hero";
+import { impact } from "./impact";
+import { language } from "./language";
+import { meta } from "./meta";
+import { nav } from "./navigation";
+import { projects } from "./projects";
+import { theme } from "./theme";
+
+/**
+ * English is the reference dictionary. Its inferred shape is the contract that
+ * every other locale must satisfy — adding a key here breaks the Arabic build
+ * until the matching key is added there.
+ */
+export const en = {
+  meta,
+  nav,
+  language,
+  theme,
+  hero,
+  impact,
+  projects,
+  expertise,
+  experience,
+  about,
+  contact,
+  footer,
+  errors,
+};
+
+export type Dictionary = typeof en;

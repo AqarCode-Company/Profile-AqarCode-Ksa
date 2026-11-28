@@ -1,12 +1,16 @@
 import { describe, expect, test } from "bun:test";
 
+import { getDictionary } from "../src/i18n";
 import { PAGE_SIZE, projects } from "../src/features/projects/content";
 import { projectCategories, projectFilters } from "../src/features/projects/types";
+
+const en = getDictionary("en");
+const ar = getDictionary("ar");
 
 describe("project content", () => {
   test("publishes the six demo projects with unique identities", () => {
     expect(projects).toHaveLength(6);
-    expect(new Set(projects.map((project) => project.title)).size).toBe(projects.length);
+    expect(new Set(projects.map((project) => project.id)).size).toBe(projects.length);
     expect(new Set(projects.map((project) => project.ref)).size).toBe(projects.length);
     expect(new Set(projects.map((project) => project.demoUrl)).size).toBe(projects.length);
     expect(new Set(projects.map((project) => project.image)).size).toBe(projects.length);
@@ -23,24 +27,30 @@ describe("project content", () => {
     }
   });
 
-  test("serves screenshots from the public images directory", () => {
+  test("serves optimized WebP screenshots from the public images directory", () => {
     for (const project of projects) {
       expect(project.image.startsWith("/images/")).toBe(true);
-      expect(project.image).toMatch(/\.(png|jpg|webp)$/);
+      expect(project.image).toMatch(/\.webp$/);
       expect(project.image).not.toContain(" ");
     }
   });
 
   test("keeps every filter category populated and meaningful", () => {
-    expect(projectFilters[0]).toBe("All");
+    expect(projectFilters[0]).toBe("all");
     expect(projectFilters.slice(1)).toEqual([...projectCategories]);
 
     for (const category of projectCategories) {
       expect(projects.some((project) => project.category === category)).toBe(true);
     }
+  });
 
+  test("provides translated titles and summaries for every project in both locales", () => {
     for (const project of projects) {
-      expect(project.summary.length).toBeGreaterThan(20);
+      for (const copy of [en, ar]) {
+        const item = copy.projects.items[project.id];
+        expect(item.title.length).toBeGreaterThan(2);
+        expect(item.summary.length).toBeGreaterThan(20);
+      }
       expect(project.stack.every((technology) => technology.length > 0)).toBe(true);
     }
   });

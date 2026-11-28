@@ -1,23 +1,51 @@
 import { describe, expect, test } from "bun:test";
 
-import { createDocumentMeta, createPageMeta } from "../src/app/config/seo";
-import { siteConfig } from "../src/app/config/site";
+import { createDocumentMeta, createPageLinks, createPageMeta } from "../src/app/config/seo";
 import { footerNavigation, primaryNavigation } from "../src/app/constants/navigation";
+import { getDictionary } from "../src/i18n";
 
 describe("site metadata", () => {
   test("exposes document and page descriptors without touching the DOM", () => {
     const documentMeta = createDocumentMeta();
-    const pageMeta = createPageMeta();
+    const pageMeta = createPageMeta("en");
 
     expect(documentMeta).toContainEqual({ charSet: "utf-8" });
     expect(documentMeta).toContainEqual({
       name: "viewport",
       content: "width=device-width, initial-scale=1",
     });
-    expect(pageMeta).toContainEqual({ title: siteConfig.title });
+    expect(pageMeta).toContainEqual({ title: getDictionary("en").meta.title });
     expect(pageMeta).toContainEqual({
       property: "og:description",
-      content: siteConfig.description,
+      content: getDictionary("en").meta.description,
+    });
+    expect(pageMeta).toContainEqual({
+      property: "og:image",
+      content: "https://ms-restate-73.vercel.app/og-image.jpg",
+    });
+  });
+
+  test("localizes metadata and emits canonical plus hreflang links", () => {
+    const arabic = createPageMeta("ar");
+
+    expect(arabic).toContainEqual({ property: "og:locale", content: "ar_EG" });
+    expect(arabic).toContainEqual({ property: "og:locale:alternate", content: "en_US" });
+    expect(arabic).toContainEqual({ title: getDictionary("ar").meta.title });
+
+    const links = createPageLinks("ar");
+    expect(links).toContainEqual({
+      rel: "canonical",
+      href: "https://ms-restate-73.vercel.app/ar",
+    });
+    expect(links).toContainEqual({
+      rel: "alternate",
+      hreflang: "en",
+      href: "https://ms-restate-73.vercel.app/en",
+    });
+    expect(links).toContainEqual({
+      rel: "alternate",
+      hreflang: "x-default",
+      href: "https://ms-restate-73.vercel.app/en",
     });
   });
 });
@@ -30,9 +58,10 @@ describe("navigation constants", () => {
       "#experience",
       "#about",
     ]);
+    expect(primaryNavigation.every((link) => typeof link.key === "string")).toBe(true);
   });
 
   test("records the legacy footer anchor intentionally", () => {
-    expect(footerNavigation[0]).toEqual({ label: "Portfolio", href: "#projects" });
+    expect(footerNavigation[0]).toEqual({ key: "portfolio", href: "#projects" });
   });
 });

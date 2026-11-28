@@ -51,22 +51,49 @@ check(
 );
 check(publicText.includes("Mostafa"), "portfolio copy is present in emitted client assets");
 
-const expectedImages = [
-  "hero-estate",
-  "portrait-cutout",
+for (const image of ["hero-estate", "portrait-cutout"]) {
+  check(
+    publicFiles.some((path) => path.includes(image) && /\.(?:jpg|webp)$/.test(path)),
+    `${image} asset was emitted`,
+  );
+}
+
+for (const image of [
   "duset-hotels",
   "stayro",
   "dahab-hostel",
   "vingo-roll",
   "new-cetris",
   "almarsa-yacht",
-];
-for (const image of expectedImages) {
+]) {
+  const path = publicFiles.find((file) => file.includes(image) && file.endsWith(".webp"));
+  check(Boolean(path), `${image}.webp screenshot was emitted`);
+  if (path) {
+    check(statSync(path).size < 150_000, `${image}.webp stays under 150 KB`);
+  }
+}
+
+for (const font of ["readex-pro-arabic", "readex-pro-latin", "instrument-serif-latin"]) {
   check(
-    publicFiles.some((path) => path.includes(image) && /\.(?:png|jpg|webp)$/.test(path)),
-    `${image} asset was emitted`,
+    publicFiles.some((path) => path.includes(font) && path.endsWith(".woff2")),
+    `${font} subset was self-hosted`,
   );
 }
+check(
+  publicFiles.some((path) => path.endsWith("sitemap.xml")),
+  "locale-aware sitemap was emitted",
+);
+check(
+  publicFiles.some((path) => path.endsWith("og-image.jpg")),
+  "social preview image was emitted",
+);
+check(!publicText.includes("fonts.googleapis.com"), "no render-blocking Google Fonts request");
+check(publicText.includes("unicode-range"), "font subsets are scoped by unicode-range");
+check(publicText.includes("notfound-orbit"), "animated 404 scene is bundled");
+check(
+  !publicFiles.some((path) => path.includes("/images/") && path.endsWith(".png")),
+  "no legacy PNG screenshots remain in the output",
+);
 
 check(serverText.includes("ssr"), "SSR service is registered in the server bundle");
 check(
