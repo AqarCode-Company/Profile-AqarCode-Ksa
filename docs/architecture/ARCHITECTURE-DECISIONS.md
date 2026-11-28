@@ -65,9 +65,10 @@ same format.
   advisories, reachability, and remediation in
   [`../security/SECURITY-RISK-ASSESSMENT.md`](../security/SECURITY-RISK-ASSESSMENT.md) and defer
   upgrades to a dedicated change.
-- **Consequences:** The migration is reviewable as structure-only; dependency remediation is a
-  tracked release blocker, including two advisories blocked by dependent ranges.
-- **Status:** Accepted; remediation open.
+- **Consequences:** The migration was reviewable as structure-only, and a dedicated follow-up
+  upgraded the framework/tooling families, unblocked the two range-limited advisories, and
+  returned `bun audit --json` to `{}`.
+- **Status:** Accepted; remediation completed and guarded by the security workflow.
 
 ## ADR-007 — Root is the only supported orchestration layer
 
@@ -89,3 +90,25 @@ same format.
 - **Consequences:** No visual or navigation regression is introduced by the refactor, but the
   anchor remains documented technical debt.
 - **Status:** Accepted; fix deferred.
+
+## ADR-009 — One concern per GitHub workflow
+
+- **Context:** A single large pipeline hides which check failed and couples unrelated permissions
+  (release publishing versus read-only auditing).
+- **Decision:** Keep quality, security audit, dependency review, PR labeling, label sync, and
+  release as separate workflow files. Label manifests live in `.github/labels.yml` and
+  `.github/labeler.yml`; release publishes only from a verified `v*` tag or manual dispatch.
+- **Consequences:** Each job has the minimum permissions it needs, failures are attributable, and
+  releases cannot bypass `bun run check`.
+- **Status:** Accepted.
+
+## ADR-010 — Generated output stays inside its app
+
+- **Context:** A pre-migration build left stale `.output/`, `.tanstack/`, and `.wrangler/`
+  directories at the repository root, which looked like source to reviewers.
+- **Decision:** Remove the stale root artifacts, ignore the whole generated directories rather
+  than individual globs, and also ignore `.vercel/` CLI state. Build output belongs under
+  `apps/web/`.
+- **Consequences:** The repository root contains source and configuration only; `node_modules`
+  remains a workspace-level install artifact and is ignored.
+- **Status:** Accepted.

@@ -18,5 +18,5 @@ receive an acknowledgement after triage.
 
 See [`docs/security/SECURITY-RISK-ASSESSMENT.md`](docs/security/SECURITY-RISK-ASSESSMENT.md)
 for verified advisories, protective controls, potential risks, and open technical debt.
-Dependency advisories found during the migration are tracked there and must be reviewed before
-release.
+Dependency advisories inherited during the migration are remediated and continuously checked by
+`.github/workflows/security.yml`; any new finding is release-blocking.

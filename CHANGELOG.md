@@ -18,12 +18,18 @@ All notable changes to this repository are documented here.
 - Corrected accessibility defects found in final review: inert collapsed navigation and role
   panels, valid disclosure button markup, labelled landmarks, descriptive portrait alt text,
   hidden duplicate marquee, caught view-transition rejection, and guarded hydration warning.
+- Remediated all 28 inherited dependency advisories: upgraded TanStack Start/Router, Vite,
+  ESLint/typescript-eslint, and applied reviewed transitive fixes. `bun audit --json` is empty.
+- Removed stale root `.output/`, `.tanstack/`, and `.wrangler/` artifacts; generated output now
+  stays under `apps/web/` and `.vercel/` CLI state is ignored.
 
 ### Added
 
 - Documentation-only `apps/api`, `apps/admin`, and `packages/contracts` placeholders.
 - Architecture decision records, coding standards, security policy, `packages/README.md`, pull
   request template, `.nvmrc`, and an MIT `LICENSE`.
+- Separate automation workflows for security auditing, dependency review, PR labeling, label
+  sync, and tagged releases, with `.github/labels.yml` and `.github/labeler.yml` manifests.
 
 ### Removed
 

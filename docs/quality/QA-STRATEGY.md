@@ -15,8 +15,9 @@ Every change to `apps/web` or root tooling must pass from the repository root:
 | Artifact verification | `bun run verify:build`          | Assets, SSR service, error wrapper, and error page are emitted |
 | Full gate             | `bun run check`                 | All of the above in CI order                                   |
 
-`bun audit` is a separate manual release review documented in the security assessment; CI does
-not currently fail on inherited advisories.
+`bun audit` is enforced by `.github/workflows/security.yml` on pushes, pull requests, and a
+weekly schedule, and dependency diffs are reviewed by `.github/workflows/dependency-review.yml`.
+It remains a release-checklist command so a local run can confirm the lockfile before tagging.
 
 ## Automated coverage
 
@@ -68,8 +69,11 @@ git status --short
 ```
 
 Then confirm the security assessment's open items are accepted by the release owner, review
-`.output/public/_headers` at the deployment layer, and perform the manual regression checklist
-against the deployed URL.
+`apps/web/.output/public/_headers` at the deployment layer, and perform the manual regression
+checklist against the deployed URL. Publishing is handled by `.github/workflows/release.yml`:
+push a `v*` tag (or dispatch the workflow), it re-runs every gate, packages `apps/web/.output`,
+and creates a GitHub release with generated notes. The build artifact is attached to the release
+for traceability.
 
 ## Evidence
 
@@ -77,14 +81,15 @@ Migration verification run on 2026-11-28 with Bun 1.4.4:
 
 | Check                           | Result                                                                                         |
 | ------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `bun install --frozen-lockfile` | Pass — 283 installs across 329 packages, no changes                                            |
+| `bun install --frozen-lockfile` | Pass — 278 installs across 356 packages, no changes                                            |
 | `bun run lint`                  | Pass — zero errors, zero warnings                                                              |
 | `bun run typecheck`             | Pass — strict TypeScript, no errors                                                            |
 | `bun run format:check`          | Pass — all matched files use the shared Prettier config                                        |
 | `bun run test`                  | Pass — 9 tests, 0 failures, 27 assertions across 3 files                                       |
-| `bun run build`                 | Pass — client (1941 modules), SSR (161 modules), and Nitro cloudflare-module builds            |
+| `bun run build`                 | Pass — client (2393 modules), SSR (175 modules), and Nitro cloudflare-module builds            |
 | `bun run verify:build`          | Pass — 12 artifact checks including all six images and the custom SSR error wrapper            |
 | `bun run check`                 | Pass — complete gate chain exited successfully                                                 |
+| `bun audit --json`              | Pass — empty result (`{}`); inherited advisories remediated and lockfile frozen                |
 | SSR smoke via `bun run dev`     | Pass — `GET http://localhost:3000/` returned 200 with title, hero, portfolio, and contact copy |
 
 A final principal-engineer review of `apps/web` confirmed thin routes, generated routing, complete

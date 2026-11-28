@@ -57,5 +57,9 @@ filters, pagination, and expandable experience cards still work.
 `.github/workflows/ci.yml` runs install, lint, typecheck, format check, tests, build, and build
 verification on pushes and pull requests. A green CI run is required before merge.
 
-Dependency auditing is a separate manual gate documented in
+Dependency auditing runs in its own workflow (`.github/workflows/security.yml`) on pushes, pull
+requests, and a weekly schedule; `.github/workflows/dependency-review.yml` reviews dependency
+diffs in pull requests. Label, label-sync, and release workflows are also separate so failures
+are attributable. Run `bun audit --json` locally before tagging a release; remediation status
+is documented in
 [`docs/security/SECURITY-RISK-ASSESSMENT.md`](../security/SECURITY-RISK-ASSESSMENT.md).

@@ -57,6 +57,7 @@ upgrade.
 
 ## Current assessment
 
-See [`SECURITY-RISK-ASSESSMENT.md`](SECURITY-RISK-ASSESSMENT.md) for the verified advisory list,
-protective controls, potential risks, and open debt. The short public-facing policy is also at
+See [`SECURITY-RISK-ASSESSMENT.md`](SECURITY-RISK-ASSESSMENT.md) for the verified advisory and
+remediation history, protective controls, potential risks, and open debt. The short public-facing
+policy is also at
 [`../../SECURITY.md`](../../SECURITY.md).
