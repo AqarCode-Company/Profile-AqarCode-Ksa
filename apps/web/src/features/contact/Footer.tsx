@@ -1,4 +1,4 @@
-import { siteConfig } from "@/app/config/site";
+import { BrandLockup } from "@/components/shared/BrandLockup";
 import { footerNavigation } from "@/app/constants/navigation";
 import { useI18n } from "@/i18n/use-i18n";
 
@@ -10,23 +10,10 @@ export function Footer() {
       <div className="mx-auto max-w-6xl">
         <div className="grid gap-10 md:grid-cols-[1.2fr_1fr_auto] md:items-start">
           <div>
-            <div className="flex items-center gap-2">
-              <svg
-                viewBox="0 0 512 512"
-                className="h-6 w-6 rounded"
-                role="img"
-                aria-label="AqarCode"
-              >
-                <rect width="512" height="512" rx="96" fill="#0B1220" />
-                <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M 116 232 L 256 132 L 396 232" stroke="#F5B544" stroke-width="34" />
-                  <path d="M 188 274 L 136 324 L 188 374" stroke="#2DD4BF" stroke-width="30" />
-                  <path d="M 324 274 L 376 324 L 324 374" stroke="#2DD4BF" stroke-width="30" />
-                  <line x1="274" y1="262" x2="238" y2="386" stroke="#E8ECF4" stroke-width="30" />
-                </g>
-              </svg>
-              <p className="font-display text-lg">{siteConfig.name} by Mostafa Said</p>
-            </div>
+            <BrandLockup size="md" withMark />
+            <p className="mt-2 text-xs text-muted-foreground">
+              © {new Date().getFullYear()} AqarCode by Mostafa Said · {t.footer.discipline}
+            </p>
             <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
               {t.footer.blurb}
             </p>
@@ -53,9 +40,6 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--edge-line)] pt-6 text-xs uppercase tracking-[0.16em] text-muted-foreground">
-          <p>
-            © {new Date().getFullYear()} {siteConfig.name} · {t.footer.discipline}
-          </p>
           <p>{t.footer.location}</p>
         </div>
       </div>
