@@ -784,6 +784,30 @@ html {
   }
 }
 
+@keyframes consent-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes consent-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.consent-enter {
+  animation: consent-enter 220ms ease-out both;
+}
+
 @supports (animation-timeline: scroll()) {
   .scroll-progress {
     animation: progress-grow linear both;
@@ -897,5 +921,9 @@ html {
 
   .spotlight::before {
     display: none;
+  }
+
+  .consent-enter {
+    animation-name: consent-fade !important;
   }
 }

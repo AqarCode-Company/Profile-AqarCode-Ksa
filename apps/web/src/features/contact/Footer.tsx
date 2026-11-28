@@ -1,5 +1,6 @@
 import { BrandLockup } from "@/components/shared/BrandLockup";
 import { footerNavigation } from "@/app/constants/navigation";
+import { openConsentSettings } from "@/features/consent/consent";
 import { useI18n } from "@/i18n/use-i18n";
 
 export function Footer() {
@@ -41,6 +42,13 @@ export function Footer() {
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--edge-line)] pt-6 text-xs uppercase tracking-[0.16em] text-muted-foreground">
           <p>{t.footer.location}</p>
+          <button
+            type="button"
+            onClick={openConsentSettings}
+            className="rounded-sm text-xs normal-case tracking-normal transition-colors hover:text-accent focus-visible:ring-2 focus-visible:ring-[#2DD4BF] focus-visible:outline-none"
+          >
+            {t.consent.settings}
+          </button>
         </div>
       </div>
     </footer>

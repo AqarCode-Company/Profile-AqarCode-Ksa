@@ -1,4 +1,5 @@
 import { about } from "./about";
+import { consent } from "./consent";
 import { contact } from "./contact";
 import { errors } from "./errors";
 import { expertise } from "./expertise";
@@ -20,6 +21,7 @@ import { theme } from "./theme";
 export const en = {
   meta,
   nav,
+  consent,
   language,
   theme,
   hero,

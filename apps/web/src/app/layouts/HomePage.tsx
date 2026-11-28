@@ -1,4 +1,5 @@
 import { About } from "@/features/about/About";
+import { ConsentBanner } from "@/features/consent/ConsentBanner";
 import { Contact } from "@/features/contact/Contact";
 import { Footer } from "@/features/contact/Footer";
 import { Experience } from "@/features/experience/Experience";
@@ -28,6 +29,7 @@ export function HomePage() {
         <Contact />
       </div>
       <Footer />
+      <ConsentBanner />
     </main>
   );
 }
