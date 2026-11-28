@@ -128,8 +128,8 @@ if (existsSync(handler)) {
       "header name is never truncated",
     );
     check(
-      englishHtml.includes("C129.6,55 230.4,37 360,37"),
-      "wave divider uses the original rolling sine",
+      englishHtml.includes("C129.6,18 230.4,0 360,0"),
+      "wave divider uses a smooth edge-touching sine",
     );
 
     const arabic = await module.default.fetch(new Request("https://example.com/ar"), context);
