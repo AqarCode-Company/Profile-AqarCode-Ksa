@@ -32,7 +32,8 @@ Tests import source files with relative paths. `bun-types` is included in
 `bun run verify:build` runs `scripts/verify-build.mjs`. It checks that:
 
 - Production CSS and client JavaScript were emitted.
-- Portfolio copy and all six original images are present in `apps/web/.output/public`.
+- Portfolio copy, the hero/portrait assets, and all six project screenshots are present in
+  `apps/web/.output/public`.
 - The SSR service is registered in `apps/web/.output/server`.
 - The custom SSR error normalization and production error page are bundled.
 

@@ -1,9 +1,10 @@
-export type ProjectCategory = "Listings & Search" | "Brokerage Operations" | "Buyer Experience";
+export const projectCategories = [
+  "Hospitality & Travel",
+  "Marketplaces",
+  "Service Platforms",
+] as const;
 
-export interface ProjectSpec {
-  readonly label: string;
-  readonly value: string;
-}
+export type ProjectCategory = (typeof projectCategories)[number];
 
 export interface Project {
   readonly title: string;
@@ -11,15 +12,11 @@ export interface Project {
   readonly image: string;
   readonly ref: string;
   readonly summary: string;
-  readonly specs: readonly ProjectSpec[];
   readonly stack: readonly string[];
+  /** Public deployment demo — never a private repository or production URL. */
+  readonly demoUrl: string;
 }
 
-export const projectFilters = [
-  "All",
-  "Listings & Search",
-  "Brokerage Operations",
-  "Buyer Experience",
-] as const;
+export const projectFilters = ["All", ...projectCategories] as const;
 
 export type ProjectFilter = (typeof projectFilters)[number];

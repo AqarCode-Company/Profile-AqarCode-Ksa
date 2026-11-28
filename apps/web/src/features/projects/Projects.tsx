@@ -19,7 +19,7 @@ export function Projects() {
               Featured builds, <em className="not-italic text-accent">listed</em> like properties
             </>
           }
-          lede="Four systems taken from architecture diagram to production: listing search that stays instant at scale, brokerage back-offices that never leak a tenant row, and buyer frontends engineered around Core Web Vitals."
+          lede="Six shipped products, from hotel and yacht booking to marketplaces and service platforms — each with a public demo you can open and explore."
           aside={<ProjectFilters active={active} onSelect={selectFilter} />}
         />
 

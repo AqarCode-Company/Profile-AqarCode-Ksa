@@ -44,8 +44,11 @@ for (const asset of ["static/robots.txt", "static/favicon.svg", "static/favicon.
   check(existsSync(join(output, asset)), `${asset} was emitted`);
 }
 
-const assetsDir = join(output, "static", "assets");
-const emittedAssets = existsSync(assetsDir) ? readdirSync(assetsDir) : [];
+const staticDir = join(output, "static");
+const emittedAssets = ["assets", "images"].flatMap((directory) => {
+  const path = join(staticDir, directory);
+  return existsSync(path) ? readdirSync(path) : [];
+});
 check(
   emittedAssets.some((name) => name.endsWith(".css")),
   "production CSS asset was emitted",
@@ -58,14 +61,16 @@ check(
 for (const image of [
   "hero-estate",
   "portrait-cutout",
-  "project-listings",
-  "project-iot",
-  "project-crm",
-  "project-pwa",
+  "duset-hotels",
+  "stayro",
+  "dahab-hostel",
+  "vingo-roll",
+  "new-cetris",
+  "almarsa-yacht",
 ]) {
   check(
-    emittedAssets.some((name) => name.includes(image) && /\.(?:jpg|webp)$/.test(name)),
-    `${image} image was emitted`,
+    emittedAssets.some((name) => name.includes(image) && /\.(?:png|jpg|webp)$/.test(name)),
+    `${image} asset was emitted`,
   );
 }
 

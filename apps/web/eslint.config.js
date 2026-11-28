@@ -13,6 +13,7 @@ export default tseslint.config(
       ".nitro/**",
       ".vinxi/**",
       ".wrangler/**",
+      ".vercel/**",
       "node_modules/**",
       "src/routeTree.gen.ts",
     ],

@@ -1,3 +1,5 @@
+import { ArrowUpRight } from "lucide-react";
+
 import { Reveal } from "@/components/shared/Reveal";
 import { SpotlightCard } from "@/components/shared/SpotlightCard";
 
@@ -8,15 +10,15 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
     <Reveal delay={index * 90} variant="reveal-blur">
       <SpotlightCard
         as="article"
-        className="lift group h-full overflow-hidden rounded-4xl bg-card edge-card"
+        className="lift group flex h-full flex-col overflow-hidden rounded-4xl bg-card edge-card"
       >
         <div className="relative overflow-hidden">
           <img
             src={project.image}
-            alt={project.title}
+            alt={`${project.title} interface`}
             loading="lazy"
-            width={1024}
-            height={768}
+            width={1536}
+            height={896}
             className="h-64 w-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]"
           />
           <span
@@ -31,29 +33,34 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
           </div>
         </div>
 
-        <div className="p-7 sm:p-8">
+        <div className="flex flex-1 flex-col p-7 sm:p-8">
           <h3 className="text-2xl leading-tight">{project.title}</h3>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{project.summary}</p>
 
-          <dl className="mt-7 grid grid-cols-3 gap-4 rounded-2xl bg-secondary/40 p-5 edge-panel">
-            {project.specs.map((spec) => (
-              <div key={spec.label}>
-                <dt className="eyebrow text-[0.62rem]">{spec.label}</dt>
-                <dd className="mt-1.5 text-sm leading-snug">{spec.value}</dd>
-              </div>
-            ))}
-          </dl>
+          {project.stack.length > 0 ? (
+            <ul className="mt-6 flex flex-wrap gap-2">
+              {project.stack.map((technology) => (
+                <li
+                  key={technology}
+                  className="rounded-full px-3.5 py-1.5 text-xs text-muted-foreground hairline"
+                >
+                  {technology}
+                </li>
+              ))}
+            </ul>
+          ) : null}
 
-          <ul className="mt-6 flex flex-wrap gap-2">
-            {project.stack.map((technology) => (
-              <li
-                key={technology}
-                className="rounded-full px-3.5 py-1.5 text-xs text-muted-foreground hairline"
-              >
-                {technology}
-              </li>
-            ))}
-          </ul>
+          <div className="mt-auto pt-8">
+            <a
+              href={project.demoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="focus-visible:ring-accent inline-flex w-fit items-center gap-2 rounded-full border border-foreground/20 px-4 py-2 text-xs font-medium tracking-[0.12em] uppercase transition-colors outline-none hover:border-accent hover:text-accent focus-visible:ring-2"
+            >
+              View live demo
+              <ArrowUpRight className="size-4" aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </SpotlightCard>
     </Reveal>

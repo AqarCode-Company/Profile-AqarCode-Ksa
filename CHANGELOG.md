@@ -25,6 +25,11 @@ All notable changes to this repository are documented here.
 - Fixed the live Vercel 404: the hardcoded `cloudflare-module` preset emitted a worker Vercel could
   not invoke. Vite `vercel` mode now selects Nitro's `vercel` preset and emits a Build Output API
   directory with an SSR function; the default build still emits the Cloudflare worker.
+- Replaced the four illustrative portfolio entries with the six shipped products (Duset Hotels,
+  Stayro, Dahab Hostel, Vingo Roll, New Cetris, Al Marsa Yacht). Each card now links to its public
+  Vercel demo; private repo names, client codes and phone numbers are intentionally omitted.
+- Normalized the previously untracked project screenshots in `apps/web/public/images` to lowercase
+  kebab-case paths and removed the unused stock images from `src/assets`.
 
 ### Added
 
@@ -36,6 +41,8 @@ All notable changes to this repository are documented here.
 - `vercel.json` (root and `apps/web`), `build:vercel` / `verify:vercel` scripts, Vercel build and
   verification tooling, a deployment ADR, and a deployment guide covering both root-directory
   configurations.
+- A dedicated `project-content.test.ts` integrity suite covering demo URL schemes, screenshot
+  paths, unique identities, filter coverage, and pagination completeness.
 
 ### Removed
 

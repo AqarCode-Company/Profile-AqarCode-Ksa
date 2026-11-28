@@ -1,54 +1,26 @@
 import { describe, expect, test } from "bun:test";
 
 import { selectProjects } from "../src/features/projects/selection";
-import type { Project } from "../src/features/projects/types";
+import type { Project, ProjectCategory } from "../src/features/projects/types";
+
+function fixture(title: string, category: ProjectCategory): Project {
+  return {
+    title,
+    category,
+    image: `${title}.png`,
+    ref: title,
+    summary: title,
+    stack: [],
+    demoUrl: `https://${title.toLowerCase()}.vercel.app`,
+  };
+}
 
 const fixtures: readonly Project[] = [
-  {
-    title: "A",
-    category: "Listings & Search",
-    image: "a.jpg",
-    ref: "01",
-    summary: "a",
-    specs: [],
-    stack: [],
-  },
-  {
-    title: "B",
-    category: "Brokerage Operations",
-    image: "b.jpg",
-    ref: "02",
-    summary: "b",
-    specs: [],
-    stack: [],
-  },
-  {
-    title: "C",
-    category: "Listings & Search",
-    image: "c.jpg",
-    ref: "03",
-    summary: "c",
-    specs: [],
-    stack: [],
-  },
-  {
-    title: "D",
-    category: "Buyer Experience",
-    image: "d.jpg",
-    ref: "04",
-    summary: "d",
-    specs: [],
-    stack: [],
-  },
-  {
-    title: "E",
-    category: "Listings & Search",
-    image: "e.jpg",
-    ref: "05",
-    summary: "e",
-    specs: [],
-    stack: [],
-  },
+  fixture("A", "Hospitality & Travel"),
+  fixture("B", "Marketplaces"),
+  fixture("C", "Hospitality & Travel"),
+  fixture("D", "Service Platforms"),
+  fixture("E", "Hospitality & Travel"),
 ];
 
 describe("selectProjects", () => {
@@ -62,7 +34,7 @@ describe("selectProjects", () => {
   });
 
   test("filters by category before paginating", () => {
-    const result = selectProjects(fixtures, "Listings & Search", 1, 2);
+    const result = selectProjects(fixtures, "Hospitality & Travel", 1, 2);
 
     expect(result.filtered.map((project) => project.title)).toEqual(["A", "C", "E"]);
     expect(result.pageCount).toBe(2);
@@ -73,7 +45,7 @@ describe("selectProjects", () => {
     expect(selectProjects(fixtures, "All", 99, 2).current).toBe(3);
     expect(selectProjects(fixtures, "All", -4, 2).current).toBe(1);
 
-    const empty = selectProjects([], "Buyer Experience", 7, 2);
+    const empty = selectProjects([], "Service Platforms", 7, 2);
     expect(empty.pageCount).toBe(1);
     expect(empty.current).toBe(1);
     expect(empty.visible).toEqual([]);

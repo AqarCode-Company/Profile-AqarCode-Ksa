@@ -54,15 +54,17 @@ check(publicText.includes("Mostafa"), "portfolio copy is present in emitted clie
 const expectedImages = [
   "hero-estate",
   "portrait-cutout",
-  "project-listings",
-  "project-iot",
-  "project-crm",
-  "project-pwa",
+  "duset-hotels",
+  "stayro",
+  "dahab-hostel",
+  "vingo-roll",
+  "new-cetris",
+  "almarsa-yacht",
 ];
 for (const image of expectedImages) {
   check(
-    publicFiles.some((path) => path.includes(image) && /\.(?:jpg|webp)$/.test(path)),
-    `${image} image was emitted`,
+    publicFiles.some((path) => path.includes(image) && /\.(?:png|jpg|webp)$/.test(path)),
+    `${image} asset was emitted`,
   );
 }
 

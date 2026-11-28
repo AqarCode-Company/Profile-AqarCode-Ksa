@@ -26,8 +26,10 @@ It remains a release-checklist command so a local run can confirm the lockfile b
 - **Error formatting:** stack, cause chain, status metadata, depth cap, cyclic values.
 - **Portfolio selection:** filtering, pagination, page clamping, empty results.
 - **Site metadata:** SEO descriptors, site config, navigation anchors.
-- **Build output:** six original images, CSS/JS emission, copy, SSR service, custom error
-  normalization, production error page.
+- **Build output:** hero/portrait assets, six project screenshots, CSS/JS emission, copy, SSR
+  service, custom error normalization, production error page.
+- **Project content:** six unique public demo URLs, public-folder screenshots, and populated
+  filter categories.
 
 Deliberately out of scope for this migration: API integration tests, admin tests, and browser
 E2E tests, because those applications do not exist yet.
@@ -39,7 +41,8 @@ Verify after any frontend change:
 1. `/` renders without hydration errors.
 2. Section order is `Hero`, `Statistics`, `Projects`, `Expertise`, `Experience`, `About`,
    `Contact`, `Footer`, with nav and scroll progress intact.
-3. Hero, portrait, and all four project images load.
+3. Hero, portrait, and all six project screenshots load; every "View live demo" link opens the
+   correct public Vercel demo in a new tab.
 4. Theme toggle persists and initializes before paint without a flash.
 5. Project filters show the correct cards and reset to page 1.
 6. Pagination clamps at the boundaries and scrolls back to `#portfolio`.
@@ -90,12 +93,12 @@ Migration verification run on 2026-11-28 with Bun 1.4.4:
 | `bun run lint`                  | Pass — zero errors, zero warnings                                                              |
 | `bun run typecheck`             | Pass — strict TypeScript, no errors                                                            |
 | `bun run format:check`          | Pass — all matched files use the shared Prettier config                                        |
-| `bun run test`                  | Pass — 9 tests, 0 failures, 27 assertions across 3 files                                       |
+| `bun run test`                  | Pass — 14 tests, 0 failures, 100 assertions across 4 files                                     |
 | `bun run build`                 | Pass — client (2393 modules), SSR (175 modules), and Nitro cloudflare-module builds            |
-| `bun run verify:build`          | Pass — 12 artifact checks including all six images and the custom SSR error wrapper            |
+| `bun run verify:build`          | Pass — 14 artifact checks including all six screenshots and the custom SSR error wrapper       |
 | `bun run check`                 | Pass — complete gate chain exited successfully                                                 |
 | `bun audit --json`              | Pass — empty result (`{}`); inherited advisories remediated and lockfile frozen                |
-| `bun run build:vercel`          | Pass — Build Output API v3 with `__server.func`, static assets, and verified 200 for `/`       |
+| `bun run build:vercel`          | Pass — 22 checks: Build Output API v3, `__server.func`, six screenshots, and 200 for `/`       |
 | SSR smoke via `bun run dev`     | Pass — `GET http://localhost:3000/` returned 200 with title, hero, portfolio, and contact copy |
 
 A final principal-engineer review of `apps/web` confirmed thin routes, generated routing, complete
