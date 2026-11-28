@@ -13,17 +13,9 @@ export function SiteNav() {
   const otherLocale = locale === "en" ? "ar" : "en";
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
-    let last = window.scrollY;
-    const read = () => {
-      const y = window.scrollY;
-      setScrolled(y > 24);
-      // Hide on downward scroll past the hero, reveal instantly on scroll up.
-      setHidden(y > 240 && y > last + 4);
-      last = y;
-    };
+    const read = () => setScrolled(window.scrollY > 24);
     read();
     const onScroll = () => scheduleFrame(read);
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -40,11 +32,9 @@ export function SiteNav() {
 
   return (
     <header
-      inert={hidden && !open}
       className={cn(
-        "fixed inset-x-0 top-0 z-50 px-3 transition-[transform,padding] duration-500 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] will-change-transform sm:px-5",
+        "fixed inset-x-0 top-0 z-50 px-3 transition-[padding] duration-500 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] sm:px-5",
         scrolled ? "py-2 sm:py-3" : "py-4 sm:py-6",
-        hidden && !open ? "-translate-y-[130%]" : "translate-y-0",
       )}
     >
       <nav

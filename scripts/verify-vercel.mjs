@@ -128,9 +128,10 @@ if (existsSync(handler)) {
       "header name is never truncated",
     );
     check(
-      englishHtml.includes("C80,55 160,47 240,47"),
-      "wave divider uses the shallow seamless curve",
+      englishHtml.includes("C120,0 240,18 360,18"),
+      "top wave touches the section edge without a flat drop",
     );
+    check(englishHtml.includes("C120,64 240,46 360,46"), "bottom wave rises from the section edge");
 
     const arabic = await module.default.fetch(new Request("https://example.com/ar"), context);
     const arabicHtml = await arabic.text();
@@ -142,6 +143,10 @@ if (existsSync(handler)) {
     check(
       arabicHtml.includes('aria-controls="mobile-navigation"'),
       "SSR function renders accessible markup",
+    );
+    check(
+      !arabicHtml.includes("-translate-y-[130%]"),
+      "header stays visible while scrolling",
     );
 
     const missing = await module.default.fetch(
