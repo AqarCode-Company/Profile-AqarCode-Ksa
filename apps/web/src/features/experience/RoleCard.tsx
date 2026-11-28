@@ -47,8 +47,10 @@ export function RoleCard({
         >
           <span className="block min-w-0">
             <span className="flex flex-wrap items-center gap-3">
-              <span className="eyebrow">{role.company}</span>
-              <span className="hairline rounded-full px-2.5 py-0.5 text-[0.68rem] uppercase tracking-[0.16em] text-accent">
+              <span className="text-[0.72rem] tracking-[0.22em] uppercase text-muted-foreground">
+                {role.company}
+              </span>
+              <span className="border border-[var(--edge-line)] rounded-full px-2.5 py-0.5 text-[0.68rem] uppercase tracking-[0.16em] text-accent">
                 {role.status}
               </span>
             </span>
@@ -59,11 +61,11 @@ export function RoleCard({
           </span>
 
           <span className="flex items-start gap-5">
-            <span className="figure block text-sm text-muted-foreground sm:text-end">
+            <span className="font-display tabular-nums tracking-[-0.03em] block text-sm text-muted-foreground sm:text-end">
               {role.period}
               <span className="mt-1 block text-xs uppercase tracking-[0.18em]">{role.place}</span>
             </span>
-            <span className="hairline grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors group-hover:text-accent">
+            <span className="border border-[var(--edge-line)] grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors group-hover:text-accent">
               <ChevronDown
                 className={cn("size-4 transition-transform duration-300", isOpen && "rotate-180")}
                 aria-hidden="true"
@@ -76,15 +78,19 @@ export function RoleCard({
         <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-[var(--edge-line)] pt-6">
           {role.metrics.map((metric) => (
             <div key={metric.label}>
-              <p className="figure text-2xl">{metric.value}</p>
-              <p className="eyebrow mt-1">{metric.label}</p>
+              <p className="font-display tabular-nums tracking-[-0.03em] text-2xl">
+                {metric.value}
+              </p>
+              <p className="text-[0.72rem] tracking-[0.22em] uppercase text-muted-foreground mt-1">
+                {metric.label}
+              </p>
             </div>
           ))}
           <div className="ms-auto flex flex-wrap gap-2">
             {role.stack.map((technology) => (
               <span
                 key={technology}
-                className="hairline rounded-full px-3 py-1 text-xs text-muted-foreground"
+                className="border border-[var(--edge-line)] rounded-full px-3 py-1 text-xs text-muted-foreground"
               >
                 {technology}
               </span>
@@ -103,7 +109,9 @@ export function RoleCard({
         >
           <div className="overflow-hidden">
             <div className="border-t border-[var(--edge-line)] pt-6">
-              <p className="eyebrow">{t.experience.highlights}</p>
+              <p className="text-[0.72rem] tracking-[0.22em] uppercase text-muted-foreground">
+                {t.experience.highlights}
+              </p>
               <ul className="mt-4 grid gap-4 sm:grid-cols-2">
                 {role.points.map((point) => (
                   <li

@@ -35,7 +35,9 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
             <span className="rounded-full bg-card/85 px-4 py-1.5 text-[0.68rem] tracking-[0.16em] uppercase backdrop-blur-md edge-panel">
               {copy.categories[project.category]}
             </span>
-            <span className="figure text-sm text-onmedia/85">{project.ref}</span>
+            <span className="font-display tabular-nums tracking-[-0.03em] text-sm text-onmedia/85">
+              {project.ref}
+            </span>
           </div>
         </div>
 
@@ -48,7 +50,7 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
               {project.stack.map((technology) => (
                 <li
                   key={technology}
-                  className="rounded-full px-3.5 py-1.5 text-xs text-muted-foreground hairline"
+                  className="rounded-full px-3.5 py-1.5 text-xs text-muted-foreground border border-[var(--edge-line)]"
                 >
                   {technology}
                 </li>

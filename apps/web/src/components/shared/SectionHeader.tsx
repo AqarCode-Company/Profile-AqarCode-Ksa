@@ -34,7 +34,12 @@ export function SectionHeader({
         >
           {index}
         </span>
-        <span className={cn("eyebrow md:mt-3 md:block", dark && "!text-primary-foreground/55")}>
+        <span
+          className={cn(
+            "text-[0.72rem] tracking-[0.22em] uppercase text-muted-foreground md:mt-3 md:block",
+            dark && "!text-primary-foreground/55",
+          )}
+        >
           {eyebrow}
         </span>
       </div>

@@ -39,7 +39,7 @@ export function NotFoundPage() {
 
         <div className="relative mx-auto flex max-w-4xl flex-col items-center text-center">
           <p
-            className="hero-in eyebrow !text-accent"
+            className="hero-in text-[0.72rem] tracking-[0.22em] uppercase text-muted-foreground !text-accent"
             style={{ "--d": "60ms" } as React.CSSProperties}
           >
             {copy.notFoundEyebrow}
@@ -51,7 +51,7 @@ export function NotFoundPage() {
             <p className="notfound-digits font-display text-[clamp(6rem,26vw,15rem)] leading-[0.78] text-primary">
               {copy.notFoundCode}
             </p>
-            <span className="notfound-marker edge-card grid place-items-center rounded-full bg-card text-accent shadow-soft">
+            <span className="notfound-marker edge-card grid place-items-center rounded-full bg-card text-accent shadow-[var(--shadow-soft)]">
               <Compass className="size-5" />
             </span>
           </div>

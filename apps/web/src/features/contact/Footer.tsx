@@ -6,7 +6,7 @@ export function Footer() {
   const { t } = useI18n();
 
   return (
-    <footer className="edge-t px-4 py-10 sm:py-12">
+    <footer className="border-t border-[var(--edge-line)] px-4 py-10 sm:py-12">
       <div className="mx-auto max-w-6xl">
         <div className="grid gap-10 md:grid-cols-[1.2fr_1fr_auto] md:items-start">
           <div>
@@ -29,7 +29,7 @@ export function Footer() {
 
           <a
             href="#top"
-            className="hairline inline-flex items-center gap-2 self-start rounded-full px-5 py-2.5 text-xs uppercase tracking-[0.18em] text-muted-foreground transition-colors hover:border-accent hover:text-accent"
+            className="border border-[var(--edge-line)] inline-flex items-center gap-2 self-start rounded-full px-5 py-2.5 text-xs uppercase tracking-[0.18em] text-muted-foreground transition-colors hover:border-accent hover:text-accent"
           >
             {t.nav.backToTop}
             <span aria-hidden="true">↑</span>

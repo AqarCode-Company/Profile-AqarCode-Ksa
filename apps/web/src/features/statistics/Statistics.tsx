@@ -30,7 +30,9 @@ export function Statistics() {
               />
               <p className="flex items-baseline gap-1">
                 <Figure value={s.value} className="text-5xl text-primary" />
-                <span className="figure text-xl text-accent">{s.unit}</span>
+                <span className="font-display tabular-nums tracking-[-0.03em] text-xl text-accent">
+                  {s.unit}
+                </span>
               </p>
               <p className="mt-4 text-sm leading-snug">{s.label}</p>
               <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{s.note}</p>
@@ -43,7 +45,7 @@ export function Statistics() {
         </Reveal>
       </div>
 
-      <div className="mt-10 edge-t sm:mt-12 py-6">
+      <div className="mt-10 border-t border-[var(--edge-line)] sm:mt-12 py-6">
         <div className="mask-fade-x overflow-hidden">
           <div className="marquee-track flex w-max gap-12 pe-12">
             {marquee.map((item, i) => (

@@ -23,7 +23,7 @@ export function About() {
               aria-hidden="true"
               className="pointer-events-none absolute -bottom-5 -start-5 h-full w-full rounded-4xl border border-accent/35"
             />
-            <div className="relative h-[26rem] w-full overflow-hidden rounded-4xl bg-gradient-to-b from-card to-background shadow-estate sm:h-[30rem] lg:h-[36rem]">
+            <div className="relative h-[26rem] w-full overflow-hidden rounded-4xl bg-gradient-to-b from-card to-background shadow-[var(--shadow-estate)] sm:h-[30rem] lg:h-[36rem]">
               <img
                 src={portraitImg}
                 alt={copy.portraitAlt}
@@ -35,7 +35,7 @@ export function About() {
               />
             </div>
             <div className="edge-card absolute bottom-6 end-6 max-w-[13rem] rounded-2xl bg-card/95 p-5 backdrop-blur">
-              <p className="figure text-2xl">{copy.years}</p>
+              <p className="font-display tabular-nums tracking-[-0.03em] text-2xl">{copy.years}</p>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{copy.yearsNote}</p>
             </div>
           </Reveal>
@@ -54,7 +54,7 @@ export function About() {
                   key={p}
                   className="group flex items-baseline gap-4 bg-background p-6 transition-colors duration-300 hover:bg-card"
                 >
-                  <span className="figure text-sm text-accent">
+                  <span className="font-display tabular-nums tracking-[-0.03em] text-sm text-accent">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <span className="text-sm leading-relaxed">{p}</span>
@@ -68,7 +68,9 @@ export function About() {
                   key={c.label}
                   className="grid gap-1 py-5 sm:grid-cols-[11rem_1fr] sm:items-baseline sm:gap-6"
                 >
-                  <dt className="eyebrow">{c.label}</dt>
+                  <dt className="text-[0.72rem] tracking-[0.22em] uppercase text-muted-foreground">
+                    {c.label}
+                  </dt>
                   <dd className="text-sm">
                     {c.value}
                     <span className="mt-1 block text-xs text-muted-foreground">{c.note}</span>

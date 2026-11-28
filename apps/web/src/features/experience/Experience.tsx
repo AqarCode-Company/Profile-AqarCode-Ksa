@@ -23,9 +23,11 @@ export function Experience() {
           title={copy.title}
           lede={copy.lede}
           aside={
-            <div className="hairline rounded-2xl px-5 py-4 text-end">
-              <p className="figure text-3xl">{copy.years}</p>
-              <p className="eyebrow mt-1">{copy.yearsLabel}</p>
+            <div className="border border-[var(--edge-line)] rounded-2xl px-5 py-4 text-end">
+              <p className="font-display tabular-nums tracking-[-0.03em] text-3xl">{copy.years}</p>
+              <p className="text-[0.72rem] tracking-[0.22em] uppercase text-muted-foreground mt-1">
+                {copy.yearsLabel}
+              </p>
             </div>
           }
         />

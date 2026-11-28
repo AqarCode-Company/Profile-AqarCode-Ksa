@@ -15,7 +15,7 @@ export function Figure({ value, className }: { value: string; className?: string
   const { ref, display } = useCountUp<HTMLSpanElement>(digits);
 
   return (
-    <span ref={ref} className={cn("figure", className)}>
+    <span ref={ref} className={cn("font-display tabular-nums tracking-[-0.03em]", className)}>
       {formatNumber(display, locale)}
       {suffix}
     </span>

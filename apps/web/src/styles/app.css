@@ -222,20 +222,9 @@ html.dark {
   clip-path: inset(0 0 0 0);
 }
 
-@utility shadow-estate {
-  box-shadow: var(--shadow-estate);
-}
-
-@utility shadow-soft {
-  box-shadow: var(--shadow-soft);
-}
-
-@utility eyebrow {
-  font-size: 0.72rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--color-muted-foreground);
-}
+/* shadow-estate / shadow-soft / eyebrow are now expressed inline via Tailwind:
+   shadow-[var(--shadow-estate)], shadow-[var(--shadow-soft)],
+   text-[0.72rem] tracking-[0.22em] uppercase text-muted-foreground */
 
 /* Scroll reveal */
 @utility reveal {
@@ -543,14 +532,8 @@ html,
   --grid-line: oklch(1 0 0 / 0.05);
 }
 
-/* 1px warm hairline instead of a flat border */
-@utility hairline {
-  border: var(--edge-border);
-}
-
-@utility edge-t {
-  border-top: var(--edge-border);
-}
+/* hairline / edge-t are now expressed inline via Tailwind:
+   border border-[var(--edge-line)] / border-t border-[var(--edge-line)] */
 
 /* Card edge: hairline + top light-catch + soft contact shadow */
 @utility edge-card {
@@ -649,12 +632,8 @@ html,
   }
 }
 
-/* Numeric display treatment for stats / indices */
-@utility figure {
-  font-family: var(--font-display);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.03em;
-}
+/* figure is now expressed inline via Tailwind:
+   font-display tabular-nums tracking-[-0.03em] */
 
 /* Vertical timeline spine */
 @utility spine {

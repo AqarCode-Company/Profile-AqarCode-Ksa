@@ -21,7 +21,9 @@ export function Contact() {
             <div className="relative grid gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
               <div className="max-w-2xl">
                 <div className="flex flex-wrap items-center gap-4">
-                  <p className="eyebrow !text-primary-foreground/60">{copy.eyebrow}</p>
+                  <p className="text-[0.72rem] tracking-[0.22em] uppercase text-muted-foreground !text-primary-foreground/60">
+                    {copy.eyebrow}
+                  </p>
                   <span className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/20 px-3 py-1 text-[0.68rem] uppercase tracking-[0.16em] text-primary-foreground/75">
                     <span className="relative flex size-1.5">
                       <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-70" />
@@ -72,7 +74,9 @@ export function Contact() {
             <dl className="relative mt-10 grid sm:mt-12 gap-8 border-t border-primary-foreground/15 pt-10 sm:grid-cols-2 lg:grid-cols-4">
               {contactChannels.map((c) => (
                 <div key={c.key}>
-                  <dt className="eyebrow !text-primary-foreground/55">{copy.channels[c.key]}</dt>
+                  <dt className="text-[0.72rem] tracking-[0.22em] uppercase text-muted-foreground !text-primary-foreground/55">
+                    {copy.channels[c.key]}
+                  </dt>
                   <dd className="mt-2">
                     <a
                       href={c.href}

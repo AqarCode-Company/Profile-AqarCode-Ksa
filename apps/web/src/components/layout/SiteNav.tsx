@@ -42,7 +42,7 @@ export function SiteNav() {
         className={cn(
           "mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl px-3 py-2.5 transition-all duration-500 sm:gap-6 sm:rounded-full sm:px-5 sm:py-3 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]",
           scrolled || open
-            ? "bg-card/85 shadow-soft backdrop-blur-xl"
+            ? "bg-card/85 shadow-[var(--shadow-soft)] backdrop-blur-xl"
             : "text-onmedia bg-transparent",
         )}
       >
@@ -79,7 +79,7 @@ export function SiteNav() {
               otherLocale === "ar" ? t.language.switchToArabic : t.language.switchToEnglish
             }
             title={otherLocale === "ar" ? t.language.switchToArabic : t.language.switchToEnglish}
-            className="hairline rounded-full px-2.5 py-2 text-[0.62rem] font-medium uppercase tracking-[0.12em] transition-colors hover:border-accent hover:text-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="border border-[var(--edge-line)] rounded-full px-2.5 py-2 text-[0.62rem] font-medium uppercase tracking-[0.12em] transition-colors hover:border-accent hover:text-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             {otherLocale === "ar" ? t.language.ar : t.language.en}
           </Link>
@@ -130,7 +130,7 @@ export function SiteNav() {
           open ? "mt-2 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
         )}
       >
-        <ul className="min-h-0 space-y-1 rounded-2xl bg-card/95 p-3 shadow-soft backdrop-blur-xl">
+        <ul className="min-h-0 space-y-1 rounded-2xl bg-card/95 p-3 shadow-[var(--shadow-soft)] backdrop-blur-xl">
           {mobileNavigation.map((l, i) => (
             <li
               key={l.href}
