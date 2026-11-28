@@ -76,7 +76,7 @@ export function ConsentBanner() {
   const [customizing, setCustomizing] = useState(false);
   const [analytics, setAnalytics] = useState(false);
   const [status, setStatus] = useState("");
-  const acceptRef = useRef<HTMLButtonElement>(null);
+  const firstButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (getConsent()) return;
@@ -96,7 +96,7 @@ export function ConsentBanner() {
 
   useEffect(() => {
     if (!visible) return;
-    const frame = window.requestAnimationFrame(() => acceptRef.current?.focus());
+    const frame = window.requestAnimationFrame(() => firstButtonRef.current?.focus());
     return () => window.cancelAnimationFrame(frame);
   }, [visible]);
 
@@ -141,7 +141,7 @@ export function ConsentBanner() {
           aria-modal="false"
           aria-labelledby="aq-consent-title"
           aria-describedby="aq-consent-description"
-          className="consent-enter max-h-[40vh] overflow-y-auto rounded-2xl border border-[#CBD3E3] bg-white/95 p-4 font-display text-[#0B1220] shadow-[var(--shadow-soft)] backdrop-blur-xl sm:max-h-none sm:overflow-visible dark:border-[#1F2A44] dark:bg-[#121B2E]/92 dark:text-[#E8ECF4]"
+          className="consent-enter max-h-[40vh] overflow-y-auto rounded-[16px] border border-[#CBD3E3] bg-white/95 p-4 font-display text-[#0B1220] shadow-[var(--shadow-soft)] backdrop-blur-xl sm:max-h-none sm:overflow-visible dark:border-[#1F2A44] dark:bg-[#121B2E]/92 dark:text-[#E8ECF4]"
         >
           <h2 id="aq-consent-title" className="text-sm font-semibold">
             {copy.title}
@@ -172,6 +172,7 @@ export function ConsentBanner() {
               />
               <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:items-center">
                 <button
+                  ref={firstButtonRef}
                   type="button"
                   onClick={() => decide(analytics)}
                   className={cn(
@@ -182,7 +183,6 @@ export function ConsentBanner() {
                   {copy.save}
                 </button>
                 <button
-                  ref={acceptRef}
                   type="button"
                   onClick={() => decide(true)}
                   className={cn(buttonClass, "bg-[#2DD4BF] text-[#0B1220] hover:bg-[#4ee0cd]")}
@@ -194,7 +194,7 @@ export function ConsentBanner() {
           ) : (
             <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
               <button
-                ref={acceptRef}
+                ref={firstButtonRef}
                 type="button"
                 onClick={() => decide(true)}
                 className={cn(buttonClass, "bg-[#2DD4BF] text-[#0B1220] hover:bg-[#4ee0cd]")}
@@ -228,5 +228,3 @@ export function ConsentBanner() {
     </>
   );
 }
-
-export { openConsentSettings };
