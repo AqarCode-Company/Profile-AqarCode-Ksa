@@ -1,0 +1,91 @@
+# Architecture decisions
+
+These are the decisions made during the monorepo migration, recorded so future changes can be
+reviewed against their reasoning. New cross-cutting decisions should be appended here in the
+same format.
+
+## ADR-001 — Use official TanStack Start/Vite tooling
+
+- **Context:** The pre-migration Vite configuration depended on an external app-platform
+  config package that had to be removed.
+- **Decision:** Use `tanstackStart()`, `viteReact()`, `tailwindcss()`, and `nitro()` directly in
+  `apps/web/vite.config.ts`, with the existing `server.ts` entry kept as a custom Start server
+  entry.
+- **Consequences:** No vendor config dependency; the SSR bundle was verified to contain the
+  custom error wrapper. The toolchain is owned by the repository.
+- **Status:** Accepted.
+
+## ADR-002 — One implemented app, two documented placeholders
+
+- **Context:** The product needs a future ASP.NET Core API and Angular dashboard, but the
+  current deliverable is the portfolio frontend.
+- **Decision:** `apps/api` and `apps/admin` contain manifests and READMEs only. No C# or Angular
+  scaffolding, controllers, dashboards, or fake build scripts are added.
+- **Consequences:** CI has one real build target; no placeholder command can report false
+  success. Implementation requires a separate approved initiative and an update to the
+  placeholder policy in
+  [`MONOREPO-STRUCTURE.md`](MONOREPO-STRUCTURE.md).
+- **Status:** Accepted.
+
+## ADR-003 — Feature-based frontend with thin routes
+
+- **Context:** Page sections and content arrays originally lived close to route files, making
+  routes large and business data hard to test.
+- **Decision:** Routes own metadata and composition only. Page sections, content, and pure
+  projection logic live in `features/<name>/`; cross-feature UI lives in `components/layout` or
+  `components/shared`; global shell and pages live in `app/layouts`.
+- **Consequences:** `features/projects/selection.ts` is unit-testable without a DOM, and the
+  original section order is preserved in `app/layouts/HomePage.tsx`.
+- **Status:** Accepted.
+
+## ADR-004 — Keep the generated route tree generated
+
+- **Context:** TanStack Router generates `src/routeTree.gen.ts` from file routes.
+- **Decision:** The file is never hand-edited and is excluded from lint and formatting. Adding
+  a route means letting the Vite plugin regenerate it.
+- **Consequences:** Contributors need generator awareness; type errors after a new route are
+  resolved by restarting the dev server or build, not by patching the generated file.
+- **Status:** Accepted.
+
+## ADR-005 — Application-owned error handling
+
+- **Context:** Platform-specific error reporting had to be removed without losing working
+  boundary, SSR, and capture behavior.
+- **Decision:** Move reporting to `apps/web/src/lib/error-reporting.ts` with an optional
+  registered sink; preserve stack/cause serialization, console interception, global listeners
+  with TTL, h3 swallowed-error recovery, CSRF middleware, and fixed production error pages.
+- **Consequences:** No third-party telemetry is bundled by default. A production sink must be
+  chosen with a redaction policy before errors are aggregated.
+- **Status:** Accepted; sink selection deferred.
+
+## ADR-006 — Keep baseline dependency versions during structural work
+
+- **Context:** `bun audit` reported 28 inherited advisories across 10 packages.
+- **Decision:** Do not couple framework upgrades to the workspace move. Document verified
+  advisories, reachability, and remediation in
+  [`../security/SECURITY-RISK-ASSESSMENT.md`](../security/SECURITY-RISK-ASSESSMENT.md) and defer
+  upgrades to a dedicated change.
+- **Consequences:** The migration is reviewable as structure-only; dependency remediation is a
+  tracked release blocker, including two advisories blocked by dependent ranges.
+- **Status:** Accepted; remediation open.
+
+## ADR-007 — Root is the only supported orchestration layer
+
+- **Context:** Keeping multiple package-level entry points invites drift between scripts and
+  lockfiles.
+- **Decision:** Root `package.json` is private with `workspaces: ["apps/*", "packages/*"]` and
+  delegates every script to a real workspace script. Installs and gates run from the root with
+  the shared Prettier config in `packages/config`.
+- **Consequences:** There are no fake commands, and `bun install --frozen-lockfile` is the
+  single install contract.
+- **Status:** Accepted.
+
+## ADR-008 — Preserve legacy footer anchor
+
+- **Context:** The rendered portfolio section uses `id="portfolio"` while the footer link still
+  points to `#projects`.
+- **Decision:** Preserve the pre-existing anchor during migration and assert it in a test; fix it
+  in a separate, approved UI change.
+- **Consequences:** No visual or navigation regression is introduced by the refactor, but the
+  anchor remains documented technical debt.
+- **Status:** Accepted; fix deferred.

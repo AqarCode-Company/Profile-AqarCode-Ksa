@@ -15,10 +15,15 @@ All notable changes to this repository are documented here.
   capture, stack/cause serialization, global listeners, CSRF, and production error pages.
 - Added shared Prettier configuration, root script delegation, Bun tests, build artifact
   verification, CI, and architecture/development/security/QA documentation.
+- Corrected accessibility defects found in final review: inert collapsed navigation and role
+  panels, valid disclosure button markup, labelled landmarks, descriptive portrait alt text,
+  hidden duplicate marquee, caught view-transition rejection, and guarded hydration warning.
 
 ### Added
 
 - Documentation-only `apps/api`, `apps/admin`, and `packages/contracts` placeholders.
+- Architecture decision records, coding standards, security policy, `packages/README.md`, pull
+  request template, `.nvmrc`, and an MIT `LICENSE`.
 
 ### Removed
 

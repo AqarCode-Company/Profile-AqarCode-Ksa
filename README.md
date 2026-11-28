@@ -23,7 +23,8 @@ visual design, file-based routing, SSR shell, assets, and page order.
 
 ## Quick start
 
-Requires Bun `>= 1.2.0` (see `.bun-version` for the tested version).
+Requires Bun `>= 1.2.0` (see `.bun-version` for the tested version). `.nvmrc` pins Node 24 for
+editor and third-party tooling only; the application itself runs on Bun.
 
 ```bash
 bun install --frozen-lockfile
@@ -53,14 +54,17 @@ Every root script delegates to a real workspace script; there are no placeholder
 
 ## Documentation
 
-- [Architecture overview](docs/architecture/README.md)
-- [Monorepo boundaries](docs/architecture/monorepo.md)
-- [Frontend structure](docs/architecture/frontend.md)
+- [System overview](docs/architecture/SYSTEM-OVERVIEW.md)
+- [Monorepo structure](docs/architecture/MONOREPO-STRUCTURE.md)
+- [Frontend architecture](docs/architecture/FRONTEND-ARCHITECTURE.md)
+- [Architecture decisions](docs/architecture/ARCHITECTURE-DECISIONS.md)
 - [Routing and SSR](docs/architecture/routing-and-ssr.md)
 - [Future API blueprint](docs/architecture/future-api.md)
 - [Future admin blueprint](docs/architecture/future-admin.md)
-- [Development setup](docs/development/setup.md)
+- [Local setup](docs/development/LOCAL-SETUP.md)
+- [Coding standards](docs/development/CODING-STANDARDS.md)
 - [Testing guide](docs/development/testing.md)
+- [Security policy](docs/security/SECURITY-POLICY.md)
 - [Security risk assessment](docs/security/SECURITY-RISK-ASSESSMENT.md)
 - [QA strategy](docs/quality/QA-STRATEGY.md)
 
@@ -72,7 +76,10 @@ Every root script delegates to a real workspace script; there are no placeholder
 - Dependency advisories found during migration are tracked, with status and remediation, in
   the security assessment. Do not deploy without reviewing that document.
 
-## History
+## License and history
 
-The migration lives on `refactor/monorepo-architecture`. Existing commits were preserved; no
-history rewrite was performed.
+Released under the [MIT License](LICENSE). See [`SECURITY.md`](SECURITY.md) for vulnerability
+reporting.
+
+The migration was prepared on `refactor/monorepo-architecture` and fast-forwarded into `main`.
+Existing commits were preserved; no history rewrite was performed.

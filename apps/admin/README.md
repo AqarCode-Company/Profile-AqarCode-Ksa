@@ -11,4 +11,4 @@ This folder reserves the location for a future Angular/TypeScript application wi
 
 Do not scaffold placeholder screens or fake dashboards here as part of this migration. The
 complete blueprint is in
-[`docs/architecture/future-admin.md`](../docs/architecture/future-admin.md).
+[`docs/architecture/future-admin.md`](../../docs/architecture/future-admin.md).

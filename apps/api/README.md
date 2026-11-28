@@ -12,4 +12,4 @@ This folder reserves the location for a future REST API with:
 
 Do not add controllers, services, migrations, or fake endpoints here as part of this
 migration. The complete blueprint is in
-[`docs/architecture/future-api.md`](../docs/architecture/future-api.md).
+[`docs/architecture/future-api.md`](../../docs/architecture/future-api.md).

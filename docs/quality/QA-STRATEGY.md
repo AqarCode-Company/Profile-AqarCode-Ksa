@@ -44,6 +44,12 @@ Verify after any frontend change:
 8. Unknown routes show the 404 page; a thrown boundary error shows the retry page.
 9. Search engines receive the document title, description, and Open Graph tags in SSR HTML.
 10. No external-platform runtime references remain in source or dependencies.
+11. With the mobile menu closed, its links are not keyboard-focusable (`inert`) and the toggle
+    exposes `aria-expanded` / `aria-controls`.
+12. Collapsed role detail panels are not exposed to assistive technology; the disclosure button
+    has valid span-only content and a heading outside it.
+13. Main and footer navigation landmarks are labelled; the duplicated marquee copy and decorative
+    icons are `aria-hidden`.
 
 ## Routing and generated-file checks
 
@@ -80,6 +86,15 @@ Migration verification run on 2026-11-28 with Bun 1.4.4:
 | `bun run verify:build`          | Pass — 12 artifact checks including all six images and the custom SSR error wrapper            |
 | `bun run check`                 | Pass — complete gate chain exited successfully                                                 |
 | SSR smoke via `bun run dev`     | Pass — `GET http://localhost:3000/` returned 200 with title, hero, portfolio, and contact copy |
+
+A final principal-engineer review of `apps/web` confirmed thin routes, generated routing, complete
+application-owned error handling, no broken imports or unused dependencies, and no component over
+200 lines. It found six accessibility defects, all fixed and re-verified: invisible mobile-nav and
+role-disclosure content is now `inert`, the disclosure button has valid content with a real
+heading, landmarks are labelled, the portrait has a descriptive alt, the duplicated marquee is
+hidden from assistive tech, and interrupted view transitions are caught. Hydration is guarded on
+`<html>` because the theme bootstrap runs before React. SSR smoke after the fixes returned 200
+and contained the new `aria-label`, `aria-controls`, `inert`, and portrait alt markup.
 
 The dev server emits a non-blocking cloudflare-dev emulation warning when Wrangler is not
 installed locally; it does not affect the served route or production build. Install Wrangler if

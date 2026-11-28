@@ -4,7 +4,8 @@
 **Scope:** migrated Bun workspace, with emphasis on `apps/web` runtime code and installed
 dependencies. `apps/api` and `apps/admin` were reviewed only as documentation placeholders.
 **Method:** static source review plus `bun audit --json` against the committed lockfile. No
-dynamic exploitation or authenticated testing was performed.
+dynamic exploitation or authenticated testing was performed. Reporting and response rules are in
+[`SECURITY-POLICY.md`](SECURITY-POLICY.md).
 
 ## Executive summary
 
@@ -79,7 +80,7 @@ plan.
 | No production telemetry sink               | Runtime errors are logged but not aggregated                                   | Register `registerErrorSink()` with an approved, redacting provider | Open                           |
 | Generated route tree                       | Requires generator awareness for contributors                                  | Keep generated file ignored by lint/format; document in onboarding  | Managed                        |
 | Reduced Radix primitive set                | Future generated primitives must be re-added deliberately                      | Generate from `components.json` only when a feature needs them      | Managed                        |
-| No `LICENSE` file                          | Repository usage terms are implicit                                            | Add an explicit license chosen by the project owner                 | Open                           |
+| `LICENSE` file                             | Repository usage terms were implicit                                           | Added MIT license with 2026 RealEstate-Global copyright holder      | Closed (MIT)                   |
 
 ## Conclusion
 
