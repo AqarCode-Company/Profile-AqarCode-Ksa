@@ -1,10 +1,10 @@
 export const hero = {
-  since: "Property software, since 2021",
-  title: "I build the platforms people use to find, book and manage property",
+  since: "Websites & software for real estate",
+  title: "We build the platforms people use to find, book and manage property",
   intro:
-    "I'm Mostafa Samir. I take a property idea from a blank page to a live product — search that stays fast, bookings that actually complete, and a back office agents don't dread opening.",
+    "AqarCode builds real-estate platforms end to end — search that stays fast, bookings that actually complete, and a back office agents don't dread opening. Founded and led by Mostafa Said.",
   aside: ["From listings", "to live bookings", "and smart buildings"],
-  wordmark: ["Mostafa", "Samir"],
+  wordmark: ["AqarCode"],
   imageAlt:
     "Warm-lit villa with a still reflecting pool — the kind of listing these platforms sell",
   bottom:

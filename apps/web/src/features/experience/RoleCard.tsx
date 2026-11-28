@@ -47,7 +47,7 @@ export function RoleCard({
         >
           <span className="block min-w-0">
             <span className="flex flex-wrap items-center gap-3">
-              <span className="text-[0.72rem] tracking-[0.22em] uppercase text-muted-foreground">
+              <span className="text-[0.72rem] tracking-[0.22em] uppercase text-muted-foreground rtl:tracking-normal rtl:normal-case">
                 {role.company}
               </span>
               <span className="border border-[var(--edge-line)] rounded-full px-2.5 py-0.5 text-[0.68rem] uppercase tracking-[0.16em] text-accent">
@@ -81,7 +81,7 @@ export function RoleCard({
               <p className="font-display tabular-nums tracking-[-0.03em] text-2xl">
                 {metric.value}
               </p>
-              <p className="text-[0.72rem] tracking-[0.22em] uppercase text-muted-foreground mt-1">
+              <p className="text-[0.72rem] tracking-[0.22em] uppercase text-muted-foreground rtl:tracking-normal rtl:normal-case mt-1">
                 {metric.label}
               </p>
             </div>
@@ -109,7 +109,7 @@ export function RoleCard({
         >
           <div className="overflow-hidden">
             <div className="border-t border-[var(--edge-line)] pt-6">
-              <p className="text-[0.72rem] tracking-[0.22em] uppercase text-muted-foreground">
+              <p className="text-[0.72rem] tracking-[0.22em] uppercase text-muted-foreground rtl:tracking-normal rtl:normal-case">
                 {t.experience.highlights}
               </p>
               <ul className="mt-4 grid gap-4 sm:grid-cols-2">

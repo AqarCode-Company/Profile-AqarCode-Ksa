@@ -68,7 +68,7 @@ export function About() {
                   key={c.label}
                   className="grid gap-1 py-5 sm:grid-cols-[11rem_1fr] sm:items-baseline sm:gap-6"
                 >
-                  <dt className="text-[0.72rem] tracking-[0.22em] uppercase text-muted-foreground">
+                  <dt className="text-[0.72rem] tracking-[0.22em] uppercase text-muted-foreground rtl:tracking-normal rtl:normal-case">
                     {c.label}
                   </dt>
                   <dd className="text-sm">

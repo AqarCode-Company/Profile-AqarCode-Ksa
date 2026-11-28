@@ -40,7 +40,7 @@ describe("i18n dictionaries", () => {
   test("copy reads as a client story and carries no stale campaign dates", () => {
     expect(en.contact.availability).not.toMatch(/Q[1-4]/);
     expect(ar.contact.availability).not.toMatch(/Q[1-4]/);
-    expect(ar.hero.title).toContain("ببني");
+    expect(ar.hero.title).toContain("نبني");
     expect(en.errors.notFoundEyebrow.length).toBeGreaterThan(3);
     expect(ar.errors.notFoundEyebrow.length).toBeGreaterThan(3);
   });

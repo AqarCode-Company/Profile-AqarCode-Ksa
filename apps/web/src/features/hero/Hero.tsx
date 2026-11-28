@@ -22,8 +22,8 @@ export function Hero() {
         />
 
         {/* Contrast scrim: fixed dark tone so text stays legible in both themes */}
-        <div className="absolute inset-0 bg-gradient-to-b from-scrim/75 via-scrim/45 to-scrim/85" />
-        <div className="absolute inset-0 bg-gradient-to-r from-scrim/60 via-transparent to-scrim/45" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[rgba(11,18,32,0.35)] to-[rgba(11,18,32,0.85)]" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[rgba(11,18,32,0.6)] via-transparent to-[rgba(11,18,32,0.45)]" />
 
         <div className="text-onmedia relative flex min-h-[92svh] flex-col justify-between gap-10 px-5 pt-28 pb-6 sm:px-8 sm:pt-36 sm:pb-8">
           {/* Top copy row */}
@@ -36,7 +36,7 @@ export function Hero() {
                 {copy.since}
               </p>
               <h1
-                className="hero-in mt-3 max-w-xl font-display text-3xl leading-[1.06] uppercase sm:text-5xl"
+                className="hero-in mt-3 max-w-xl font-display text-3xl leading-[1.06] sm:text-5xl"
                 style={{ "--d": "180ms" } as React.CSSProperties}
               >
                 {copy.title}
@@ -65,7 +65,7 @@ export function Hero() {
           {/* Giant wordmark + glass stat cards */}
           <div className="relative">
             <div className="sm:pe-60 lg:pe-64">
-              <p className="pointer-events-none flex flex-wrap gap-x-[0.22em] break-words font-display text-[clamp(2.2rem,9vw,9.5rem)] leading-[0.9] tracking-[-0.02em] uppercase sm:text-[clamp(2.4rem,7vw,9.5rem)] lg:text-[clamp(3rem,9vw,9.5rem)]">
+              <p className="pointer-events-none flex flex-wrap gap-x-[0.22em] break-words font-display text-[clamp(2.2rem,9vw,9.5rem)] leading-[0.9] tracking-[-0.02em] sm:text-[clamp(2.4rem,7vw,9.5rem)] lg:text-[clamp(3rem,9vw,9.5rem)]">
                 {copy.wordmark.map((word, i) => (
                   <span
                     key={word}

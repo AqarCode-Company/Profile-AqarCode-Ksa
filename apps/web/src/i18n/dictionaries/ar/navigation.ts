@@ -2,8 +2,8 @@ import type { Dictionary } from "../en";
 
 export const nav: Dictionary["nav"] = {
   main: "القائمة الرئيسية",
-  name: "مصطفى سمير",
-  role: "هندسة تقنية العقارات",
+  name: "عقار كود",
+  role: "مواقع وبرمجيات للعقارات",
   portfolio: "الأعمال",
   expertise: "طريقة شغلي",
   trackRecord: "مسيرتي",

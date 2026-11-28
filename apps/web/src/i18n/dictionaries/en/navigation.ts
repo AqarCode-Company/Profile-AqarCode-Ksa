@@ -1,7 +1,7 @@
 export const nav = {
   main: "Primary",
-  name: "Mostafa Samir",
-  role: "PropTech Engineering",
+  name: "AqarCode",
+  role: "Websites & software for real estate",
   portfolio: "Work",
   expertise: "Approach",
   trackRecord: "Journey",

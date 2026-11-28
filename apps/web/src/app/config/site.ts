@@ -1,7 +1,7 @@
 /** Locale-neutral site identity. All display copy lives in the i18n dictionaries. */
 export const siteConfig = {
-  name: "Mostafa Samir",
-  author: "Mostafa Samir",
+  name: "AqarCode",
+  author: "AqarCode by Mostafa Said",
   url: "https://ms-restate-73.vercel.app",
   ogImage: "/og-image.jpg",
   email: "m.ssaid356@gmail.com",

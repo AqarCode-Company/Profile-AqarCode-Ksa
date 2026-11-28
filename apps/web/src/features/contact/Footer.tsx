@@ -10,7 +10,10 @@ export function Footer() {
       <div className="mx-auto max-w-6xl">
         <div className="grid gap-10 md:grid-cols-[1.2fr_1fr_auto] md:items-start">
           <div>
-            <p className="font-display text-lg">{siteConfig.name}</p>
+            <div className="flex items-center gap-2">
+              <img src="/brand/aqarcode-logo-mark.svg" alt="" className="h-6 w-6" />
+              <p className="font-display text-lg">{siteConfig.name} by Mostafa Said</p>
+            </div>
             <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
               {t.footer.blurb}
             </p>

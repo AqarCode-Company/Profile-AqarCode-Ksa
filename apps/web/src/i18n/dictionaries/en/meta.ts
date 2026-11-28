@@ -1,8 +1,8 @@
 /** Search + social metadata. Kept separate so SEO tweaks never touch UI copy. */
 export const meta = {
-  title: "Mostafa Samir — PropTech Engineer Building Platforms People Book On",
+  title: "AqarCode | Websites & software for real estate",
   description:
-    "I turn property ideas into working products: hotel and yacht booking, listing marketplaces, multi-tenant brokerage systems and live building dashboards. .NET 8, Next.js, Angular, SignalR.",
-  author: "Mostafa Samir",
-  ogImageAlt: "Mostafa Samir — property platforms engineered from data model to launch",
+    "AqarCode builds websites and software for real estate: hotel and yacht booking, listing marketplaces, multi-tenant brokerage systems and live building dashboards. .NET 8, Next.js, Angular, SignalR. Founded and led by Mostafa Said.",
+  author: "AqarCode by Mostafa Said",
+  ogImageAlt: "AqarCode — websites and software for real estate",
 };

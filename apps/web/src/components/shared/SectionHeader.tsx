@@ -36,7 +36,7 @@ export function SectionHeader({
         </span>
         <span
           className={cn(
-            "text-[0.72rem] tracking-[0.22em] uppercase text-muted-foreground md:mt-3 md:block",
+            "text-[0.72rem] tracking-[0.22em] uppercase text-muted-foreground rtl:tracking-normal rtl:normal-case md:mt-3 md:block",
             dark && "!text-primary-foreground/55",
           )}
         >

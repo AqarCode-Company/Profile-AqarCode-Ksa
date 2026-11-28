@@ -30,8 +30,7 @@ export function ThemeToggle({ className }: { className?: string }) {
     } catch {
       /* ignore */
     }
-    const initial: Theme =
-      stored === "dark" || stored === "light" ? stored : "dark";
+    const initial: Theme = stored === "dark" || stored === "light" ? stored : "dark";
     setTheme(initial);
     themeRef.current = initial;
     apply(initial);

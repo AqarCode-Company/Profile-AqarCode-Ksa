@@ -12,10 +12,10 @@
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 8px);
-  --radius-2xl: calc(var(--radius) + 16px);
-  --radius-3xl: calc(var(--radius) + 28px);
-  --radius-4xl: calc(var(--radius) + 44px);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
 
   --font-display: "Space Grotesk", "Cairo", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Space Grotesk", "Cairo", ui-sans-serif, system-ui, sans-serif;
@@ -53,39 +53,39 @@
   --radius: 0.75rem;
 
   /* AqarCode brand tokens */
-  --aq-midnight: #0B1220;
-  --aq-surface: #121B2E;
-  --aq-teal: #2DD4BF;
-  --aq-amber: #F5B544;
-  --aq-ice: #E8ECF4;
-  --aq-mist: #8A97B2;
-  --aq-border: #CBD3E3;
-  --aq-teal-ink: #0F8F7E;
+  --aq-midnight: #0b1220;
+  --aq-surface: #121b2e;
+  --aq-teal: #2dd4bf;
+  --aq-amber: #f5b544;
+  --aq-ice: #e8ecf4;
+  --aq-mist: #8a97b2;
+  --aq-border: #cbd3e3;
+  --aq-teal-ink: #0f8f7e;
 
   /* LIGHT mode (toggle): background Ice, cards white, text Midnight */
-  --background: #E8ECF4;
-  --foreground: #0B1220;
-  --card: #FFFFFF;
-  --card-foreground: #0B1220;
-  --popover: #FFFFFF;
-  --popover-foreground: #0B1220;
-  --primary: #0F8F7E;
-  --primary-foreground: #FFFFFF;
-  --secondary: #DCE3F0;
-  --secondary-foreground: #0B1220;
-  --muted: #DCE3F0;
-  --muted-foreground: #4A5878;
-  --accent: #F5B544;
-  --accent-foreground: #0B1220;
+  --background: #e8ecf4;
+  --foreground: #0b1220;
+  --card: #ffffff;
+  --card-foreground: #0b1220;
+  --popover: #ffffff;
+  --popover-foreground: #0b1220;
+  --primary: #0f8f7e;
+  --primary-foreground: #ffffff;
+  --secondary: #dce3f0;
+  --secondary-foreground: #0b1220;
+  --muted: #dce3f0;
+  --muted-foreground: #4a5878;
+  --accent: #f5b544;
+  --accent-foreground: #0b1220;
   --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: #FFFFFF;
-  --border: #CBD3E3;
-  --input: #CBD3E3;
-  --ring: #0F8F7E;
+  --destructive-foreground: #ffffff;
+  --border: #cbd3e3;
+  --input: #cbd3e3;
+  --ring: #0f8f7e;
 
-  --sand: #E8ECF4;
-  --clay: #F5B544;
-  --ink: #0B1220;
+  --sand: #e8ecf4;
+  --clay: #f5b544;
+  --ink: #0b1220;
 
   --shadow-estate: 0 30px 70px -35px rgba(11, 18, 32, 0.18);
   --shadow-soft: 0 12px 40px -20px rgba(11, 18, 32, 0.12);
@@ -100,40 +100,40 @@
 
 .dark {
   /* AqarCode dark (default): Midnight background, Surface cards, Ice text */
-  --aq-border: #1F2A44;
+  --aq-border: #1f2a44;
 
-  --background: #0B1220;
-  --foreground: #E8ECF4;
-  --card: #121B2E;
-  --card-foreground: #E8ECF4;
-  --popover: #121B2E;
-  --popover-foreground: #E8ECF4;
-  --primary: #2DD4BF;
-  --primary-foreground: #0B1220;
-  --secondary: #1A2540;
-  --secondary-foreground: #E8ECF4;
-  --muted: #1A2540;
-  --muted-foreground: #8A97B2;
-  --accent: #F5B544;
-  --accent-foreground: #0B1220;
+  --background: #0b1220;
+  --foreground: #e8ecf4;
+  --card: #121b2e;
+  --card-foreground: #e8ecf4;
+  --popover: #121b2e;
+  --popover-foreground: #e8ecf4;
+  --primary: #2dd4bf;
+  --primary-foreground: #0b1220;
+  --secondary: #1a2540;
+  --secondary-foreground: #e8ecf4;
+  --muted: #1a2540;
+  --muted-foreground: #8a97b2;
+  --accent: #f5b544;
+  --accent-foreground: #0b1220;
   --destructive: oklch(0.62 0.21 27);
-  --destructive-foreground: #E8ECF4;
-  --border: #1F2A44;
-  --input: #1F2A44;
-  --ring: #2DD4BF;
+  --destructive-foreground: #e8ecf4;
+  --border: #1f2a44;
+  --input: #1f2a44;
+  --ring: #2dd4bf;
 
-  --sand: #121B2E;
-  --clay: #F5B544;
-  --ink: #E8ECF4;
+  --sand: #121b2e;
+  --clay: #f5b544;
+  --ink: #e8ecf4;
 
   --shadow-estate: 0 30px 70px -35px rgba(0, 0, 0, 0.6);
   --shadow-soft: 0 12px 40px -20px rgba(0, 0, 0, 0.5);
 
   /* Scrollbar (dark) */
-  --scrollbar-track: #121B2E;
-  --scrollbar-thumb: #8A97B2;
-  --scrollbar-thumb-active: #F5B544;
-  --scrollbar-thumb-hover: #E8ECF4;
+  --scrollbar-track: #121b2e;
+  --scrollbar-thumb: #8a97b2;
+  --scrollbar-thumb-active: #f5b544;
+  --scrollbar-thumb-hover: #e8ecf4;
 }
 
 html {
@@ -230,6 +230,11 @@ html.dark {
 [dir="rtl"] .spine::before {
   inset-inline-start: 0;
   left: auto;
+}
+
+/* RTL: flip directional icons (apply .icon-dir to ArrowUpRight/ArrowRight/ChevronRight/ChevronLeft) */
+[dir="rtl"] .icon-dir {
+  transform: scaleX(-1);
 }
 
 [dir="rtl"] .sheen::after {

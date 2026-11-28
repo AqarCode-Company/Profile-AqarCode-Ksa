@@ -2,7 +2,7 @@ export const about = {
   index: "04",
   eyebrow: "The person behind the builds",
   title: "I think in property workflows before I think in frameworks",
-  lede: "A listing goes stale, a broker can't see a colleague's note, a dashboard is ten seconds behind the site. That's where the real work is.",
+  lede: "A listing goes stale, a broker can't see a colleague's note, a dashboard is ten seconds behind the site. That's where the real work is. AqarCode is founded and led by Mostafa Said.",
   portraitAlt: "Mostafa Samir, full stack engineer",
   years: "4+ yrs",
   yearsNote: "Shipping listing, booking and smart-building systems end to end.",

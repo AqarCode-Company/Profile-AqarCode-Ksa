@@ -1,7 +1,7 @@
 import { Reveal } from "@/components/shared/Reveal";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { SpotlightCard } from "@/components/shared/SpotlightCard";
-import { WaveDivider } from "@/components/shared/WaveDivider";
+
 import { useI18n } from "@/i18n/use-i18n";
 
 export function Expertise() {
@@ -13,7 +13,7 @@ export function Expertise() {
       id="expertise"
       className="relative overflow-hidden bg-primary px-4 pt-24 pb-20 text-primary-foreground sm:pt-32 sm:pb-28"
     >
-      <WaveDivider position="top" className="text-background" />
+      <div className="absolute inset-x-0 top-0 h-px bg-[var(--edge-line)]" />
       <span
         aria-hidden="true"
         className="grid-paper-lg pointer-events-none absolute inset-0 opacity-[0.5]"
@@ -77,7 +77,7 @@ export function Expertise() {
         </div>
       </div>
 
-      <WaveDivider position="bottom" className="text-background" />
+      <div className="absolute inset-x-0 bottom-0 h-px bg-[var(--edge-line)]" />
     </section>
   );
 }

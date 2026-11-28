@@ -39,7 +39,7 @@ export function NotFoundPage() {
 
         <div className="relative mx-auto flex max-w-4xl flex-col items-center text-center">
           <p
-            className="hero-in text-[0.72rem] tracking-[0.22em] uppercase text-muted-foreground !text-accent"
+            className="hero-in text-[0.72rem] tracking-[0.22em] uppercase text-muted-foreground rtl:tracking-normal rtl:normal-case !text-accent"
             style={{ "--d": "60ms" } as React.CSSProperties}
           >
             {copy.notFoundEyebrow}

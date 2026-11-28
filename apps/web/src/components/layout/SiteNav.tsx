@@ -47,15 +47,7 @@ export function SiteNav() {
         )}
       >
         <a href="#top" className="flex min-w-0 items-center gap-2.5">
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary font-display text-lg text-primary-foreground">
-            M
-          </span>
-          <span className="min-w-0 font-display text-lg leading-none sm:text-xl">
-            <span className="block text-sm leading-tight sm:text-lg">{t.nav.name}</span>
-            <span className="mt-0.5 block font-sans text-[0.5rem] leading-tight tracking-[0.12em] uppercase opacity-70 sm:text-[0.62rem] sm:tracking-[0.18em]">
-              {t.nav.role}
-            </span>
-          </span>
+          <img src="/brand/aqarcode-logo-lockup.svg" alt="AqarCode" className="h-7 w-auto sm:h-8" />
         </a>
 
         <ul className="hidden items-center justify-center gap-6 text-sm whitespace-nowrap opacity-80 lg:flex xl:gap-8">
