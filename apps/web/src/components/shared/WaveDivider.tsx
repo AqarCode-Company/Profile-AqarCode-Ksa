@@ -5,24 +5,18 @@ type WaveDividerProps = {
   className?: string;
 };
 
-/* Single, smooth, seamless scallops. One layer only — no back swell — so there
-   is no interference/moiré between drift speeds. Amplitude is 28 in a 64-unit
-   box: clearly visible but never clips. Each tile starts and ends on the edge
-   with a horizontal tangent, so repeated tiles loop without a seam or drop. */
-const VIEW_H = 64;
-const AMP = 28;
-
-const TOP_PATH =
-  `M0,0 C106.7,0 213.3,${AMP} 320,${AMP} C426.7,${AMP} 533.3,0 640,0 C746.7,0 853.3,${AMP} 960,${AMP} C1066.7,${AMP} 1173.3,0 1280,0 C1386.7,0 1493.3,${AMP} 1600,${AMP}`.replace(
-    /1600/g,
-    "1440",
-  );
-
-const BOTTOM_PATH =
-  `M0,${VIEW_H} C106.7,${VIEW_H} 213.3,${VIEW_H - AMP} 320,${VIEW_H - AMP} C426.7,${VIEW_H - AMP} 533.3,${VIEW_H} 640,${VIEW_H} C746.7,${VIEW_H} 853.3,${VIEW_H - AMP} 960,${VIEW_H - AMP} C1066.7,${VIEW_H - AMP} 1173.3,${VIEW_H} 1280,${VIEW_H} C1386.7,${VIEW_H} 1493.3,${VIEW_H - AMP} 1440,${VIEW_H - AMP}`.replace(
-    /1493.3,${VIEW_H - AMP} 1440,${VIEW_H - AMP}/,
-    `1386.7,${VIEW_H} 1440,${VIEW_H}`,
-  );
+/* Gentle rolling sine: low amplitude (~±18 around y=55), approximated with
+   four cubic Bezier quarter-waves whose control points are staggered so the
+   crest/trough is rounded, never flat. Floor sits at y=110 so the band of solid
+   fill stays slim and the wave line reads as the feature. */
+const VIEW_H = 110;
+const PATH =
+  "M0,55 " +
+  "C129.6,55 230.4,37 360,37 " +
+  "C489.6,37 590.4,55 720,55 " +
+  "C849.6,55 950.4,73 1080,73 " +
+  "C1209.6,73 1310.4,55 1440,55 " +
+  "L1440,110 L0,110 Z";
 
 /**
  * Layered SVG wave that blends a section edge into the neighbouring surface.
@@ -30,21 +24,24 @@ const BOTTOM_PATH =
  */
 export function WaveDivider({ position = "bottom", className = "" }: WaveDividerProps) {
   const isTop = position === "top";
-  const path = isTop ? TOP_PATH : BOTTOM_PATH;
 
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-x-0 z-10 h-14 overflow-hidden sm:h-20 ${isTop ? "top-0 wave-mask-top" : "bottom-0 wave-mask"} ${className}`}
+      className={`wave-mask pointer-events-none absolute inset-x-0 z-10 h-24 overflow-hidden sm:h-32 ${
+        isTop ? "top-0 rotate-180" : "bottom-0"
+      } ${className}`}
     >
-      <span className="wave-drift absolute inset-y-0 start-0 flex w-[200%]">
+      {/* Back swell: softer, drifts the other way, feathered + blurred so it
+          blends into the front layer without a clipped hard edge. */}
+      <span className="wave-drift-slow absolute inset-y-0 start-0 flex w-[200%] opacity-30 blur-[1.5px]">
         <svg
           className="h-full w-1/2 shrink-0"
           viewBox={`0 0 1440 ${VIEW_H}`}
           preserveAspectRatio="none"
           fill="currentColor"
         >
-          <path d={path} />
+          <path d={PATH} />
         </svg>
         <svg
           className="h-full w-1/2 shrink-0"
@@ -52,7 +49,28 @@ export function WaveDivider({ position = "bottom", className = "" }: WaveDivider
           preserveAspectRatio="none"
           fill="currentColor"
         >
-          <path d={path} />
+          <path d={PATH} />
+        </svg>
+      </span>
+
+      {/* Front swell: solid edge that meets the adjacent section.
+          No hard translate offset — the back layer feathers behind it. */}
+      <span className="wave-drift absolute inset-y-0 start-0 flex w-[200%]">
+        <svg
+          className="h-full w-1/2 shrink-0"
+          viewBox={`0 0 1440 ${VIEW_H}`}
+          preserveAspectRatio="none"
+          fill="currentColor"
+        >
+          <path d={PATH} />
+        </svg>
+        <svg
+          className="h-full w-1/2 shrink-0"
+          viewBox={`0 0 1440 ${VIEW_H}`}
+          preserveAspectRatio="none"
+          fill="currentColor"
+        >
+          <path d={PATH} />
         </svg>
       </span>
     </span>
