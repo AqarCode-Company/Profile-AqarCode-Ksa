@@ -14,7 +14,10 @@ export function Footer() {
             </p>
           </div>
 
-          <nav className="flex flex-wrap gap-x-8 gap-y-3 text-sm text-muted-foreground">
+          <nav
+            aria-label="Footer"
+            className="flex flex-wrap gap-x-8 gap-y-3 text-sm text-muted-foreground"
+          >
             {footerNavigation.map((l) => (
               <a key={l.href} href={l.href} className="transition-colors hover:text-accent">
                 {l.label}

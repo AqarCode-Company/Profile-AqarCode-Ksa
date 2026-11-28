@@ -34,6 +34,7 @@ export function SiteNav() {
 
   return (
     <header
+      inert={hidden && !open}
       className={cn(
         "fixed inset-x-0 top-0 z-50 px-3 transition-[transform,padding] duration-500 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] will-change-transform sm:px-5",
         scrolled ? "py-2 sm:py-3" : "py-4 sm:py-6",
@@ -41,6 +42,7 @@ export function SiteNav() {
       )}
     >
       <nav
+        aria-label="Main"
         className={cn(
           "mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl px-3 py-2.5 transition-all duration-500 sm:gap-6 sm:rounded-full sm:px-5 sm:py-3 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]",
           scrolled || open
@@ -85,6 +87,7 @@ export function SiteNav() {
             type="button"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
+            aria-controls="mobile-navigation"
             onClick={() => setOpen((v) => !v)}
             className="grid size-10 shrink-0 place-items-center rounded-full border border-border bg-card/70 backdrop-blur-md transition-colors hover:border-accent/50 lg:hidden"
           >
@@ -113,6 +116,8 @@ export function SiteNav() {
       </nav>
 
       <div
+        id="mobile-navigation"
+        inert={!open}
         className={cn(
           "mx-auto grid max-w-6xl overflow-hidden transition-[grid-template-rows,opacity] duration-500 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] lg:hidden",
           open ? "mt-2 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",

@@ -72,19 +72,24 @@ export function ThemeToggle({ className }: { className?: string }) {
       Math.max(y, window.innerHeight - y),
     );
 
-    startViewTransition.call(document, commit).ready.then(() => {
-      root.animate(
-        {
-          clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`],
-        },
-        {
-          duration: 520,
-          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-          fill: "forwards",
-          pseudoElement: "::view-transition-new(root)",
-        },
-      );
-    });
+    startViewTransition
+      .call(document, commit)
+      .ready.then(() => {
+        root.animate(
+          {
+            clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`],
+          },
+          {
+            duration: 520,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            fill: "forwards",
+            pseudoElement: "::view-transition-new(root)",
+          },
+        );
+      })
+      .catch(() => {
+        // A skipped or interrupted transition still commits the theme; no animation is needed.
+      });
   }, []);
 
   const isDark = theme === "dark";

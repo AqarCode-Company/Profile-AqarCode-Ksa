@@ -1,4 +1,5 @@
 import portraitImg from "@/assets/portrait-cutout.webp";
+import { siteConfig } from "@/app/config/site";
 import { Reveal } from "@/components/shared/Reveal";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 
@@ -24,7 +25,7 @@ export function About() {
             <div className="relative h-[26rem] w-full overflow-hidden rounded-4xl bg-gradient-to-b from-card to-background shadow-estate sm:h-[30rem] lg:h-[36rem]">
               <img
                 src={portraitImg}
-                alt="Portrait photograph"
+                alt={`Portrait of ${siteConfig.name}`}
                 loading="lazy"
                 decoding="async"
                 width={848}

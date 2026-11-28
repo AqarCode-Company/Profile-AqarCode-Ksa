@@ -34,6 +34,7 @@ export function RoleCard({
           className="absolute -left-[1.7rem] top-[2.6rem] size-2.5 rounded-full bg-accent ring-4 ring-background sm:-left-[2.95rem]"
         />
 
+        <h3 className="sr-only">{role.role}</h3>
         <button
           type="button"
           onClick={onToggle}
@@ -41,30 +42,30 @@ export function RoleCard({
           aria-controls={panelId}
           className="group flex w-full flex-wrap items-start justify-between gap-x-8 gap-y-4 text-left"
         >
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-3">
-              <p className="eyebrow">{role.company}</p>
+          <span className="block min-w-0">
+            <span className="flex flex-wrap items-center gap-3">
+              <span className="eyebrow">{role.company}</span>
               <span className="hairline rounded-full px-2.5 py-0.5 text-[0.68rem] uppercase tracking-[0.16em] text-accent">
                 {role.status}
               </span>
-            </div>
-            <h3 className="mt-3 text-2xl transition-colors group-hover:text-accent sm:text-[1.75rem]">
+            </span>
+            <span className="mt-3 block text-2xl transition-colors group-hover:text-accent sm:text-[1.75rem]">
               {role.role}
-            </h3>
-            <p className="mt-2 text-sm text-muted-foreground">{role.focus}</p>
-          </div>
+            </span>
+            <span className="mt-2 block text-sm text-muted-foreground">{role.focus}</span>
+          </span>
 
-          <div className="flex items-start gap-5">
-            <p className="figure text-sm text-muted-foreground sm:text-right">
+          <span className="flex items-start gap-5">
+            <span className="figure block text-sm text-muted-foreground sm:text-right">
               {role.period}
               <span className="mt-1 block text-xs uppercase tracking-[0.18em]">{role.place}</span>
-            </p>
+            </span>
             <span className="hairline grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors group-hover:text-accent">
               <ChevronDown
                 className={cn("size-4 transition-transform duration-300", isOpen && "rotate-180")}
               />
             </span>
-          </div>
+          </span>
         </button>
 
         {/* Always-visible summary: metrics + stack */}
@@ -90,6 +91,7 @@ export function RoleCard({
         {/* Expandable detail */}
         <div
           id={panelId}
+          inert={!isOpen}
           className={cn(
             "grid transition-all duration-500 ease-out",
             isOpen ? "mt-6 grid-rows-[1fr] opacity-100" : "mt-0 grid-rows-[0fr] opacity-0",

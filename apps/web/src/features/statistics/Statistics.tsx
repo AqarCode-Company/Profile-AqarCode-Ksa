@@ -47,6 +47,7 @@ export function Statistics() {
             {[...technologyMarquee, ...technologyMarquee].map((item, i) => (
               <span
                 key={`${item}-${i}`}
+                aria-hidden={i >= technologyMarquee.length}
                 className="flex items-center gap-4 text-xs tracking-[0.2em] whitespace-nowrap text-muted-foreground uppercase"
               >
                 {item}
