@@ -428,6 +428,18 @@ html,
   height: var(--scrollbar-size);
 }
 
+/* Hide scrollbar arrow buttons (up/down) everywhere — single source of truth,
+   inherited by every scroll container so there is no per-element duplication. */
+::-webkit-scrollbar-button,
+::-webkit-scrollbar-button:single-button,
+::-webkit-scrollbar-button:double-button,
+::-webkit-scrollbar-button:start:decrement,
+::-webkit-scrollbar-button:end:increment {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 ::-webkit-scrollbar-track {
   background: var(--scrollbar-track);
 }
@@ -496,6 +508,15 @@ html,
     height: 0;
     display: none;
   }
+}
+
+/* Opt-in: standard styled scrollbar (same look/size as the page scrollbar,
+   arrows hidden) — reusable on any scroll container without duplicating styles. */
+@utility scrollbar {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
 /* ============================================================
