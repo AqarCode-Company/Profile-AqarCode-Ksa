@@ -47,46 +47,18 @@ export function SiteNav() {
         )}
       >
         <a href="#top" className="flex min-w-0 items-center gap-2.5">
-          <svg viewBox="0 0 220 40" className="h-8 w-auto sm:h-9" role="img" aria-label="AqarCode">
-            <rect width="40" height="40" rx="8" fill="#0B1220" />
-            <path
-              d="M8 20 L20 10 L32 20"
-              fill="none"
-              stroke="#2DD4BF"
-              stroke-width="3"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-            <path
-              d="M13 20 V30 H27 V20"
-              fill="none"
-              stroke="#2DD4BF"
-              stroke-width="3"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-            <text
-              x="20"
-              y="28"
-              font-family="Space Grotesk Variable, system-ui, sans-serif"
-              font-size="11"
-              font-weight="700"
-              fill="#E8ECF4"
-              text-anchor="middle"
-            >
-              &lt;/&gt;
-            </text>
-            <text
-              x="52"
-              y="27"
-              font-family="Space Grotesk Variable, system-ui, sans-serif"
-              font-size="22"
-              font-weight="700"
-              fill="#E8ECF4"
-            >
-              AqarCode
-            </text>
+          <svg viewBox="0 0 512 512" className="h-8 w-auto sm:h-9" role="img" aria-label="AqarCode">
+            <rect width="512" height="512" rx="96" fill="#0B1220" />
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M 116 232 L 256 132 L 396 232" stroke="#F5B544" stroke-width="34" />
+              <path d="M 188 274 L 136 324 L 188 374" stroke="#2DD4BF" stroke-width="30" />
+              <path d="M 324 274 L 376 324 L 324 374" stroke="#2DD4BF" stroke-width="30" />
+              <line x1="274" y1="262" x2="238" y2="386" stroke="#E8ECF4" stroke-width="30" />
+            </g>
           </svg>
+          <span className="font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
+            AqarCode
+          </span>
         </a>
 
         <ul className="hidden items-center justify-center gap-6 text-sm whitespace-nowrap opacity-80 lg:flex xl:gap-8">

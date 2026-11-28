@@ -11,35 +11,19 @@ export function Footer() {
         <div className="grid gap-10 md:grid-cols-[1.2fr_1fr_auto] md:items-start">
           <div>
             <div className="flex items-center gap-2">
-              <svg viewBox="0 0 64 64" className="h-6 w-6 rounded" role="img" aria-label="AqarCode">
-                <rect width="64" height="64" rx="12" fill="#0B1220" />
-                <path
-                  d="M12 30 L32 14 L52 30"
-                  fill="none"
-                  stroke="#2DD4BF"
-                  stroke-width="4"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-                <path
-                  d="M20 30 V46 H44 V30"
-                  fill="none"
-                  stroke="#2DD4BF"
-                  stroke-width="4"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-                <text
-                  x="32"
-                  y="42"
-                  font-family="Space Grotesk Variable, system-ui, sans-serif"
-                  font-size="16"
-                  font-weight="700"
-                  fill="#E8ECF4"
-                  text-anchor="middle"
-                >
-                  &lt;/&gt;
-                </text>
+              <svg
+                viewBox="0 0 512 512"
+                className="h-6 w-6 rounded"
+                role="img"
+                aria-label="AqarCode"
+              >
+                <rect width="512" height="512" rx="96" fill="#0B1220" />
+                <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M 116 232 L 256 132 L 396 232" stroke="#F5B544" stroke-width="34" />
+                  <path d="M 188 274 L 136 324 L 188 374" stroke="#2DD4BF" stroke-width="30" />
+                  <path d="M 324 274 L 376 324 L 324 374" stroke="#2DD4BF" stroke-width="30" />
+                  <line x1="274" y1="262" x2="238" y2="386" stroke="#E8ECF4" stroke-width="30" />
+                </g>
               </svg>
               <p className="font-display text-lg">{siteConfig.name} by Mostafa Said</p>
             </div>
