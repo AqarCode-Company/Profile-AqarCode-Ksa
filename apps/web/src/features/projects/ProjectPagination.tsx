@@ -23,7 +23,10 @@ export function ProjectPagination({
       <div className="flex items-center gap-2">
         <button
           type="button"
-          onClick={() => onGoTo(current - 1)}
+          onClick={(e) => {
+            e.preventDefault();
+            onGoTo(current - 1);
+          }}
           disabled={current === 1}
           className="border border-[var(--edge-line)] rounded-full px-4 py-2 text-xs tracking-[0.1em] uppercase text-muted-foreground transition-colors duration-300 hover:bg-secondary hover:text-foreground disabled:pointer-events-none disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
@@ -34,7 +37,10 @@ export function ProjectPagination({
             key={page}
             type="button"
             aria-current={page === current ? "page" : undefined}
-            onClick={() => onGoTo(page)}
+            onClick={(e) => {
+              e.preventDefault();
+              onGoTo(page);
+            }}
             className={cn(
               "font-display tabular-nums tracking-[-0.03em] h-9 w-9 rounded-full text-xs transition-all duration-300 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
               page === current
@@ -47,7 +53,10 @@ export function ProjectPagination({
         ))}
         <button
           type="button"
-          onClick={() => onGoTo(current + 1)}
+          onClick={(e) => {
+            e.preventDefault();
+            onGoTo(current + 1);
+          }}
           disabled={current === pageCount}
           className="border border-[var(--edge-line)] rounded-full px-4 py-2 text-xs tracking-[0.1em] uppercase text-muted-foreground transition-colors duration-300 hover:bg-secondary hover:text-foreground disabled:pointer-events-none disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
