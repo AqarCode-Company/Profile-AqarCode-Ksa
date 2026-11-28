@@ -1,4 +1,3 @@
-import portraitImg from "@/assets/portrait-cutout.webp";
 import { Reveal } from "@/components/shared/Reveal";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { useI18n } from "@/i18n/use-i18n";
@@ -8,7 +7,7 @@ export function About() {
   const copy = t.about;
 
   return (
-    <section id="about" className="px-4 py-14 sm:py-20">
+    <section id="about" className="overflow-x-clip px-4 py-14 sm:py-20">
       <div className="mx-auto max-w-6xl">
         <SectionHeader
           index={copy.index}
@@ -18,25 +17,39 @@ export function About() {
         />
 
         <div className="mt-10 grid sm:mt-12 items-start gap-14 lg:grid-cols-[0.85fr_1fr]">
-          <Reveal variant="reveal-img" className="relative">
+          <Reveal
+            variant="reveal-img"
+            className="relative mx-auto w-full max-w-[34rem] lg:mx-0 lg:max-w-none"
+          >
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-5 -start-5 h-full w-full rounded-4xl border border-accent/35"
+              className="pointer-events-none absolute -bottom-3 -start-3 h-full w-full rounded-4xl border border-accent/35 sm:-bottom-5 sm:-start-5"
             />
-            <div className="relative h-[26rem] w-full overflow-hidden rounded-4xl bg-gradient-to-b from-card to-background shadow-[var(--shadow-estate)] sm:h-[30rem] lg:h-[36rem]">
-              <img
-                src={portraitImg}
-                alt={copy.portraitAlt}
-                loading="lazy"
-                decoding="async"
-                width={848}
-                height={768}
-                className="h-full w-full object-cover object-top"
-              />
+            <div className="relative aspect-[848/768] w-full overflow-hidden rounded-4xl bg-gradient-to-b from-card to-background shadow-[var(--shadow-estate)] lg:max-h-[38rem]">
+              <picture className="block h-full w-full">
+                <source
+                  type="image/avif"
+                  srcSet="/images/portrait-cutout-480.avif 480w, /images/portrait-cutout-848.avif 848w"
+                  sizes="(min-width:1024px) 40vw, 92vw"
+                />
+                <img
+                  src="/images/portrait-cutout-848.webp"
+                  srcSet="/images/portrait-cutout-480.webp 480w, /images/portrait-cutout-848.webp 848w"
+                  sizes="(min-width:1024px) 40vw, 92vw"
+                  alt={copy.portraitAlt}
+                  loading="lazy"
+                  decoding="async"
+                  width={848}
+                  height={768}
+                  className="h-full w-full object-cover object-[50%_18%]"
+                />
+              </picture>
             </div>
-            <div className="edge-card absolute bottom-6 end-6 max-w-[13rem] rounded-2xl bg-card/95 p-5 backdrop-blur">
+            <div className="edge-card absolute bottom-3 end-3 max-w-[10.5rem] rounded-2xl bg-card/95 p-3 backdrop-blur sm:bottom-6 sm:end-6 sm:max-w-[13rem] sm:p-5">
               <p className="font-display tabular-nums tracking-[-0.03em] text-2xl">{copy.years}</p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{copy.yearsNote}</p>
+              <p className="mt-1 text-[0.7rem] leading-relaxed text-muted-foreground sm:text-xs">
+                {copy.yearsNote}
+              </p>
             </div>
           </Reveal>
 
