@@ -621,8 +621,8 @@ html,
 
 /* Top divider is not rotated: its solid side faces up, so fade downward. */
 @utility wave-mask-top {
-  -webkit-mask-image: linear-gradient(to top, transparent, black 12%, black);
-  mask-image: linear-gradient(to top, transparent, black 12%, black);
+  -webkit-mask-image: linear-gradient(to top, transparent, black 18%, black);
+  mask-image: linear-gradient(to top, transparent, black 18%, black);
 }
 
 @media (prefers-reduced-motion: reduce) {

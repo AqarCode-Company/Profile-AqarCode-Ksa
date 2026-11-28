@@ -120,7 +120,7 @@ if (existsSync(handler)) {
       "English copy is server-rendered",
     );
     check(
-      englishHtml.includes("sm:text-[clamp(2.6rem,8vw,10.5rem)]"),
+      englishHtml.includes("sm:text-[clamp(2.4rem,7vw,9.5rem)]"),
       "hero wordmark uses the non-clipping responsive size",
     );
     check(
@@ -128,10 +128,10 @@ if (existsSync(handler)) {
       "header name is never truncated",
     );
     check(
-      englishHtml.includes("C120,0 240,18 360,18"),
+      englishHtml.includes("M0,0 C106.7,0 213.3,28 320,28"),
       "top wave touches the section edge without a flat drop",
     );
-    check(englishHtml.includes("C120,64 240,46 360,46"), "bottom wave rises from the section edge");
+    check(englishHtml.includes("M0,64 C106.7,64 213.3,36 320,36"), "bottom wave rises from the section edge");
 
     const arabic = await module.default.fetch(new Request("https://example.com/ar"), context);
     const arabicHtml = await arabic.text();
@@ -144,10 +144,7 @@ if (existsSync(handler)) {
       arabicHtml.includes('aria-controls="mobile-navigation"'),
       "SSR function renders accessible markup",
     );
-    check(
-      !arabicHtml.includes("-translate-y-[130%]"),
-      "header stays visible while scrolling",
-    );
+    check(!arabicHtml.includes("-translate-y-[130%]"), "header stays visible while scrolling");
 
     const missing = await module.default.fetch(
       new Request("https://example.com/ar/missing"),
