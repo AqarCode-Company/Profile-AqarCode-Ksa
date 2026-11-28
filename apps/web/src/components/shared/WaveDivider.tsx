@@ -37,19 +37,24 @@ export function WaveDivider({ position = "bottom", className = "" }: WaveDivider
         isTop ? "-top-px" : "-bottom-px"
       } ${className}`}
     >
-      <svg
-        className="wave-drift h-full w-[200%] shrink-0"
-        viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-        preserveAspectRatio="none"
-        fill="currentColor"
+      <span
+        dir="ltr"
+        className="wave-drift absolute left-0 top-0 flex h-full w-[200%]"
         style={{
           willChange: "transform",
           backfaceVisibility: "hidden",
-          shapeRendering: "geometricPrecision",
         }}
       >
-        <path d={path} />
-      </svg>
+        <svg
+          className="h-full w-full shrink-0"
+          viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+          preserveAspectRatio="none"
+          fill="currentColor"
+          style={{ shapeRendering: "geometricPrecision" }}
+        >
+          <path d={path} />
+        </svg>
+      </span>
     </span>
   );
 }
