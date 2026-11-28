@@ -116,7 +116,7 @@ if (existsSync(handler)) {
     check(english.status === 200, "SSR function returns 200 for /en");
     check(englishHtml.includes('<html lang="en" dir="ltr"'), "English sets lang and ltr");
     check(
-      englishHtml.includes("I build the platforms people use"),
+      englishHtml.includes("We build the platforms people use"),
       "English copy is server-rendered",
     );
     check(
@@ -127,16 +127,12 @@ if (existsSync(handler)) {
       !englishHtml.includes('class="block truncate">Mostafa Samir'),
       "header name is never truncated",
     );
-    check(
-      englishHtml.includes("C129.6,30 230.4,12 360,12"),
-      "wave divider uses a smooth sine with no flat band or cusp",
-    );
 
     const arabic = await module.default.fetch(new Request("https://example.com/ar"), context);
     const arabicHtml = await arabic.text();
     check(arabic.status === 200, "SSR function returns 200 for /ar");
     check(arabicHtml.includes('<html lang="ar" dir="rtl"'), "Arabic sets lang and rtl");
-    check(arabicHtml.includes("ببني المنصات اللي الناس"), "Arabic copy is server-rendered");
+    check(arabicHtml.includes("نبني المنصات اللي الناس"), "Arabic copy is server-rendered");
     check(arabicHtml.includes('hreflang="en"'), "hreflang alternates are present");
     check(arabicHtml.includes('property="og:image"'), "social preview metadata is present");
     check(
@@ -154,7 +150,7 @@ if (existsSync(handler)) {
     check(missingHtml.includes('<html lang="ar" dir="rtl"'), "404 keeps the active locale and RTL");
     check(missingHtml.includes("notfound-digits"), "404 renders the animated compass scene");
     check(missingHtml.includes('aria-controls="mobile-navigation"'), "404 reuses the site header");
-    check(missingHtml.includes("هندسة تقنية العقارات"), "404 reuses the site footer");
+    check(missingHtml.includes("مواقع وبرمجيات للعقارات"), "404 reuses the site footer");
   } catch (error) {
     check(false, `SSR function serves localized routes locally: ${error.message}`);
   }

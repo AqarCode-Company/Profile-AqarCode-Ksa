@@ -47,7 +47,7 @@ export function SiteNav() {
         )}
       >
         <a href="#top" className="flex min-w-0 items-center gap-2.5">
-          <img src="/brand/aqarcode-logo-lockup.svg" alt="AqarCode" className="h-7 w-auto sm:h-8" />
+          <img src="/logo.jpg" alt="AqarCode" className="h-8 w-auto rounded-md sm:h-9" />
         </a>
 
         <ul className="hidden items-center justify-center gap-6 text-sm whitespace-nowrap opacity-80 lg:flex xl:gap-8">
