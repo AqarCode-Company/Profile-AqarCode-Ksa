@@ -7,6 +7,7 @@ import { scheduleFrame } from "@/lib/motion";
 import { cn } from "@/utils/cn";
 
 import { ThemeToggle } from "./ThemeToggle";
+import { Tooltip } from "@/components/shared/Tooltip";
 
 export function SiteNav() {
   const { locale, t } = useI18n();
@@ -75,18 +76,23 @@ export function SiteNav() {
         </ul>
 
         <div className="flex items-center justify-end gap-2">
-          <Link
-            to="/$locale"
-            params={{ locale: otherLocale }}
-            aria-label={
-              otherLocale === "ar" ? t.language.switchToArabic : t.language.switchToEnglish
-            }
-            title={otherLocale === "ar" ? t.language.switchToArabic : t.language.switchToEnglish}
-            className="border border-[var(--edge-line)] rounded-full px-2.5 py-2 text-[0.62rem] font-medium uppercase tracking-[0.12em] transition-colors hover:border-accent hover:text-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          <Tooltip
+            label={otherLocale === "ar" ? t.language.switchToArabic : t.language.switchToEnglish}
           >
-            {otherLocale === "ar" ? t.language.ar : t.language.en}
-          </Link>
-          <ThemeToggle />
+            <Link
+              to="/$locale"
+              params={{ locale: otherLocale }}
+              aria-label={
+                otherLocale === "ar" ? t.language.switchToArabic : t.language.switchToEnglish
+              }
+              className="border border-[var(--edge-line)] rounded-full px-2.5 py-2 text-[0.62rem] font-medium uppercase tracking-[0.12em] transition-colors hover:border-accent hover:text-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              {otherLocale === "ar" ? t.language.ar : t.language.en}
+            </Link>
+          </Tooltip>
+          <Tooltip label={t.theme.toDark}>
+            <ThemeToggle />
+          </Tooltip>
           <a
             href="#contact"
             className="hidden rounded-full bg-primary px-5 py-2.5 text-sm font-medium whitespace-nowrap text-primary-foreground transition-transform duration-300 hover:-translate-y-0.5 md:inline-flex"

@@ -2,6 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 
 import { Reveal } from "@/components/shared/Reveal";
 import { SpotlightCard } from "@/components/shared/SpotlightCard";
+import { Tooltip } from "@/components/shared/Tooltip";
 import { useI18n } from "@/i18n/use-i18n";
 
 import type { Project } from "./types";
@@ -79,15 +80,18 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
           ) : null}
 
           <div className="mt-auto pt-8">
-            <a
-              href={project.demoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="focus-visible:ring-accent inline-flex w-fit items-center gap-2 rounded-full border border-foreground/20 px-4 py-2 text-xs font-medium tracking-[0.12em] uppercase transition-colors outline-none hover:border-accent hover:text-accent focus-visible:ring-2"
-            >
-              {copy.viewDemo}
-              <ArrowUpRight className="size-4" aria-hidden="true" />
-            </a>
+            <Tooltip label={copy.viewDemo} side="top">
+              <a
+                href={project.demoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={copy.viewDemo}
+                className="focus-visible:ring-accent inline-flex w-fit items-center gap-2 rounded-full border border-foreground/20 px-4 py-2 text-xs font-medium tracking-[0.12em] uppercase transition-colors outline-none hover:border-accent hover:text-accent focus-visible:ring-2"
+              >
+                {copy.viewDemo}
+                <ArrowUpRight className="size-4" aria-hidden="true" />
+              </a>
+            </Tooltip>
           </div>
         </div>
       </SpotlightCard>
