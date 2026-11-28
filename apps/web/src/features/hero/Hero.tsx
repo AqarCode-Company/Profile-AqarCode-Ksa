@@ -25,7 +25,7 @@ export function Hero() {
         <div className="absolute inset-0 bg-gradient-to-b from-[rgba(11,18,32,0.35)] to-[rgba(11,18,32,0.85)]" />
         <div className="absolute inset-0 bg-gradient-to-r from-[rgba(11,18,32,0.6)] via-transparent to-[rgba(11,18,32,0.45)]" />
 
-        <div className="text-onmedia relative flex min-h-[92svh] flex-col justify-between gap-10 px-5 pt-28 pb-6 sm:px-8 sm:pt-36 sm:pb-8">
+        <div className="text-onmedia relative flex min-h-[92svh] flex-col justify-between gap-10 px-5 pt-28 pb-12 sm:px-8 sm:pt-36 sm:pb-16">
           {/* Top copy row */}
           <div className="flex flex-wrap items-start justify-between gap-6">
             <div className="max-w-2xl">

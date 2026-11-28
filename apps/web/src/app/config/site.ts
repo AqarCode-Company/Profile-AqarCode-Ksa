@@ -2,7 +2,7 @@
 export const siteConfig = {
   name: "AqarCode",
   author: "AqarCode by Mostafa Said",
-  url: "https://ms-restate-73.vercel.app",
+  url: "https://aqarcode.vercel.app",
   ogImage: "/og-image.jpg",
   email: "m.ssaid356@gmail.com",
   phone: "+20 106 735 8073",

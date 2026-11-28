@@ -21,7 +21,7 @@ describe("site metadata", () => {
     });
     expect(pageMeta).toContainEqual({
       property: "og:image",
-      content: "https://ms-restate-73.vercel.app/og-image.jpg",
+      content: "https://aqarcode.vercel.app/og-image.jpg",
     });
   });
 
@@ -35,17 +35,17 @@ describe("site metadata", () => {
     const links = createPageLinks("ar");
     expect(links).toContainEqual({
       rel: "canonical",
-      href: "https://ms-restate-73.vercel.app/ar",
+      href: "https://aqarcode.vercel.app/ar",
     });
     expect(links).toContainEqual({
       rel: "alternate",
       hreflang: "en",
-      href: "https://ms-restate-73.vercel.app/en",
+      href: "https://aqarcode.vercel.app/en",
     });
     expect(links).toContainEqual({
       rel: "alternate",
       hreflang: "x-default",
-      href: "https://ms-restate-73.vercel.app/en",
+      href: "https://aqarcode.vercel.app/en",
     });
   });
 });

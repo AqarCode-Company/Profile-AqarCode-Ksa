@@ -90,12 +90,12 @@
   --shadow-estate: 0 30px 70px -35px rgba(11, 18, 32, 0.18);
   --shadow-soft: 0 12px 40px -20px rgba(11, 18, 32, 0.12);
 
-  /* Scrollbar (light): warm sand track, deep forest thumb with clay hover */
+  /* Scrollbar (light) */
   --scrollbar-size: 11px;
-  --scrollbar-track: oklch(0.94 0.016 85);
-  --scrollbar-thumb: oklch(0.62 0.028 150 / 0.55);
-  --scrollbar-thumb-hover: oklch(0.42 0.05 152 / 0.8);
-  --scrollbar-thumb-active: oklch(0.66 0.13 55);
+  --scrollbar-track: #e8ecf4;
+  --scrollbar-thumb: rgba(15, 143, 126, 0.4);
+  --scrollbar-thumb-hover: #f5b544;
+  --scrollbar-thumb-active: #f5b544;
 }
 
 .dark {
@@ -130,10 +130,10 @@
   --shadow-soft: 0 12px 40px -20px rgba(0, 0, 0, 0.5);
 
   /* Scrollbar (dark) */
-  --scrollbar-track: #121b2e;
-  --scrollbar-thumb: #8a97b2;
+  --scrollbar-track: #0b1220;
+  --scrollbar-thumb: rgba(45, 212, 191, 0.4);
   --scrollbar-thumb-active: #f5b544;
-  --scrollbar-thumb-hover: #e8ecf4;
+  --scrollbar-thumb-hover: #f5b544;
 }
 
 html {
