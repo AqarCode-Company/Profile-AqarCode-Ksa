@@ -112,3 +112,16 @@ same format.
 - **Consequences:** The repository root contains source and configuration only; `node_modules`
   remains a workspace-level install artifact and is ignored.
 - **Status:** Accepted.
+
+## ADR-011 — Platform-specific SSR build presets
+
+- **Context:** A hardcoded `cloudflare-module` Nitro preset produced a worker that Vercel could not
+  invoke. Vercel served static files only and returned its platform `NOT_FOUND` for `/`.
+- **Decision:** Select the Nitro preset from the Vite mode. `vercel` mode emits the Vercel Build
+  Output API (`.vercel/output` with an SSR function and static assets); all other modes keep
+  `cloudflare-module`. `vercel.json` pins the workspace install/build commands and uses the
+  "Other" framework preset for both supported root-directory settings.
+- **Consequences:** One codebase supports both targets without depending on Vercel system
+  environment variables, default builds and CI are unchanged, and a dedicated gate asserts the
+  emitted handler serves `/` with 200.
+- **Status:** Accepted.

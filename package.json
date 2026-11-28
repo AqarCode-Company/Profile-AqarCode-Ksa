@@ -9,13 +9,15 @@
   ],
   "packageManager": "bun@1.4.4",
   "engines": {
-    "bun": ">=1.2.0"
+    "bun": ">=1.2.0",
+    "node": "24.x"
   },
   "scripts": {
     "dev": "bun run --cwd apps/web dev",
     "dev:web": "bun run --cwd apps/web dev",
     "build": "bun run --cwd apps/web build",
     "build:web": "bun run --cwd apps/web build",
+    "build:vercel": "bun run --cwd apps/web build:vercel && bun scripts/prepare-vercel.mjs && bun scripts/verify-vercel.mjs",
     "build:dev": "bun run --cwd apps/web build:dev",
     "preview": "bun run --cwd apps/web preview",
     "lint": "bun run --cwd apps/web lint",
@@ -25,6 +27,7 @@
     "format:check": "prettier --config packages/config/prettier.config.mjs --check .",
     "test": "bun run --cwd apps/web test",
     "verify:build": "bun scripts/verify-build.mjs",
+    "verify:vercel": "bun scripts/verify-vercel.mjs",
     "check": "bun run lint && bun run typecheck && bun run format:check && bun run test && bun run build && bun run verify:build"
   },
   "overrides": {

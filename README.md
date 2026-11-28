@@ -35,20 +35,22 @@ The frontend is served at <http://localhost:3000>.
 
 ## Root commands
 
-| Command                | What it does                                               |
-| ---------------------- | ---------------------------------------------------------- |
-| `bun run dev`          | Starts the frontend dev server                             |
-| `bun run build`        | Builds the frontend for production                         |
-| `bun run build:dev`    | Builds the frontend in development mode                    |
-| `bun run preview`      | Previews the built frontend                                |
-| `bun run lint`         | ESLint for `apps/web`                                      |
-| `bun run lint:fix`     | ESLint with automatic fixes                                |
-| `bun run typecheck`    | Strict TypeScript check for `apps/web`                     |
-| `bun run format`       | Prettier write using `packages/config/prettier.config.mjs` |
-| `bun run format:check` | Prettier check using the shared config                     |
-| `bun run test`         | Bun unit tests in `apps/web/tests`                         |
-| `bun run verify:build` | Verifies emitted assets, SSR bundle, and error handling    |
-| `bun run check`        | Runs every gate above in CI order                          |
+| Command                 | What it does                                               |
+| ----------------------- | ---------------------------------------------------------- |
+| `bun run dev`           | Starts the frontend dev server                             |
+| `bun run build`         | Builds the frontend for production (Cloudflare worker)     |
+| `bun run build:vercel`  | Builds and verifies Vercel SSR output at the project root  |
+| `bun run build:dev`     | Builds the frontend in development mode                    |
+| `bun run preview`       | Previews the built frontend                                |
+| `bun run lint`          | ESLint for `apps/web`                                      |
+| `bun run lint:fix`      | ESLint with automatic fixes                                |
+| `bun run typecheck`     | Strict TypeScript check for `apps/web`                     |
+| `bun run format`        | Prettier write using `packages/config/prettier.config.mjs` |
+| `bun run format:check`  | Prettier check using the shared config                     |
+| `bun run test`          | Bun unit tests in `apps/web/tests`                         |
+| `bun run verify:build`  | Verifies emitted assets, SSR bundle, and error handling    |
+| `bun run verify:vercel` | Verifies Vercel Build Output API and SSR handler           |
+| `bun run check`         | Runs the default gates in CI order                         |
 
 Every root script delegates to a real workspace script; there are no placeholder commands.
 
@@ -66,9 +68,10 @@ pipeline:
 | `labels.yml`            | Label manifest changes, manual dispatch    | Reconciles labels from `.github/labels.yml`           |
 | `release.yml`           | `v*` tags, manual dispatch                 | Verify all gates, build, publish release with asset   |
 
-Only generated/ignored directories (`node_modules`, and per-app `.output`, `.wrangler`,
-`.tanstack`) are created by tooling. The repository root contains source and configuration only;
-no legacy single-app build output remains.
+Only generated/ignored directories (`node_modules`, per-app `.output`, `.wrangler`, `.tanstack`,
+`.vercel`) are created by tooling. `bun run build:vercel` intentionally writes a Build Output API
+directory to the root `.vercel/output` because that is where Vercel reads it. The repository root
+otherwise contains source and configuration only; no legacy single-app build output remains.
 
 ## Documentation
 
@@ -82,6 +85,7 @@ no legacy single-app build output remains.
 - [Local setup](docs/development/LOCAL-SETUP.md)
 - [Coding standards](docs/development/CODING-STANDARDS.md)
 - [Testing guide](docs/development/testing.md)
+- [Deployment](docs/development/deployment.md)
 - [Security policy](docs/security/SECURITY-POLICY.md)
 - [Security risk assessment](docs/security/SECURITY-RISK-ASSESSMENT.md)
 - [QA strategy](docs/quality/QA-STRATEGY.md)

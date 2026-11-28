@@ -4,9 +4,13 @@
   "private": true,
   "sideEffects": false,
   "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
+    "build:vercel": "vite build --mode vercel",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",

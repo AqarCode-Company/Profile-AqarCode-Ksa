@@ -15,6 +15,7 @@
 - [Local setup](development/LOCAL-SETUP.md)
 - [Coding standards](development/CODING-STANDARDS.md)
 - [Testing](development/testing.md)
+- [Deployment](development/deployment.md)
 
 ## Security and quality
 

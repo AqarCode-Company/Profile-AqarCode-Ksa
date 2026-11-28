@@ -40,3 +40,6 @@ jobs:
 
       - name: Verify build artifacts
         run: bun run verify:build
+
+      - name: Build and verify Vercel SSR output
+        run: bun run build:vercel

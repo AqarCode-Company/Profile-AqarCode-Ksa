@@ -4,6 +4,7 @@ dist
 .nitro
 .vinxi
 .wrangler
+.vercel
 pnpm-lock.yaml
 package-lock.json
 bun.lock

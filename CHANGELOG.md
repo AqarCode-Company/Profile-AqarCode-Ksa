@@ -22,6 +22,9 @@ All notable changes to this repository are documented here.
   ESLint/typescript-eslint, and applied reviewed transitive fixes. `bun audit --json` is empty.
 - Removed stale root `.output/`, `.tanstack/`, and `.wrangler/` artifacts; generated output now
   stays under `apps/web/` and `.vercel/` CLI state is ignored.
+- Fixed the live Vercel 404: the hardcoded `cloudflare-module` preset emitted a worker Vercel could
+  not invoke. Vite `vercel` mode now selects Nitro's `vercel` preset and emits a Build Output API
+  directory with an SSR function; the default build still emits the Cloudflare worker.
 
 ### Added
 
@@ -30,6 +33,9 @@ All notable changes to this repository are documented here.
   request template, `.nvmrc`, and an MIT `LICENSE`.
 - Separate automation workflows for security auditing, dependency review, PR labeling, label
   sync, and tagged releases, with `.github/labels.yml` and `.github/labeler.yml` manifests.
+- `vercel.json` (root and `apps/web`), `build:vercel` / `verify:vercel` scripts, Vercel build and
+  verification tooling, a deployment ADR, and a deployment guide covering both root-directory
+  configurations.
 
 ### Removed
 

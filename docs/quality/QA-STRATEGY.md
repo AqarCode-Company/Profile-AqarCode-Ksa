@@ -13,7 +13,9 @@ Every change to `apps/web` or root tooling must pass from the repository root:
 | Unit tests            | `bun run test`                  | All Bun test suites pass                                       |
 | Production build      | `bun run build`                 | Client, SSR, and Nitro/cloudflare-module builds complete       |
 | Artifact verification | `bun run verify:build`          | Assets, SSR service, error wrapper, and error page are emitted |
-| Full gate             | `bun run check`                 | All of the above in CI order                                   |
+| Vercel build          | `bun run build:vercel`          | Build Output API v3 emitted at the Vercel project root         |
+| Vercel verification   | `bun run verify:vercel`         | Routing, SSR handler, static assets, and 200 for `/`           |
+| Full gate             | `bun run check`                 | Default gates in CI order; Vercel gates run separately         |
 
 `bun audit` is enforced by `.github/workflows/security.yml` on pushes, pull requests, and a
 weekly schedule, and dependency diffs are reviewed by `.github/workflows/dependency-review.yml`.
@@ -64,13 +66,16 @@ Verify after any frontend change:
 ```bash
 bun install --frozen-lockfile
 bun run check
+bun run build:vercel
 bun audit --json
 git status --short
 ```
 
-Then confirm the security assessment's open items are accepted by the release owner, review
-`apps/web/.output/public/_headers` at the deployment layer, and perform the manual regression
-checklist against the deployed URL. Publishing is handled by `.github/workflows/release.yml`:
+Then confirm the security assessment's open items are accepted by the release owner, review the
+baseline headers in `vercel.json` and `apps/web/.output/public/_headers` at the deployment layer,
+and perform the manual regression checklist against the deployed URL. For Vercel, follow
+[the deployment guide](../development/deployment.md) and confirm `/` returns 200 with rendered
+HTML rather than a platform `NOT_FOUND`. Publishing is handled by `.github/workflows/release.yml`:
 push a `v*` tag (or dispatch the workflow), it re-runs every gate, packages `apps/web/.output`,
 and creates a GitHub release with generated notes. The build artifact is attached to the release
 for traceability.
@@ -90,6 +95,7 @@ Migration verification run on 2026-11-28 with Bun 1.4.4:
 | `bun run verify:build`          | Pass — 12 artifact checks including all six images and the custom SSR error wrapper            |
 | `bun run check`                 | Pass — complete gate chain exited successfully                                                 |
 | `bun audit --json`              | Pass — empty result (`{}`); inherited advisories remediated and lockfile frozen                |
+| `bun run build:vercel`          | Pass — Build Output API v3 with `__server.func`, static assets, and verified 200 for `/`       |
 | SSR smoke via `bun run dev`     | Pass — `GET http://localhost:3000/` returned 200 with title, hero, portfolio, and contact copy |
 
 A final principal-engineer review of `apps/web` confirmed thin routes, generated routing, complete
