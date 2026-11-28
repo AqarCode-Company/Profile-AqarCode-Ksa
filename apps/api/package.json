@@ -1,0 +1,9 @@
+{
+  "name": "@ms-realestate/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Documentation-only placeholder for the future ASP.NET Core API.",
+  "scripts": {},
+  "exports": {}
+}

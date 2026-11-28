@@ -1,0 +1,10 @@
+{
+  "name": "@ms-realestate/config",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared formatting configuration for the MS-RealEstate workspace.",
+  "exports": {
+    "./prettier": "./prettier.config.mjs"
+  }
+}

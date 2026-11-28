@@ -1,0 +1,9 @@
+{
+  "name": "@ms-realestate/admin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Documentation-only placeholder for the future Angular admin dashboard.",
+  "scripts": {},
+  "exports": {}
+}
