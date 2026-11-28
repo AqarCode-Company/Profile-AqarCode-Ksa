@@ -1,58 +1,58 @@
-type LovableErrorOptions = {
-  mechanism?: "manual" | "onerror" | "unhandledrejection" | "react_error_boundary";
-  handled?: boolean;
-  severity?: "error" | "warning" | "info";
-};
+import { describeError, describeErrorBriefly } from "./error-formatting";
 
-type LovableEvents = {
-  captureException?: (
-    error: unknown,
-    context?: Record<string, unknown>,
-    options?: LovableErrorOptions,
-  ) => void;
-};
+export type ApplicationErrorContext = Record<string, unknown>;
 
-declare global {
-  interface Window {
-    __lovableEvents?: LovableEvents;
-    __lovableReportRuntimeError?: (payload: {
-      message: string;
-      stack?: string;
-      filename?: string;
-    }) => void;
+export interface ApplicationErrorEvent {
+  readonly at: string;
+  readonly description: string;
+  readonly message: string;
+  readonly context: ApplicationErrorContext;
+  readonly error: unknown;
+}
+
+export type ErrorSink = (event: ApplicationErrorEvent) => void;
+
+let sink: ErrorSink | undefined;
+
+/**
+ * Registers an optional monitoring sink. The application deliberately has no
+ * built-in third-party telemetry: host applications can opt in by registering
+ * their own sink during bootstrap.
+ */
+export function registerErrorSink(nextSink: ErrorSink): () => void {
+  sink = nextSink;
+  return () => {
+    if (sink === nextSink) sink = undefined;
+  };
+}
+
+export function reportApplicationError(
+  error: unknown,
+  context: ApplicationErrorContext = {},
+): void {
+  const event: ApplicationErrorEvent = {
+    at: new Date().toISOString(),
+    description: describeError(error),
+    message: describeErrorBriefly(error),
+    context: withBrowserContext(context),
+    error,
+  };
+
+  if (sink) {
+    try {
+      sink(event);
+    } catch (sinkError) {
+      // A broken sink must never take down the UI it is observing.
+      console.warn("Error sink failed", sinkError);
+    }
+  }
+
+  if (import.meta.env.DEV) {
+    console.error(`[application error] ${event.message}`, event.context, event.description);
   }
 }
 
-export function reportLovableError(error: unknown, context: Record<string, unknown> = {}) {
-  if (typeof window === "undefined") return;
-  window.__lovableEvents?.captureException?.(
-    error,
-    {
-      source: "react_error_boundary",
-      route: window.location.pathname,
-      ...context,
-    },
-    {
-      mechanism: "react_error_boundary",
-      handled: false,
-      severity: "error",
-    },
-  );
-  // Prod React does not rethrow boundary-caught errors to window.onerror, so the
-  // editor's telemetry never sees them. Forward to lovable.js's reporting hook,
-  // which is present only inside the editor preview.
-  // Loaders and server fns commonly throw a raw Response; String(it) is the
-  // opaque "[object Response]", so pull out the status and URL instead.
-  const message =
-    error instanceof Response
-      ? `Response ${error.status}${error.url ? ` at ${error.url}` : ""}`
-      : error instanceof Error
-        ? error.message
-        : String(error);
-  const stack = error instanceof Error ? error.stack : undefined;
-  window.__lovableReportRuntimeError?.({
-    message,
-    ...(stack !== undefined && { stack }),
-    filename: window.location.pathname,
-  });
+function withBrowserContext(context: ApplicationErrorContext): ApplicationErrorContext {
+  if (typeof window === "undefined") return context;
+  return { route: window.location.pathname, ...context };
 }

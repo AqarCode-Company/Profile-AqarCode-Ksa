@@ -1,16 +1,10 @@
 import { useEffect, useState } from "react";
+import { mobileNavigation, primaryNavigation } from "@/app/constants/navigation";
 import { cn } from "@/lib/utils";
 import { scheduleFrame } from "@/lib/motion";
 import { ThemeToggle } from "./ThemeToggle";
 
-const links = [
-  { label: "Portfolio", href: "#portfolio" },
-  { label: "Expertise", href: "#expertise" },
-  { label: "Track Record", href: "#experience" },
-  { label: "About", href: "#about" },
-];
-
-export function Nav() {
+export function SiteNav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -67,7 +61,7 @@ export function Nav() {
         </a>
 
         <ul className="hidden items-center justify-center gap-6 text-sm whitespace-nowrap opacity-80 lg:flex xl:gap-8">
-          {links.map((l) => (
+          {primaryNavigation.map((l) => (
             <li key={l.href}>
               <a
                 href={l.href}
@@ -125,7 +119,7 @@ export function Nav() {
         )}
       >
         <ul className="min-h-0 space-y-1 rounded-2xl bg-card/95 p-3 shadow-soft backdrop-blur-xl">
-          {links.concat({ label: "Contact", href: "#contact" }).map((l, i) => (
+          {mobileNavigation.map((l, i) => (
             <li
               key={l.href}
               className={cn(

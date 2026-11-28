@@ -1,36 +1,8 @@
 import portraitImg from "@/assets/portrait-cutout.webp";
-import { Reveal } from "./Reveal";
-import { SectionHeader } from "./SectionHeader";
+import { Reveal } from "@/components/shared/Reveal";
+import { SectionHeader } from "@/components/shared/SectionHeader";
 
-const credentials = [
-  {
-    label: "Education",
-    value: "B.Sc. Computer Science",
-    note: "Higher Technological Institute (HTI), 2021",
-  },
-  {
-    label: "Certification",
-    value: "Microsoft Certified: Azure Fundamentals",
-    note: "AZ-900",
-  },
-  {
-    label: "Languages",
-    value: "English · Arabic",
-    note: "Professional · Native",
-  },
-  {
-    label: "Working style",
-    value: "Remote-first, async by default",
-    note: "Tanta, Egypt · UTC+3",
-  },
-];
-
-const principles = [
-  "Model the domain before the database",
-  "Isolate tenants at the query, not the UI",
-  "Cache what's read, index what's filtered",
-  "Ship observability with the feature",
-];
+import { credentials, principles } from "./content";
 
 export function About() {
   return (
@@ -70,17 +42,20 @@ export function About() {
 
           <Reveal delay={100} variant="reveal-blur">
             <p className="leading-relaxed text-muted-foreground">
-              I design systems around those failure points — bounded services, clean
-              domain models and caching strategies that keep search instant even as
-              inventory scales.
+              I design systems around those failure points — bounded services, clean domain models
+              and caching strategies that keep search instant even as inventory scales.
             </p>
             <p className="mt-4 leading-relaxed text-muted-foreground">
-              Over 4+ years I've moved teams from monoliths to .NET 8 microservices, made
-              platforms multi-tenant without leaking a row, and shipped
-              home-buyer-facing frontends that rank and convert.
+              Over 4+ years I've moved teams from monoliths to .NET 8 microservices, made platforms
+              multi-tenant without leaking a row, and shipped home-buyer-facing frontends that rank
+              and convert.
             </p>
 
-            <Reveal as="ul" stagger={80} className="mt-10 grid gap-px overflow-hidden rounded-3xl bg-[var(--edge-line)] sm:grid-cols-2">
+            <Reveal
+              as="ul"
+              stagger={80}
+              className="mt-10 grid gap-px overflow-hidden rounded-3xl bg-[var(--edge-line)] sm:grid-cols-2"
+            >
               {principles.map((p, i) => (
                 <li
                   key={p}
@@ -103,9 +78,7 @@ export function About() {
                   <dt className="eyebrow">{c.label}</dt>
                   <dd className="text-sm">
                     {c.value}
-                    <span className="mt-1 block text-xs text-muted-foreground">
-                      {c.note}
-                    </span>
+                    <span className="mt-1 block text-xs text-muted-foreground">{c.note}</span>
                   </dd>
                 </div>
               ))}

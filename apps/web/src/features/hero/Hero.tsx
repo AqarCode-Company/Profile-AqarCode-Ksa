@@ -2,20 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 
 import heroEstate from "@/assets/hero-estate.jpg";
 
-const stats = [
-  {
-    value: "4+",
-    label: "Years",
-    body: "Shipping property platforms, brokerage portals and PropTech systems.",
-  },
-  {
-    value: "30+",
-    label: "Projects",
-    body: "Listing, CRM and real-time property products delivered end to end.",
-  },
-];
-
-const wordmark = ["Mostafa", "Samir"];
+import { heroStats, wordmark } from "./content";
 
 export function Hero() {
   return (
@@ -90,7 +77,7 @@ export function Hero() {
             </div>
 
             <div className="mt-6 flex flex-col items-stretch gap-3 sm:absolute sm:top-1/2 sm:right-0 sm:mt-0 sm:-translate-y-1/3 sm:items-end">
-              {stats.map((s, i) => (
+              {heroStats.map((s, i) => (
                 <div
                   key={s.value}
                   className="hero-in group w-full rounded-2xl border border-onmedia/20 bg-scrim/45 p-5 backdrop-blur-md transition-[transform,background-color,border-color] duration-500 ease-out hover:-translate-y-1 hover:border-onmedia/35 hover:bg-scrim/60 sm:w-56"

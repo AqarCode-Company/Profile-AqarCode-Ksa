@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { THEME_STORAGE_KEY } from "@/app/config/theme";
 import { cn } from "@/lib/utils";
 
 type Theme = "light" | "dark";
@@ -8,7 +9,7 @@ function apply(theme: Theme) {
   root.classList.toggle("dark", theme === "dark");
   root.style.colorScheme = theme;
   try {
-    localStorage.setItem("theme", theme);
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
   } catch {
     /* storage unavailable */
   }
@@ -23,7 +24,7 @@ export function ThemeToggle({ className }: { className?: string }) {
   useEffect(() => {
     let stored: string | null = null;
     try {
-      stored = localStorage.getItem("theme");
+      stored = localStorage.getItem(THEME_STORAGE_KEY);
     } catch {
       /* ignore */
     }
@@ -74,10 +75,7 @@ export function ThemeToggle({ className }: { className?: string }) {
     startViewTransition.call(document, commit).ready.then(() => {
       root.animate(
         {
-          clipPath: [
-            `circle(0px at ${x}px ${y}px)`,
-            `circle(${radius}px at ${x}px ${y}px)`,
-          ],
+          clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`],
         },
         {
           duration: 520,

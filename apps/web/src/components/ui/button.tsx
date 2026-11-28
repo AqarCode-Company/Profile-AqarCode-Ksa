@@ -46,4 +46,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 );
 Button.displayName = "Button";
 
+// Generated primitive convention: the variant helper is intentionally exported
+// alongside the component for reuse by future primitives.
+// eslint-disable-next-line react-refresh/only-export-components
 export { Button, buttonVariants };

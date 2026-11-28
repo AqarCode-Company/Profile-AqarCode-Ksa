@@ -1,5 +1,5 @@
 @import "tailwindcss" source(none);
-@source "../src";
+@source "..";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
@@ -159,7 +159,6 @@ html.dark {
   }
 }
 
-
 @layer base {
   * {
     border-color: var(--color-border);
@@ -250,7 +249,6 @@ html.dark {
   animation: float-soft 7s ease-in-out infinite;
 }
 
-
 /* ---------- Hero motion & media surfaces ---------- */
 
 @keyframes hero-zoom {
@@ -326,7 +324,6 @@ html.dark {
     transform: none !important;
   }
 }
-
 
 /* ---------- Scrollbars ---------- */
 
@@ -418,7 +415,6 @@ html,
     display: none;
   }
 }
-
 
 /* ============================================================
    Section craft layer — layered edges, paper texture, motion
@@ -524,13 +520,7 @@ html,
 
 /* Fade a horizontal scroller / marquee into the page instead of clipping */
 @utility mask-fade-x {
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    black 7%,
-    black 93%,
-    transparent
-  );
+  mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent);
 }
 
 /* Diagonal light pass on primary CTAs */
@@ -553,12 +543,7 @@ html,
     position: absolute;
     inset: 0 auto 0 0;
     width: 38%;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      oklch(1 0 0 / 0.28),
-      transparent
-    );
+    background: linear-gradient(90deg, transparent, oklch(1 0 0 / 0.28), transparent);
     transform: translateX(-120%) skewX(-18deg);
     pointer-events: none;
   }
@@ -584,12 +569,7 @@ html,
     top: 0.75rem;
     bottom: 0;
     width: 1px;
-    background: linear-gradient(
-      to bottom,
-      var(--color-accent),
-      var(--edge-seam) 22%,
-      transparent
-    );
+    background: linear-gradient(to bottom, var(--color-accent), var(--edge-seam) 22%, transparent);
   }
 }
 
@@ -631,13 +611,27 @@ html,
   }
 }
 
-.reveal-stagger[data-visible="true"] > *:nth-child(1) { transition-delay: calc(var(--stagger, 90ms) * 0); }
-.reveal-stagger[data-visible="true"] > *:nth-child(2) { transition-delay: calc(var(--stagger, 90ms) * 1); }
-.reveal-stagger[data-visible="true"] > *:nth-child(3) { transition-delay: calc(var(--stagger, 90ms) * 2); }
-.reveal-stagger[data-visible="true"] > *:nth-child(4) { transition-delay: calc(var(--stagger, 90ms) * 3); }
-.reveal-stagger[data-visible="true"] > *:nth-child(5) { transition-delay: calc(var(--stagger, 90ms) * 4); }
-.reveal-stagger[data-visible="true"] > *:nth-child(6) { transition-delay: calc(var(--stagger, 90ms) * 5); }
-.reveal-stagger[data-visible="true"] > *:nth-child(n + 7) { transition-delay: calc(var(--stagger, 90ms) * 6); }
+.reveal-stagger[data-visible="true"] > *:nth-child(1) {
+  transition-delay: calc(var(--stagger, 90ms) * 0);
+}
+.reveal-stagger[data-visible="true"] > *:nth-child(2) {
+  transition-delay: calc(var(--stagger, 90ms) * 1);
+}
+.reveal-stagger[data-visible="true"] > *:nth-child(3) {
+  transition-delay: calc(var(--stagger, 90ms) * 2);
+}
+.reveal-stagger[data-visible="true"] > *:nth-child(4) {
+  transition-delay: calc(var(--stagger, 90ms) * 3);
+}
+.reveal-stagger[data-visible="true"] > *:nth-child(5) {
+  transition-delay: calc(var(--stagger, 90ms) * 4);
+}
+.reveal-stagger[data-visible="true"] > *:nth-child(6) {
+  transition-delay: calc(var(--stagger, 90ms) * 5);
+}
+.reveal-stagger[data-visible="true"] > *:nth-child(n + 7) {
+  transition-delay: calc(var(--stagger, 90ms) * 6);
+}
 
 @utility reveal-blur {
   opacity: 0;
@@ -672,8 +666,12 @@ html,
 /* ---- Scroll-driven effects (progressive enhancement, zero JS) ---- */
 
 @keyframes progress-grow {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 @utility scroll-progress {
@@ -682,13 +680,23 @@ html,
 }
 
 @keyframes parallax-drift {
-  from { transform: translate3d(0, -4%, 0) scale(1.1); }
-  to { transform: translate3d(0, 4%, 0) scale(1.1); }
+  from {
+    transform: translate3d(0, -4%, 0) scale(1.1);
+  }
+  to {
+    transform: translate3d(0, 4%, 0) scale(1.1);
+  }
 }
 
 @keyframes fade-in-view {
-  entry 0% { opacity: 0; transform: translate3d(0, 26px, 0); }
-  entry 100% { opacity: 1; transform: none; }
+  entry 0% {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+  }
+  entry 100% {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @supports (animation-timeline: scroll()) {
