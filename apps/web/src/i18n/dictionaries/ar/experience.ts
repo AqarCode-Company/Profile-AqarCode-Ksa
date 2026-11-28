@@ -13,7 +13,7 @@ export const experience: Dictionary["experience"] = {
       company: "شركة WE3DS",
       role: "مطوّر برمجيات أول",
       period: "يوليو 2024 — لحد دلوقتي",
-      place: "طنطا، مصر",
+      place: "القاهرة، مصر",
       status: "حالي",
       focus: "منصات عقارية وسمسرة للمؤسسات",
       stack: [".NET 8", "البنية النظيفة", "SignalR", "Azure DevOps", "Redis"],

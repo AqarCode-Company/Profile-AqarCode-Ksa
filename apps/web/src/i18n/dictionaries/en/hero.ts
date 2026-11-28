@@ -10,7 +10,7 @@ export const hero = {
   bottom:
     "Six shipped products. One obsession: property systems that stay fast under real traffic.",
   discover: "See the work",
-  availability: "Open to new builds · Tanta, Egypt / remote",
+  availability: "Open to new builds · Cairo, Egypt / remote",
   stats: [
     {
       value: "6",

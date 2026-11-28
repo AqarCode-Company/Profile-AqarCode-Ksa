@@ -5,8 +5,9 @@ export const siteConfig = {
   url: "https://aqarcode.vercel.app",
   ogImage: "/og-image.jpg",
   email: "m.ssaid356@gmail.com",
-  phone: "+20 106 735 8073",
-  phoneHref: "tel:+201067358073",
+  phone: "+20 10 2629 6173",
+  phoneHref: "tel:+201026296173",
+  whatsappHref: "https://wa.me/201026296173",
   linkedinHref: "https://linkedin.com/in/mostafasamirsaid",
   githubHref: "https://github.com/Mostafa-SAID7",
 } as const;

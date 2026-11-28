@@ -11,7 +11,7 @@ export const experience = {
       company: "WE3DS Company",
       role: "Senior Software Developer",
       period: "Jul 2024 — Present",
-      place: "Tanta, Egypt",
+      place: "Cairo, Egypt",
       status: "Current",
       focus: "Enterprise property & brokerage platforms",
       stack: [".NET 8", "Clean Architecture", "SignalR", "Azure DevOps", "Redis"],

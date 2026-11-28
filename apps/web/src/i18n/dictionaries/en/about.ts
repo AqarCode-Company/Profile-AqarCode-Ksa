@@ -28,7 +28,7 @@ export const about = {
     },
     {
       label: "Based in",
-      value: "Tanta, Egypt · Remote first",
+      value: "Cairo, Egypt · Remote first",
       note: "UTC+3 · Async by default",
     },
   ],
