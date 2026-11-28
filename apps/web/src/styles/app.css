@@ -431,14 +431,15 @@ html {
   scrollbar-gutter: stable;
 }
 
-/* All scroll containers use thin scrollbars with hidden arrows, in every
-   browser (WebKit + Firefox) — single source of truth, no per-element dup. */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+/* Firefox-only: thin scrollbars with hidden arrows (Chromium 121+ ignores
+   `::-webkit-scrollbar*` when `scrollbar-width`/`scrollbar-color` are set on
+   `*`, so we gate these behind @supports). */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
 }
-
-/* Firefox scrollbar-width/color now come from the global `*` rule. */
 
 /* WebKit / Chromium */
 ::-webkit-scrollbar {
@@ -446,24 +447,11 @@ html {
   height: var(--scrollbar-size);
 }
 
-/* Hide scrollbar arrow buttons (up/down) everywhere — single source of truth,
-   inherited by every scroll container so there is no per-element duplication.
-   !important defeats the user-agent's default button styling. */
-::-webkit-scrollbar-button,
-::-webkit-scrollbar-button:vertical,
-::-webkit-scrollbar-button:horizontal,
-::-webkit-scrollbar-button:single-button,
-::-webkit-scrollbar-button:double-button,
-::-webkit-scrollbar-button:start:decrement,
-::-webkit-scrollbar-button:end:increment,
-::-webkit-scrollbar-button:vertical:start:decrement,
-::-webkit-scrollbar-button:vertical:end:increment,
-::-webkit-scrollbar-button:horizontal:start:decrement,
-::-webkit-scrollbar-button:horizontal:end:increment {
+/* Hide scrollbar arrow buttons (up/down) everywhere. */
+::-webkit-scrollbar-button {
   display: none !important;
   width: 0 !important;
   height: 0 !important;
-  background: transparent !important;
 }
 
 ::-webkit-scrollbar-track {
