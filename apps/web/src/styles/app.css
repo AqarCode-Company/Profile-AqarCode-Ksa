@@ -52,33 +52,43 @@
 :root {
   --radius: 0.75rem;
 
-  /* Warm estate palette: sand, deep forest, clay */
-  --background: oklch(0.968 0.012 85);
-  --foreground: oklch(0.24 0.02 150);
-  --card: oklch(0.99 0.006 85);
-  --card-foreground: oklch(0.24 0.02 150);
-  --popover: oklch(0.99 0.006 85);
-  --popover-foreground: oklch(0.24 0.02 150);
-  --primary: oklch(0.34 0.055 152);
-  --primary-foreground: oklch(0.975 0.012 85);
-  --secondary: oklch(0.93 0.02 82);
-  --secondary-foreground: oklch(0.3 0.03 150);
-  --muted: oklch(0.94 0.014 85);
-  --muted-foreground: oklch(0.5 0.02 120);
-  --accent: oklch(0.66 0.13 55);
-  --accent-foreground: oklch(0.99 0.006 85);
+  /* AqarCode brand tokens */
+  --aq-midnight: #0B1220;
+  --aq-surface: #121B2E;
+  --aq-teal: #2DD4BF;
+  --aq-amber: #F5B544;
+  --aq-ice: #E8ECF4;
+  --aq-mist: #8A97B2;
+  --aq-border: #CBD3E3;
+  --aq-teal-ink: #0F8F7E;
+
+  /* LIGHT mode (toggle): background Ice, cards white, text Midnight */
+  --background: #E8ECF4;
+  --foreground: #0B1220;
+  --card: #FFFFFF;
+  --card-foreground: #0B1220;
+  --popover: #FFFFFF;
+  --popover-foreground: #0B1220;
+  --primary: #0F8F7E;
+  --primary-foreground: #FFFFFF;
+  --secondary: #DCE3F0;
+  --secondary-foreground: #0B1220;
+  --muted: #DCE3F0;
+  --muted-foreground: #4A5878;
+  --accent: #F5B544;
+  --accent-foreground: #0B1220;
   --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.99 0.006 85);
-  --border: oklch(0.89 0.018 85);
-  --input: oklch(0.89 0.018 85);
-  --ring: oklch(0.34 0.055 152);
+  --destructive-foreground: #FFFFFF;
+  --border: #CBD3E3;
+  --input: #CBD3E3;
+  --ring: #0F8F7E;
 
-  --sand: oklch(0.93 0.024 82);
-  --clay: oklch(0.66 0.13 55);
-  --ink: oklch(0.21 0.02 150);
+  --sand: #E8ECF4;
+  --clay: #F5B544;
+  --ink: #0B1220;
 
-  --shadow-estate: 0 30px 70px -35px oklch(0.24 0.02 150 / 0.45);
-  --shadow-soft: 0 12px 40px -20px oklch(0.24 0.02 150 / 0.3);
+  --shadow-estate: 0 30px 70px -35px rgba(11, 18, 32, 0.18);
+  --shadow-soft: 0 12px 40px -20px rgba(11, 18, 32, 0.12);
 
   /* Scrollbar (light): warm sand track, deep forest thumb with clay hover */
   --scrollbar-size: 11px;
@@ -89,42 +99,48 @@
 }
 
 .dark {
-  /* Nocturne estate: deep forest ink, warm clay accent */
-  --background: oklch(0.19 0.018 152);
-  --foreground: oklch(0.95 0.012 85);
-  --card: oklch(0.23 0.022 152);
-  --card-foreground: oklch(0.95 0.012 85);
-  --popover: oklch(0.23 0.022 152);
-  --popover-foreground: oklch(0.95 0.012 85);
-  --primary: oklch(0.9 0.03 85);
-  --primary-foreground: oklch(0.21 0.02 152);
-  --secondary: oklch(0.27 0.025 152);
-  --secondary-foreground: oklch(0.93 0.014 85);
-  --muted: oklch(0.26 0.022 152);
-  --muted-foreground: oklch(0.72 0.02 100);
-  --accent: oklch(0.7 0.13 55);
-  --accent-foreground: oklch(0.19 0.018 152);
+  /* AqarCode dark (default): Midnight background, Surface cards, Ice text */
+  --aq-border: #1F2A44;
+
+  --background: #0B1220;
+  --foreground: #E8ECF4;
+  --card: #121B2E;
+  --card-foreground: #E8ECF4;
+  --popover: #121B2E;
+  --popover-foreground: #E8ECF4;
+  --primary: #2DD4BF;
+  --primary-foreground: #0B1220;
+  --secondary: #1A2540;
+  --secondary-foreground: #E8ECF4;
+  --muted: #1A2540;
+  --muted-foreground: #8A97B2;
+  --accent: #F5B544;
+  --accent-foreground: #0B1220;
   --destructive: oklch(0.62 0.21 27);
-  --destructive-foreground: oklch(0.97 0.01 85);
-  --border: oklch(0.32 0.024 152);
-  --input: oklch(0.32 0.024 152);
-  --ring: oklch(0.7 0.13 55);
+  --destructive-foreground: #E8ECF4;
+  --border: #1F2A44;
+  --input: #1F2A44;
+  --ring: #2DD4BF;
 
-  --sand: oklch(0.3 0.03 82);
-  --clay: oklch(0.7 0.13 55);
-  --ink: oklch(0.95 0.012 85);
+  --sand: #121B2E;
+  --clay: #F5B544;
+  --ink: #E8ECF4;
 
-  --shadow-estate: 0 30px 70px -35px oklch(0.05 0.02 150 / 0.8);
-  --shadow-soft: 0 12px 40px -20px oklch(0.05 0.02 150 / 0.7);
+  --shadow-estate: 0 30px 70px -35px rgba(0, 0, 0, 0.6);
+  --shadow-soft: 0 12px 40px -20px rgba(0, 0, 0, 0.5);
 
-  /* Scrollbar (dark): forest-ink track, warm bone thumb with clay hover */
-  --scrollbar-track: oklch(0.22 0.02 152);
-  --scrollbar-thumb: oklch(0.55 0.02 120 / 0.5);
-  --scrollbar-thumb-active: oklch(0.7 0.13 55);
-  --scrollbar-thumb-hover: oklch(0.78 0.025 90 / 0.75);
+  /* Scrollbar (dark) */
+  --scrollbar-track: #121B2E;
+  --scrollbar-thumb: #8A97B2;
+  --scrollbar-thumb-active: #F5B544;
+  --scrollbar-thumb-hover: #E8ECF4;
 }
 
 html {
+  color-scheme: dark;
+}
+
+html:not(.dark) {
   color-scheme: light;
 }
 

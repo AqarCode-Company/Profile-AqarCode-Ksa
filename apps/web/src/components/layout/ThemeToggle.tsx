@@ -18,7 +18,7 @@ function apply(theme: Theme) {
 
 export function ThemeToggle({ className }: { className?: string }) {
   const { t } = useI18n();
-  const [theme, setTheme] = useState<Theme>("light");
+  const [theme, setTheme] = useState<Theme>("dark");
   const [mounted, setMounted] = useState(false);
   const themeRef = useRef<Theme>("light");
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -31,11 +31,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       /* ignore */
     }
     const initial: Theme =
-      stored === "dark" || stored === "light"
-        ? stored
-        : window.matchMedia("(prefers-color-scheme: dark)").matches
-          ? "dark"
-          : "light";
+      stored === "dark" || stored === "light" ? stored : "dark";
     setTheme(initial);
     themeRef.current = initial;
     apply(initial);
