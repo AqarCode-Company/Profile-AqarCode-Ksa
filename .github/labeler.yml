@@ -1,0 +1,34 @@
+# Applied by .github/workflows/pr-labeler.yml.
+"area: web":
+  - changed-files:
+      - any-glob-to-any-file: "apps/web/**"
+"area: api":
+  - changed-files:
+      - any-glob-to-any-file: "apps/api/**"
+"area: admin":
+  - changed-files:
+      - any-glob-to-any-file: "apps/admin/**"
+"area: packages":
+  - changed-files:
+      - any-glob-to-any-file: "packages/**"
+"area: docs":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "docs/**"
+          - "**/*.md"
+"area: ci":
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".github/**"
+          - "scripts/**"
+"dependencies":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "bun.lock"
+          - "**/package.json"
+          - ".github/dependabot.yml"
+"type: docs":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "docs/**"
+          - "**/*.md"
