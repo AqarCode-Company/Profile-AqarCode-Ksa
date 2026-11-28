@@ -11,7 +11,36 @@ export function Footer() {
         <div className="grid gap-10 md:grid-cols-[1.2fr_1fr_auto] md:items-start">
           <div>
             <div className="flex items-center gap-2">
-              <img src="/logo.jpg" alt="AqarCode" className="h-6 w-6 rounded" />
+              <svg viewBox="0 0 64 64" className="h-6 w-6 rounded" role="img" aria-label="AqarCode">
+                <rect width="64" height="64" rx="12" fill="#0B1220" />
+                <path
+                  d="M12 30 L32 14 L52 30"
+                  fill="none"
+                  stroke="#2DD4BF"
+                  stroke-width="4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M20 30 V46 H44 V30"
+                  fill="none"
+                  stroke="#2DD4BF"
+                  stroke-width="4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <text
+                  x="32"
+                  y="42"
+                  font-family="Space Grotesk Variable, system-ui, sans-serif"
+                  font-size="16"
+                  font-weight="700"
+                  fill="#E8ECF4"
+                  text-anchor="middle"
+                >
+                  &lt;/&gt;
+                </text>
+              </svg>
               <p className="font-display text-lg">{siteConfig.name} by Mostafa Said</p>
             </div>
             <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">

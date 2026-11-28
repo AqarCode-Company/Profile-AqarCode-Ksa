@@ -51,7 +51,7 @@ check(
 );
 check(publicText.includes("Mostafa"), "portfolio copy is present in emitted client assets");
 
-for (const image of ["hero-estate", "portrait-cutout"]) {
+for (const image of ["portrait-cutout"]) {
   check(
     publicFiles.some((path) => path.includes(image) && /\.(?:jpg|webp)$/.test(path)),
     `${image} asset was emitted`,
@@ -73,7 +73,7 @@ for (const image of [
   }
 }
 
-for (const font of ["readex-pro-arabic", "readex-pro-latin", "instrument-serif-latin"]) {
+for (const font of ["space-grotesk-latin", "cairo-arabic"]) {
   check(
     publicFiles.some((path) => path.includes(font) && path.endsWith(".woff2")),
     `${font} subset was self-hosted`,

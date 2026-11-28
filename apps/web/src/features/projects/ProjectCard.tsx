@@ -20,6 +20,26 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
         <div className="relative overflow-hidden">
           <img
             src={project.image}
+            srcSet={
+              [
+                "/images/duset-hotels.webp",
+                "/images/stayro.webp",
+                "/images/dahab-hostel.webp",
+                "/images/vingo-roll.webp",
+              ].includes(project.image)
+                ? `${project.image.replace(".webp", "-700.webp")} 700w, ${project.image} 1400w`
+                : undefined
+            }
+            sizes={
+              [
+                "/images/duset-hotels.webp",
+                "/images/stayro.webp",
+                "/images/dahab-hostel.webp",
+                "/images/vingo-roll.webp",
+              ].includes(project.image)
+                ? "(max-width: 768px) 100vw, 380px"
+                : undefined
+            }
             alt={`${item.title} ${copy.imageAltSuffix}`}
             loading="lazy"
             decoding="async"

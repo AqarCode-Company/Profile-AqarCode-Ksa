@@ -1,6 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
 
-import heroEstate from "@/assets/hero-estate.jpg";
 import { useI18n } from "@/i18n/use-i18n";
 
 export function Hero() {
@@ -11,15 +10,29 @@ export function Hero() {
     <section id="top" className="relative px-2 pt-2 sm:px-3 sm:pt-3">
       <div className="relative isolate overflow-hidden rounded-3xl">
         {/* Backdrop */}
-        <img
-          src={heroEstate}
-          alt={copy.imageAlt}
-          width={1536}
-          height={1024}
-          className="hero-media parallax-media absolute inset-0 size-full object-cover"
-          decoding="async"
-          fetchPriority="high"
-        />
+        <picture>
+          <source
+            type="image/avif"
+            srcSet="/images/hero-640.avif 640w, /images/hero-960.avif 960w, /images/hero-1280.avif 1280w, /images/hero-1536.avif 1536w"
+            sizes="100vw"
+          />
+          <source
+            type="image/webp"
+            srcSet="/images/hero-640.webp 640w, /images/hero-960.webp 960w, /images/hero-1280.webp 1280w, /images/hero-1536.webp 1536w"
+            sizes="100vw"
+          />
+          <img
+            src="/images/hero-1536.jpg"
+            srcSet="/images/hero-640.jpg 640w, /images/hero-960.jpg 960w, /images/hero-1280.jpg 1280w, /images/hero-1536.jpg 1536w"
+            sizes="100vw"
+            alt={copy.imageAlt}
+            width={1536}
+            height={1024}
+            className="hero-media parallax-media absolute inset-0 size-full object-cover"
+            decoding="sync"
+            fetchPriority="high"
+          />
+        </picture>
 
         {/* Contrast scrim: fixed dark tone so text stays legible in both themes */}
         <div className="absolute inset-0 bg-gradient-to-b from-[rgba(11,18,32,0.35)] to-[rgba(11,18,32,0.85)]" />

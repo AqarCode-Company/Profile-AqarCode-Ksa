@@ -5,12 +5,11 @@ import { themeInitScript } from "@/app/config/theme";
 import { I18nProvider } from "@/i18n/context";
 import { localeFromPath } from "@/i18n/locales";
 
-import arabicFont from "@fontsource-variable/readex-pro/files/readex-pro-arabic-wght-normal.woff2?url";
-import latinFont from "@fontsource-variable/readex-pro/files/readex-pro-latin-wght-normal.woff2?url";
-import displayFont from "@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url";
+import latinFont from "@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url";
+import arabicFont from "@fontsource-variable/cairo/files/cairo-arabic-wght-normal.woff2?url";
 
 const fontPreloads = {
-  en: [latinFont, displayFont],
+  en: [latinFont],
   ar: [arabicFont, latinFont],
 } as const;
 

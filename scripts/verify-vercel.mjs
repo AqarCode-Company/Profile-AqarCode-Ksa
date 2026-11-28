@@ -65,7 +65,6 @@ check(
 );
 
 for (const image of [
-  "hero-estate",
   "portrait-cutout",
   "duset-hotels",
   "stayro",
@@ -80,7 +79,7 @@ for (const image of [
   );
 }
 
-for (const font of ["readex-pro-arabic", "readex-pro-latin", "instrument-serif-latin"]) {
+for (const font of ["space-grotesk-latin", "cairo-arabic"]) {
   check(
     emittedAssets.some((name) => name.includes(font) && name.endsWith(".woff2")),
     `${font} subset was emitted`,
