@@ -1,10 +1,11 @@
 import { useRouter } from "@tanstack/react-router";
+import type { ErrorComponentProps } from "@tanstack/react-router";
 import { useEffect } from "react";
 
 import { Button } from "@/components/ui/button";
 import { reportApplicationError } from "@/lib/error-reporting";
 
-export function ErrorPage({ error, reset }: { error: Error; reset: () => void }) {
+export function ErrorPage({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
 
   useEffect(() => {
