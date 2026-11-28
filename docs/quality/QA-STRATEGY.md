@@ -1,0 +1,88 @@
+# QA Strategy
+
+## Quality gates
+
+Every change to `apps/web` or root tooling must pass from the repository root:
+
+| Gate                  | Command                         | Expected result                                                |
+| --------------------- | ------------------------------- | -------------------------------------------------------------- |
+| Clean install         | `bun install --frozen-lockfile` | No lockfile drift; workspace links resolve                     |
+| Lint                  | `bun run lint`                  | Zero ESLint errors                                             |
+| Types                 | `bun run typecheck`             | Zero TypeScript errors under strict settings                   |
+| Format                | `bun run format:check`          | All checked files match shared Prettier config                 |
+| Unit tests            | `bun run test`                  | All Bun test suites pass                                       |
+| Production build      | `bun run build`                 | Client, SSR, and Nitro/cloudflare-module builds complete       |
+| Artifact verification | `bun run verify:build`          | Assets, SSR service, error wrapper, and error page are emitted |
+| Full gate             | `bun run check`                 | All of the above in CI order                                   |
+
+`bun audit` is a separate manual release review documented in the security assessment; CI does
+not currently fail on inherited advisories.
+
+## Automated coverage
+
+- **Error formatting:** stack, cause chain, status metadata, depth cap, cyclic values.
+- **Portfolio selection:** filtering, pagination, page clamping, empty results.
+- **Site metadata:** SEO descriptors, site config, navigation anchors.
+- **Build output:** six original images, CSS/JS emission, copy, SSR service, custom error
+  normalization, production error page.
+
+Deliberately out of scope for this migration: API integration tests, admin tests, and browser
+E2E tests, because those applications do not exist yet.
+
+## Manual regression checklist
+
+Verify after any frontend change:
+
+1. `/` renders without hydration errors.
+2. Section order is `Hero`, `Statistics`, `Projects`, `Expertise`, `Experience`, `About`,
+   `Contact`, `Footer`, with nav and scroll progress intact.
+3. Hero, portrait, and all four project images load.
+4. Theme toggle persists and initializes before paint without a flash.
+5. Project filters show the correct cards and reset to page 1.
+6. Pagination clamps at the boundaries and scrolls back to `#portfolio`.
+7. Experience cards expand/collapse with correct `aria-expanded` state.
+8. Unknown routes show the 404 page; a thrown boundary error shows the retry page.
+9. Search engines receive the document title, description, and Open Graph tags in SSR HTML.
+10. No external-platform runtime references remain in source or dependencies.
+
+## Routing and generated-file checks
+
+- `src/routeTree.gen.ts` changes only through the Router generator.
+- Route files stay thin; composition lives in `app/layouts/HomePage.tsx`.
+- `apps/web/src/styles/app.css` keeps the original design tokens and `@source` coverage.
+- `@/*` imports resolve in dev, build, and type checking.
+
+## Release checklist
+
+```bash
+bun install --frozen-lockfile
+bun run check
+bun audit --json
+git status --short
+```
+
+Then confirm the security assessment's open items are accepted by the release owner, review
+`.output/public/_headers` at the deployment layer, and perform the manual regression checklist
+against the deployed URL.
+
+## Evidence
+
+Migration verification run on 2026-11-28 with Bun 1.4.4:
+
+| Check                           | Result                                                                                         |
+| ------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `bun install --frozen-lockfile` | Pass — 283 installs across 329 packages, no changes                                            |
+| `bun run lint`                  | Pass — zero errors, zero warnings                                                              |
+| `bun run typecheck`             | Pass — strict TypeScript, no errors                                                            |
+| `bun run format:check`          | Pass — all matched files use the shared Prettier config                                        |
+| `bun run test`                  | Pass — 9 tests, 0 failures, 27 assertions across 3 files                                       |
+| `bun run build`                 | Pass — client (1941 modules), SSR (161 modules), and Nitro cloudflare-module builds            |
+| `bun run verify:build`          | Pass — 12 artifact checks including all six images and the custom SSR error wrapper            |
+| `bun run check`                 | Pass — complete gate chain exited successfully                                                 |
+| SSR smoke via `bun run dev`     | Pass — `GET http://localhost:3000/` returned 200 with title, hero, portfolio, and contact copy |
+
+The dev server emits a non-blocking cloudflare-dev emulation warning when Wrangler is not
+installed locally; it does not affect the served route or production build. Install Wrangler if
+local Cloudflare emulation is required.
+
+Do not replace a failed gate with a note; fix the failure or document it explicitly as open debt.
