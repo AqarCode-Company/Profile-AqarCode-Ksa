@@ -127,6 +127,10 @@ if (existsSync(handler)) {
       !englishHtml.includes('class="block truncate">Mostafa Samir'),
       "header name is never truncated",
     );
+    check(
+      englishHtml.includes("M0,32 C240,12 480,12 720,32"),
+      "wave divider uses a seamless two-period sine",
+    );
 
     const arabic = await module.default.fetch(new Request("https://example.com/ar"), context);
     const arabicHtml = await arabic.text();

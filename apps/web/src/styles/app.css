@@ -599,10 +599,10 @@ html {
 /* Section wave dividers: slow horizontal drift, disabled for reduced motion */
 @keyframes wave-drift {
   from {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
@@ -611,7 +611,7 @@ html {
 }
 
 @utility wave-drift-slow {
-  animation: wave-drift 44s linear infinite;
+  animation: wave-drift 34s linear infinite;
 }
 
 /* Soft vertical feather so the wave's top fades instead of cutting hard.

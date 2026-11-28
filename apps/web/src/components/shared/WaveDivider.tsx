@@ -5,29 +5,22 @@ type WaveDividerProps = {
   className?: string;
 };
 
-/* A single smooth sine wave. The flat side sits on the section boundary (hidden
-   by overflow) and the wavy side dips into the neighbouring section, so there
-   is no flat band, no drop and no sharp cusp. Four quarter-waves with
-   horizontal tangents at every join and tile seam → seamless loop. */
+/* A single smooth sine: one svg, two identical periods (period 1440 in a 2880
+   viewBox), animated by exactly one period so the loop is seamless. */
+const VIEW_W = 2880;
 const VIEW_H = 64;
 
-/* Top: flat top edge (hidden), wavy bottom dipping down (center 30, amp 18). */
-const TOP_PATH =
-  "M0,30 " +
-  "C129.6,30 230.4,12 360,12 " +
-  "C489.6,12 590.4,30 720,30 " +
-  "C849.6,30 950.4,48 1080,48 " +
-  "C1209.6,48 1310.4,30 1440,30 " +
-  "L1440,0 L0,0 Z";
-
-/* Bottom: wavy top rising up, flat bottom edge (hidden) (center 30, amp 18). */
+/* Bottom divider: fill from the wavy curve down to the bottom edge. */
 const BOTTOM_PATH =
-  "M0,30 " +
-  "C129.6,30 230.4,48 360,48 " +
-  "C489.6,48 590.4,30 720,30 " +
-  "C849.6,30 950.4,12 1080,12 " +
-  "C1209.6,12 1310.4,30 1440,30 " +
-  "L1440,64 L0,64 Z";
+  "M0,32 C240,12 480,12 720,32 S1200,52 1440,32 " +
+  "C1680,12 1920,12 2160,32 S2640,52 2880,32 " +
+  "L2880,64 L0,64 Z";
+
+/* Top divider: mirror vertically (fill from the wavy curve up to the top edge). */
+const TOP_PATH =
+  "M0,32 C240,52 480,52 720,32 S1200,12 1440,32 " +
+  "C1680,52 1920,52 2160,32 S2640,12 2880,32 " +
+  "L2880,0 L0,0 Z";
 
 /**
  * Layered SVG wave that blends a section edge into the neighbouring surface.
@@ -40,26 +33,23 @@ export function WaveDivider({ position = "bottom", className = "" }: WaveDivider
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-x-0 z-10 h-10 overflow-hidden sm:h-12 ${isTop ? "top-0" : "bottom-0"} ${className}`}
+      className={`pointer-events-none absolute inset-x-0 z-10 h-10 overflow-hidden sm:h-12 ${
+        isTop ? "-top-px" : "-bottom-px"
+      } ${className}`}
     >
-      <span className="wave-drift absolute inset-y-0 start-0 flex w-[200%]">
-        <svg
-          className="h-full w-1/2 shrink-0"
-          viewBox={`0 0 1440 ${VIEW_H}`}
-          preserveAspectRatio="none"
-          fill="currentColor"
-        >
-          <path d={path} />
-        </svg>
-        <svg
-          className="h-full w-1/2 shrink-0"
-          viewBox={`0 0 1440 ${VIEW_H}`}
-          preserveAspectRatio="none"
-          fill="currentColor"
-        >
-          <path d={path} />
-        </svg>
-      </span>
+      <svg
+        className="wave-drift h-full w-[200%] shrink-0"
+        viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+        preserveAspectRatio="none"
+        fill="currentColor"
+        style={{
+          willChange: "transform",
+          backfaceVisibility: "hidden",
+          shapeRendering: "geometricPrecision",
+        }}
+      >
+        <path d={path} />
+      </svg>
     </span>
   );
 }
