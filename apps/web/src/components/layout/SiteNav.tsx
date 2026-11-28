@@ -68,6 +68,7 @@ export function SiteNav() {
         <div className="flex items-center justify-end gap-2">
           <Tooltip
             label={otherLocale === "ar" ? t.language.switchToArabic : t.language.switchToEnglish}
+            side="bottom"
           >
             <Link
               to="/$locale"
@@ -80,7 +81,7 @@ export function SiteNav() {
               {otherLocale === "ar" ? t.language.ar : t.language.en}
             </Link>
           </Tooltip>
-          <Tooltip label={t.theme.toDark}>
+          <Tooltip label={t.theme.toDark} side="bottom">
             <ThemeToggle />
           </Tooltip>
           <a

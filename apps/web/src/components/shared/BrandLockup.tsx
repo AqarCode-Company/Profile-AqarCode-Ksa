@@ -8,15 +8,15 @@ type BrandLockupProps = {
 };
 
 const sizeVars: Record<NonNullable<BrandLockupProps["size"]>, string> = {
-  sm: "text-[0.875rem]",
-  md: "text-[1.125rem]",
-  lg: "text-[1.5rem]",
+  sm: "text-[1.5rem]",
+  md: "text-[1.875rem]",
+  lg: "text-[2.5rem]",
 };
 
 const line2Size: Record<NonNullable<BrandLockupProps["size"]>, string> = {
-  sm: "text-[0.42rem]",
-  md: "text-[0.54rem]",
-  lg: "text-[0.72rem]",
+  sm: "text-[0.72rem]",
+  md: "text-[0.9rem]",
+  lg: "text-[1.2rem]",
 };
 
 /**
