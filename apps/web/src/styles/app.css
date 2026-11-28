@@ -156,13 +156,6 @@ html.dark {
   z-index: 2;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none !important;
-  }
-}
-
 @layer base {
   * {
     border-color: var(--color-border);
@@ -192,11 +185,7 @@ html.dark {
    Readex Pro is a modern variable family drawn for both Latin and Arabic;
    Instrument Serif is Latin-only, so Arabic headings use the same family as
    body copy with tighter tracking (Arabic glyphs need no extra letter-spacing). */
-[dir="rtl"] :where(body, .font-sans) {
-  font-family: "Readex Pro Variable", system-ui, sans-serif;
-}
-
-[dir="rtl"] :where(h1, h2, h3, .font-display, .figure) {
+[dir="rtl"] :where(body, .font-sans, h1, h2, h3, .font-display, .figure) {
   font-family: "Readex Pro Variable", system-ui, sans-serif;
   letter-spacing: 0;
 }
@@ -418,21 +407,6 @@ html.dark {
   animation: hero-hint 2.4s ease-in-out infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .hero-media,
-  .hero-word,
-  .hero-in,
-  .hero-hint,
-  .notfound-digits,
-  .notfound-orbit,
-  .notfound-ring,
-  .notfound-marker {
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-  }
-}
-
 /* ---------- Scrollbars ---------- */
 
 /* Reserve the gutter so opening/closing a scroll container never shifts the
@@ -530,10 +504,14 @@ html,
 
 :root {
   --edge-line: oklch(0.885 0.018 85);
+  --edge-border: 1px solid var(--edge-line);
   --edge-highlight: oklch(1 0 0 / 0.75);
   --edge-seam: oklch(0.24 0.02 150 / 0.07);
   --shadow-lift: 0 40px 90px -45px oklch(0.24 0.02 150 / 0.5);
   --grid-line: oklch(0.24 0.02 150 / 0.055);
+  --grid-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
 }
 
 .dark {
@@ -546,23 +524,23 @@ html,
 
 /* 1px warm hairline instead of a flat border */
 @utility hairline {
-  border: 1px solid var(--edge-line);
+  border: var(--edge-border);
 }
 
 @utility edge-t {
-  border-top: 1px solid var(--edge-line);
+  border-top: var(--edge-border);
 }
 
 /* Card edge: hairline + top light-catch + soft contact shadow */
 @utility edge-card {
-  border: 1px solid var(--edge-line);
+  border: var(--edge-border);
   box-shadow:
     inset 0 1px 0 var(--edge-highlight),
     var(--shadow-soft);
 }
 
 @utility edge-panel {
-  border: 1px solid var(--edge-line);
+  border: var(--edge-border);
   box-shadow: inset 0 1px 0 var(--edge-highlight);
 }
 
@@ -581,16 +559,12 @@ html,
 
 /* Blueprint paper: subtle architectural grid for section backdrops */
 @utility grid-paper {
-  background-image:
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-image: var(--grid-image);
   background-size: 56px 56px;
 }
 
 @utility grid-paper-lg {
-  background-image:
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-image: var(--grid-image);
   background-size: 112px 112px;
 }
 
@@ -623,13 +597,6 @@ html,
 @utility wave-mask-top {
   -webkit-mask-image: linear-gradient(to top, transparent, black 18%, black);
   mask-image: linear-gradient(to top, transparent, black 18%, black);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .wave-drift,
-  .wave-drift-slow {
-    animation: none;
-  }
 }
 
 /* Fade a horizontal scroller / marquee into the page instead of clipping */
@@ -689,20 +656,6 @@ html,
 
 .marquee-track:hover {
   animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .marquee-track {
-    animation: none !important;
-  }
-
-  .lift:hover {
-    transform: none;
-  }
-
-  .sheen::after {
-    animation: none !important;
-  }
 }
 
 /* ================================================================
@@ -867,6 +820,41 @@ html,
 }
 
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+
+  .hero-media,
+  .hero-word,
+  .hero-in,
+  .hero-hint,
+  .notfound-digits,
+  .notfound-orbit,
+  .notfound-ring,
+  .notfound-marker {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .wave-drift,
+  .wave-drift-slow {
+    animation: none;
+  }
+
+  .marquee-track {
+    animation: none !important;
+  }
+
+  .lift:hover {
+    transform: none;
+  }
+
+  .sheen::after {
+    animation: none !important;
+  }
+
   .reveal,
   .reveal-img,
   .reveal-blur,
