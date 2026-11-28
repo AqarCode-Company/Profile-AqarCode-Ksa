@@ -404,12 +404,14 @@ html {
   scrollbar-gutter: stable;
 }
 
-/* Firefox */
-html,
-.scroll-soft {
+/* All scroll containers use thin scrollbars with hidden arrows, in every
+   browser (WebKit + Firefox) — single source of truth, no per-element dup. */
+* {
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
+
+/* Firefox scrollbar-width/color now come from the global `*` rule. */
 
 /* WebKit / Chromium */
 ::-webkit-scrollbar {
@@ -508,12 +510,11 @@ html,
 }
 
 /* Opt-in: standard styled scrollbar (same look/size as the page scrollbar,
-   arrows hidden) — reusable on any scroll container without duplicating styles. */
+   arrows hidden) — reusable on any scroll container without duplicating styles.
+   Width/color come from the global `*` rule, so this only toggles overflow. */
 @utility scrollbar {
   overflow: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
 /* ============================================================
