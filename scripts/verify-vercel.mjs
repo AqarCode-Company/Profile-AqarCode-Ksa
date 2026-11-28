@@ -119,6 +119,18 @@ if (existsSync(handler)) {
       englishHtml.includes("I build the platforms people use"),
       "English copy is server-rendered",
     );
+    check(
+      englishHtml.includes("sm:text-[clamp(2.6rem,8vw,10.5rem)]"),
+      "hero wordmark uses the non-clipping responsive size",
+    );
+    check(
+      !englishHtml.includes('class="block truncate">Mostafa Samir'),
+      "header name is never truncated",
+    );
+    check(
+      englishHtml.includes("C80,55 160,47 240,47"),
+      "wave divider uses the shallow seamless curve",
+    );
 
     const arabic = await module.default.fetch(new Request("https://example.com/ar"), context);
     const arabicHtml = await arabic.text();

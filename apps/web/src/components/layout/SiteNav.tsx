@@ -61,8 +61,8 @@ export function SiteNav() {
             M
           </span>
           <span className="min-w-0 font-display text-lg leading-none sm:text-xl">
-            <span className="block truncate">{t.nav.name}</span>
-            <span className="mt-0.5 block truncate font-sans text-[0.58rem] tracking-[0.18em] uppercase opacity-70 sm:text-[0.62rem]">
+            <span className="block text-sm leading-tight sm:text-lg">{t.nav.name}</span>
+            <span className="mt-0.5 block font-sans text-[0.5rem] leading-tight tracking-[0.12em] uppercase opacity-70 sm:text-[0.62rem] sm:tracking-[0.18em]">
               {t.nav.role}
             </span>
           </span>

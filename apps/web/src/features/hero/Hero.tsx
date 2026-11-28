@@ -65,7 +65,7 @@ export function Hero() {
           {/* Giant wordmark + glass stat cards */}
           <div className="relative">
             <div className="overflow-hidden sm:pe-60 lg:pe-64">
-              <p className="pointer-events-none flex flex-wrap gap-x-[0.22em] font-display text-[clamp(2.6rem,12.5vw,10.5rem)] leading-[0.86] tracking-[-0.02em] uppercase">
+              <p className="pointer-events-none flex flex-wrap gap-x-[0.22em] font-display text-[clamp(2.6rem,10vw,10.5rem)] leading-[0.86] tracking-[-0.02em] uppercase sm:text-[clamp(2.6rem,8vw,10.5rem)] lg:text-[clamp(3.5rem,10vw,10.5rem)]">
                 {copy.wordmark.map((word, i) => (
                   <span
                     key={word}
