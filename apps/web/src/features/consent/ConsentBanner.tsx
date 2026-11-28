@@ -3,13 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/i18n/use-i18n";
 import { cn } from "@/utils/cn";
 
-import {
-  CONSENT_OPEN_EVENT,
-  getConsent,
-  loadAnalytics,
-  openConsentSettings,
-  saveConsent,
-} from "./consent";
+import { CONSENT_OPEN_EVENT, getConsent, loadAnalytics, saveConsent } from "./consent";
 
 function Toggle({
   id,
