@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { THEME_STORAGE_KEY } from "@/app/config/theme";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/cn";
 
 type Theme = "light" | "dark";
 

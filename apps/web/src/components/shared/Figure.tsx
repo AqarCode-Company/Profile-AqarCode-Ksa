@@ -1,5 +1,5 @@
 import { useCountUp } from "@/hooks/use-count-up";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/cn";
 
 /**
  * Numeric display that counts up the first time it enters the viewport.

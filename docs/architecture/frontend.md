@@ -29,10 +29,12 @@ apps/web/
 │   │   ├── statistics/      Statistics + content
 │   │   └── contact/         Contact, Footer, content
 │   ├── hooks/               use-count-up, use-reveal, use-spotlight
-│   ├── lib/                 error formatting/capture/reporting, motion, utils
+│   ├── lib/                 error formatting/capture/reporting, motion
 │   ├── routes/              file routes only
+│   ├── services/            reserved typed data-access layer (README only)
 │   ├── styles/app.css       design tokens and animations
 │   ├── types/               shared frontend types
+│   ├── utils/cn.ts          class-name helper
 │   ├── router.tsx           router factory + QueryClient context
 │   ├── routeTree.gen.ts     GENERATED — do not edit
 │   ├── server.ts            custom SSR fetch wrapper
@@ -52,7 +54,8 @@ apps/web/
   `features/projects/selection.ts` so it can be unit-tested without a DOM.
 - Shared presentational components that appear in multiple features live in
   `components/shared`. App-chrome components live in `components/layout`.
-- Hooks remain in `hooks`; side-effect-free helpers remain in `lib`.
+- Hooks remain in `hooks`; generic pure helpers live in `utils`, and error/runtime helpers live
+  in `lib`. `services/` is reserved but intentionally empty of code until an API exists.
 - Imports use the `@/*` alias mapped to `src/*`. The alias is configured in
   `apps/web/tsconfig.json` and resolved by Vite's `resolve.tsconfigPaths: true`.
 - Design tokens and animations were moved to `src/styles/app.css` without a redesign. Its

@@ -1,6 +1,6 @@
 import type { ElementType, ReactNode } from "react";
 import { useSpotlight } from "@/hooks/use-spotlight";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/cn";
 
 /**
  * Card surface that tracks the pointer for a soft accent spotlight

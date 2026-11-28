@@ -1,6 +1,6 @@
 import type { ElementType, ReactNode } from "react";
 import { useReveal } from "@/hooks/use-reveal";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/cn";
 
 type RevealVariant = "reveal" | "reveal-img" | "reveal-blur" | "reveal-mask";
 

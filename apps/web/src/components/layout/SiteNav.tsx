@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { mobileNavigation, primaryNavigation } from "@/app/constants/navigation";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/cn";
 import { scheduleFrame } from "@/lib/motion";
 import { ThemeToggle } from "./ThemeToggle";
 

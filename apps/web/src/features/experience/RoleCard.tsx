@@ -2,7 +2,7 @@ import { ChevronDown } from "lucide-react";
 
 import { Reveal } from "@/components/shared/Reveal";
 import { SpotlightCard } from "@/components/shared/SpotlightCard";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/cn";
 
 import type { ExperienceRole } from "./content";
 
