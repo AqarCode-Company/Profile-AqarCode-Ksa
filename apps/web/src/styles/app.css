@@ -276,6 +276,20 @@ html.dark {
   }
 }
 
+/* Keep the About reveal on the image only so the outside card and outline stay visible. */
+.about-portrait {
+  clip-path: none !important;
+}
+
+.about-portrait .portrait-media {
+  clip-path: inset(0 0 100% 0 round var(--radius-4xl));
+  transition: clip-path 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.about-portrait[data-visible="true"] .portrait-media {
+  clip-path: inset(0 0 0 0 round var(--radius-4xl));
+}
+
 @keyframes marquee {
   from {
     transform: translateX(0);
@@ -899,6 +913,7 @@ html {
 
   .reveal,
   .reveal-img,
+  .about-portrait .portrait-media,
   .reveal-blur,
   .reveal-mask,
   .reveal-stagger > * {
