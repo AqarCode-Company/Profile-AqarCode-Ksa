@@ -23,6 +23,8 @@ describe("site metadata", () => {
       property: "og:image",
       content: "https://aqarcode.vercel.app/og-image.jpg",
     });
+    expect(pageMeta).toContainEqual({ property: "og:image:width", content: "1200" });
+    expect(pageMeta).toContainEqual({ property: "og:image:height", content: "630" });
   });
 
   test("localizes metadata and emits canonical plus hreflang links", () => {

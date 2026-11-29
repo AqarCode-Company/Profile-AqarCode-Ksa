@@ -3,10 +3,11 @@ import { SectionHeader } from "@/components/shared/SectionHeader";
 import { SpotlightCard } from "@/components/shared/SpotlightCard";
 import { WaveDivider } from "@/components/shared/WaveDivider";
 
+import { localizeDigits } from "@/i18n/format";
 import { useI18n } from "@/i18n/use-i18n";
 
 export function Expertise() {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const copy = t.expertise;
 
   return (
@@ -44,10 +45,10 @@ export function Expertise() {
               <SpotlightCard className="lift group relative h-full overflow-hidden rounded-4xl border border-primary-foreground/12 bg-primary-foreground/[0.04] p-8 transition-colors duration-500 hover:border-accent/40 hover:bg-primary-foreground/[0.07] sm:p-9">
                 <div className="flex items-start justify-between gap-4">
                   <span className="font-display tabular-nums tracking-[-0.03em] text-3xl text-accent">
-                    {String(i + 1).padStart(2, "0")}
+                    {localizeDigits(String(i + 1).padStart(2, "0"), locale)}
                   </span>
                   <span className="rounded-full border border-primary-foreground/15 px-3.5 py-1.5 text-[0.65rem] tracking-[0.14em] text-primary-foreground/70 uppercase">
-                    {pillar.metric}
+                    {localizeDigits(pillar.metric, locale)}
                   </span>
                 </div>
 

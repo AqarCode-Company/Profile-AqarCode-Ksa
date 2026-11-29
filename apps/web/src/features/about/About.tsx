@@ -1,9 +1,10 @@
 import { Reveal } from "@/components/shared/Reveal";
 import { SectionHeader } from "@/components/shared/SectionHeader";
+import { localizeDigits } from "@/i18n/format";
 import { useI18n } from "@/i18n/use-i18n";
 
 export function About() {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const copy = t.about;
 
   return (
@@ -46,7 +47,9 @@ export function About() {
               </picture>
             </div>
             <div className="edge-card absolute bottom-3 end-3 max-w-[10.5rem] rounded-2xl bg-card/95 p-3 backdrop-blur lg:-bottom-6 lg:-end-8 lg:max-w-[14rem] lg:p-5">
-              <p className="font-display tabular-nums tracking-[-0.03em] text-2xl">{copy.years}</p>
+              <p className="font-display tabular-nums tracking-[-0.03em] text-2xl">
+                {localizeDigits(copy.years, locale)}
+              </p>
               <p className="mt-1 text-[0.7rem] leading-relaxed text-muted-foreground lg:text-xs">
                 {copy.yearsNote}
               </p>
@@ -68,7 +71,7 @@ export function About() {
                   className="group flex items-baseline gap-4 bg-background p-6 transition-colors duration-300 hover:bg-card"
                 >
                   <span className="font-display tabular-nums tracking-[-0.03em] text-sm text-accent">
-                    {String(i + 1).padStart(2, "0")}
+                    {localizeDigits(String(i + 1).padStart(2, "0"), locale)}
                   </span>
                   <span className="text-sm leading-relaxed">{p}</span>
                 </li>
@@ -85,8 +88,10 @@ export function About() {
                     {c.label}
                   </dt>
                   <dd className="text-sm">
-                    {c.value}
-                    <span className="mt-1 block text-xs text-muted-foreground">{c.note}</span>
+                    {localizeDigits(c.value, locale)}
+                    <span className="mt-1 block text-xs text-muted-foreground">
+                      {localizeDigits(c.note, locale)}
+                    </span>
                   </dd>
                 </div>
               ))}

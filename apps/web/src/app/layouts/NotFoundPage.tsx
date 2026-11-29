@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Footer } from "@/features/contact/Footer";
 import { useI18n } from "@/i18n/use-i18n";
 import { localizedPath } from "@/i18n";
+import { localizeDigits } from "@/i18n/format";
 
 /**
  * A dead URL is still a first impression. This page borrows the same nav,
@@ -49,7 +50,7 @@ export function NotFoundPage() {
             <span className="notfound-orbit" />
             <span className="notfound-ring" />
             <p className="notfound-digits font-display text-[clamp(6rem,26vw,15rem)] leading-[0.78] text-primary">
-              {copy.notFoundCode}
+              {localizeDigits(copy.notFoundCode, locale)}
             </p>
             <span className="notfound-marker edge-card grid place-items-center rounded-full bg-card text-accent shadow-[var(--shadow-soft)]">
               <Compass className="size-5" />

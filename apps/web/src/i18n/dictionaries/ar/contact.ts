@@ -7,6 +7,7 @@ export const contact: Dictionary["contact"] = {
   body: "ابعتهالي بالفوضى زي ما هي: بحث بطيء، حجز بيقع فيه الناس، باك أوفيس ما بيفهمهوش غير واحد. هردّ عليك بالبنية اللي كنت هستخدمها وأول أسبوعين شغل.",
   primaryCta: "ابعمل موجز",
   secondaryCta: "كلّمني",
+  whatsapp: "واتساب",
   replyNote: "برد خلال يوم شغل واحد",
   engagements: [
     {

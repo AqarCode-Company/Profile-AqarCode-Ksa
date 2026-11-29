@@ -1,3 +1,4 @@
+import { localizeDigits } from "@/i18n/format";
 import { useI18n } from "@/i18n/use-i18n";
 import { cn } from "@/utils/cn";
 
@@ -10,7 +11,7 @@ export function ProjectPagination({
   pageCount: number;
   onGoTo: (page: number) => void;
 }) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
 
   return (
     <nav
@@ -18,7 +19,8 @@ export function ProjectPagination({
       className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--edge-line)] pt-6"
     >
       <p className="text-xs tracking-[0.14em] uppercase text-muted-foreground">
-        {t.projects.page} {current} / {pageCount}
+        {t.projects.page} {localizeDigits(String(current), locale)} /{" "}
+        {localizeDigits(String(pageCount), locale)}
       </p>
       <div className="flex items-center gap-2">
         <button
@@ -48,7 +50,7 @@ export function ProjectPagination({
                 : "border border-[var(--edge-line)] text-muted-foreground hover:bg-secondary hover:text-foreground",
             )}
           >
-            {String(page).padStart(2, "0")}
+            {localizeDigits(String(page).padStart(2, "0"), locale)}
           </button>
         ))}
         <button

@@ -1,10 +1,11 @@
 import { BrandLockup } from "@/components/shared/BrandLockup";
 import { footerNavigation } from "@/app/constants/navigation";
 import { openConsentSettings } from "@/features/consent/consent";
+import { localizeDigits } from "@/i18n/format";
 import { useI18n } from "@/i18n/use-i18n";
 
 export function Footer() {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
 
   return (
     <footer className="border-t border-[var(--edge-line)] px-4 py-10 sm:py-12">
@@ -13,7 +14,8 @@ export function Footer() {
           <div>
             <BrandLockup size="md" withMark />
             <p className="mt-2 text-xs text-muted-foreground">
-              © {new Date().getFullYear()} AqarCode by Mostafa Said · {t.footer.discipline}
+              © {localizeDigits(String(new Date().getFullYear()), locale)} AqarCode by Mostafa Said
+              · {t.footer.discipline}
             </p>
             <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
               {t.footer.blurb}

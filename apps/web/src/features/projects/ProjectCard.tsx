@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/shared/Reveal";
 import { SpotlightCard } from "@/components/shared/SpotlightCard";
 import { Tooltip } from "@/components/shared/Tooltip";
+import { localizeDigits } from "@/i18n/format";
 import { useI18n } from "@/i18n/use-i18n";
 
 import type { Project } from "./types";
@@ -16,7 +17,7 @@ export function ProjectCard({
   index: number;
   reveal?: boolean;
 }) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const copy = t.projects;
   const item = copy.items[project.id];
 
@@ -64,7 +65,7 @@ export function ProjectCard({
             {copy.categories[project.category]}
           </span>
           <span className="font-display tabular-nums tracking-[-0.03em] text-sm text-onmedia/85">
-            {project.ref}
+            {localizeDigits(project.ref, locale)}
           </span>
         </div>
       </div>

@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { localizeDigits } from "@/i18n/format";
+import { useI18n } from "@/i18n/use-i18n";
 import { cn } from "@/utils/cn";
 import { Reveal } from "./Reveal";
 
@@ -20,6 +22,7 @@ export function SectionHeader({
   className?: string;
 }) {
   const dark = tone === "dark";
+  const { locale } = useI18n();
 
   return (
     <Reveal
@@ -32,7 +35,7 @@ export function SectionHeader({
             dark ? "text-primary-foreground/45" : "text-muted-foreground/60",
           )}
         >
-          {index}
+          {localizeDigits(index, locale)}
         </span>
         <span
           className={cn(

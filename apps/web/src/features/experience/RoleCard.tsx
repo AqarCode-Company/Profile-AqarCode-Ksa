@@ -2,6 +2,7 @@ import { ChevronDown } from "lucide-react";
 
 import { Reveal } from "@/components/shared/Reveal";
 import { SpotlightCard } from "@/components/shared/SpotlightCard";
+import { localizeDigits } from "@/i18n/format";
 import { useI18n } from "@/i18n/use-i18n";
 import type { Dictionary } from "@/i18n";
 import { cn } from "@/utils/cn";
@@ -19,7 +20,7 @@ export function RoleCard({
   isOpen: boolean;
   onToggle: () => void;
 }) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const panelId = `experience-panel-${index}`;
 
   return (
@@ -62,7 +63,7 @@ export function RoleCard({
 
           <span className="flex items-start gap-5">
             <span className="font-display tabular-nums tracking-[-0.03em] block text-sm text-muted-foreground sm:text-end">
-              {role.period}
+              {localizeDigits(role.period, locale)}
               <span className="mt-1 block text-xs uppercase tracking-[0.18em]">{role.place}</span>
             </span>
             <span className="border border-[var(--edge-line)] grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors group-hover:text-accent">
@@ -79,7 +80,7 @@ export function RoleCard({
           {role.metrics.map((metric) => (
             <div key={metric.label}>
               <p className="font-display tabular-nums tracking-[-0.03em] text-2xl">
-                {metric.value}
+                {localizeDigits(metric.value, locale)}
               </p>
               <p className="text-[0.72rem] tracking-[0.22em] uppercase text-muted-foreground rtl:tracking-normal rtl:normal-case mt-1">
                 {metric.label}
@@ -119,7 +120,7 @@ export function RoleCard({
                     className="flex gap-3 text-sm leading-relaxed text-muted-foreground"
                   >
                     <span className="mt-2 h-px w-4 shrink-0 bg-accent" />
-                    {point}
+                    {localizeDigits(point, locale)}
                   </li>
                 ))}
               </ul>

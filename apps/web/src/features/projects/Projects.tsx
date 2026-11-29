@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { SectionHeader } from "@/components/shared/SectionHeader";
+import { localizeDigits } from "@/i18n/format";
 import { useI18n } from "@/i18n/use-i18n";
 
 import { PAGE_SIZE, projects } from "./content";
@@ -10,7 +11,7 @@ import { ProjectPagination } from "./ProjectPagination";
 import { useProjectFilters } from "./use-project-filters";
 
 export function Projects() {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const copy = t.projects;
   const { active, current, goTo, pageCount, selectFilter, visible } = useProjectFilters();
 
@@ -111,7 +112,8 @@ export function Projects() {
         </div>
 
         <div aria-live="polite" className="sr-only">
-          {copy.page} {current} / {pageCount}
+          {copy.page} {localizeDigits(String(current), locale)} /{" "}
+          {localizeDigits(String(pageCount), locale)}
         </div>
 
         {pageCount > 1 ? (

@@ -1,5 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 
+import { Figure } from "@/components/shared/Figure";
+import { WhatsAppLink } from "@/components/shared/WhatsAppLink";
 import { useI18n } from "@/i18n/use-i18n";
 
 export function Hero() {
@@ -60,6 +62,23 @@ export function Hero() {
               >
                 {copy.intro}
               </p>
+
+              {/* Primary project CTA with a direct WhatsApp alternative. */}
+              <div
+                className="hero-in mt-7 flex flex-wrap items-center gap-3"
+                style={{ "--d": "340ms" } as React.CSSProperties}
+              >
+                <a
+                  href="#contact"
+                  className="group focus-visible:ring-onmedia/70 inline-flex items-center gap-4 rounded-full border border-onmedia/25 bg-scrim/55 py-2 pe-2 ps-6 text-[0.7rem] font-medium tracking-[0.18em] uppercase text-onmedia backdrop-blur-md transition-colors duration-300 outline-none hover:bg-scrim/75 focus-visible:ring-2 focus-visible:ring-offset-0"
+                >
+                  {t.nav.cta}
+                  <span className="grid size-9 place-items-center rounded-full bg-onmedia text-scrim transition-transform duration-500 ease-out group-hover:rotate-45 group-active:scale-90">
+                    <ArrowUpRight className="size-4" aria-hidden="true" />
+                  </span>
+                </a>
+                <WhatsAppLink size="sm" />
+              </div>
             </div>
 
             <p
@@ -99,9 +118,10 @@ export function Hero() {
                   style={{ "--d": `${640 + i * 140}ms` } as React.CSSProperties}
                 >
                   <div className="flex items-baseline gap-2">
-                    <p className="font-display text-3xl transition-transform duration-500 ease-out group-hover:translate-x-0.5">
-                      {s.value}
-                    </p>
+                    <Figure
+                      value={s.value}
+                      className="text-3xl transition-transform duration-500 ease-out group-hover:translate-x-0.5"
+                    />
                     <p className="text-[0.6rem] tracking-[0.18em] uppercase text-onmedia/70">
                       {s.label}
                     </p>
@@ -113,7 +133,7 @@ export function Hero() {
           </div>
 
           {/* Bottom row */}
-          <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="flex flex-wrap items-end justify-between gap-6 sm:pe-60">
             <p
               className="hero-in max-w-[10rem] text-[0.62rem] leading-relaxed tracking-[0.14em] uppercase text-onmedia/80"
               style={{ "--d": "820ms" } as React.CSSProperties}

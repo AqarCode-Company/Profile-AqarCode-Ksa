@@ -1,12 +1,13 @@
 import { useState } from "react";
 
 import { SectionHeader } from "@/components/shared/SectionHeader";
+import { localizeDigits } from "@/i18n/format";
 import { useI18n } from "@/i18n/use-i18n";
 
 import { RoleCard } from "./RoleCard";
 
 export function Experience() {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const copy = t.experience;
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
@@ -24,7 +25,9 @@ export function Experience() {
           lede={copy.lede}
           aside={
             <div className="border border-[var(--edge-line)] rounded-2xl px-5 py-4 text-end">
-              <p className="font-display tabular-nums tracking-[-0.03em] text-3xl">{copy.years}</p>
+              <p className="font-display tabular-nums tracking-[-0.03em] text-3xl">
+                {localizeDigits(copy.years, locale)}
+              </p>
               <p className="text-[0.72rem] tracking-[0.22em] uppercase text-muted-foreground rtl:tracking-normal rtl:normal-case mt-1">
                 {copy.yearsLabel}
               </p>

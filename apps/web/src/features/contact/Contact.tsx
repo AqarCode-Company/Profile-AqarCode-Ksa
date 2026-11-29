@@ -1,4 +1,5 @@
 import { Reveal } from "@/components/shared/Reveal";
+import { WhatsAppLink } from "@/components/shared/WhatsAppLink";
 import { useI18n } from "@/i18n/use-i18n";
 
 import { contactChannels, contactEmailHref, contactPhoneHref } from "./content";
@@ -47,6 +48,7 @@ export function Contact() {
                   >
                     {copy.secondaryCta}
                   </a>
+                  <WhatsAppLink />
                 </div>
                 <p className="mt-5 text-xs uppercase tracking-[0.18em] text-primary-foreground/45">
                   {copy.replyNote}

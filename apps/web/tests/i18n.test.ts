@@ -11,7 +11,7 @@ import {
 } from "../src/i18n";
 import { ar } from "../src/i18n/dictionaries/ar";
 import { en } from "../src/i18n/dictionaries/en";
-import { formatNumber } from "../src/i18n/format";
+import { formatNumber, localizeDigits } from "../src/i18n/format";
 import { renderErrorPage } from "../src/lib/error-page";
 
 function keys(value: unknown, prefix = ""): string[] {
@@ -67,6 +67,12 @@ describe("locale routing helpers", () => {
   test("formats numbers with locale-aware digits and grouping", () => {
     expect(formatNumber(1000, "en")).toBe("1,000");
     expect(formatNumber(1000, "ar")).toBe("١٬٠٠٠");
+  });
+
+  test("shapes digits in Arabic copy while preserving technical identifiers", () => {
+    const mixed = "01 / 4+ · CASE–01 · .NET 8 · AZ-900 · WE3DS · UTC+3";
+    expect(localizeDigits(mixed, "en")).toBe(mixed);
+    expect(localizeDigits(mixed, "ar")).toBe("٠١ / ٤+ · CASE–٠١ · .NET 8 · AZ-900 · WE3DS · UTC+3");
   });
 });
 

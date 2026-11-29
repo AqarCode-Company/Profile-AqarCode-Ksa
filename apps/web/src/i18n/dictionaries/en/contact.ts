@@ -5,6 +5,7 @@ export const contact = {
   body: "Send me the messy version: a slow search, a booking flow that drops people, a back office only one person understands. I'll reply with the architecture I'd use and the first two weeks of work.",
   primaryCta: "Send the brief",
   secondaryCta: "Call me",
+  whatsapp: "WhatsApp",
   replyNote: "I reply within one working day",
   engagements: [
     {
