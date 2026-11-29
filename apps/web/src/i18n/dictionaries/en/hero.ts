@@ -4,7 +4,7 @@ export const hero = {
   intro:
     "AqarCode builds real-estate platforms end to end — search that stays fast, bookings that actually complete, and a back office agents don't dread opening. Founded and led by Mostafa Said.",
   aside: ["From listings", "to live bookings", "and smart buildings"],
-  wordmark: ["AqarCode"],
+  wordmark: { lead: "Aqar", accent: "Code" },
   imageAlt:
     "Warm-lit villa with a still reflecting pool — the kind of listing these platforms sell",
   bottom:
