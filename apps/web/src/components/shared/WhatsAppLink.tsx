@@ -29,8 +29,8 @@ export function WhatsAppLink({
       rel="noopener noreferrer"
       style={style}
       className={cn(
-        "group inline-flex items-center gap-2.5 rounded-full bg-[#2DD4BF] font-medium text-[#0B1220] shadow-[0_12px_30px_-18px_rgba(45,212,191,0.9)] transition-[transform,background-color] duration-300 ease-out hover:-translate-y-0.5 hover:bg-[#5EEAD4] focus-visible:ring-2 focus-visible:ring-[#2DD4BF] focus-visible:ring-offset-0 focus-visible:outline-none rtl:flex-row-reverse",
-        size === "sm" ? "px-5 py-2.5 text-[0.7rem]" : "px-6 py-3 text-[0.75rem]",
+        "group inline-flex h-[54px] items-center gap-2.5 rounded-full bg-[#2DD4BF] font-medium text-[#0B1220] shadow-[0_12px_30px_-18px_rgba(45,212,191,0.9)] transition-[transform,background-color] duration-300 ease-out hover:-translate-y-0.5 hover:bg-[#5EEAD4] focus-visible:ring-2 focus-visible:ring-[#2DD4BF] focus-visible:ring-offset-0 focus-visible:outline-none rtl:flex-row-reverse",
+        size === "sm" ? "px-5 py-2.5 text-[0.7rem]" : "px-7 py-4 text-sm",
         className,
       )}
     >

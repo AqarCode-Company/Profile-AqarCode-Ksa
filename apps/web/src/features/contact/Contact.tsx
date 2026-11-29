@@ -35,7 +35,7 @@ export function Contact() {
                 </div>
                 <h2 className="mt-5 text-balance text-4xl sm:text-5xl">{copy.title}</h2>
                 <p className="mt-5 leading-relaxed text-primary-foreground/70">{copy.body}</p>
-                <div className="mt-9 flex flex-wrap items-center gap-4">
+                <div className="mt-9 flex flex-wrap items-stretch gap-4">
                   <a
                     href={contactEmailHref}
                     className="sheen inline-flex rounded-full bg-accent px-8 py-4 text-sm font-medium text-accent-foreground transition-transform duration-300 hover:-translate-y-0.5"

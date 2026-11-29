@@ -65,7 +65,7 @@ export function Hero() {
 
               {/* Primary project CTA with a direct WhatsApp alternative. */}
               <div
-                className="hero-in mt-7 flex flex-wrap items-center gap-3"
+                className="hero-in mt-7 flex flex-wrap items-stretch gap-3"
                 style={{ "--d": "340ms" } as React.CSSProperties}
               >
                 <a
