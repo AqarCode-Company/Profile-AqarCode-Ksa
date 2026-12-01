@@ -39,7 +39,7 @@ jobs:
         run: zip -r web-build.zip apps/web/.output
 
       - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: web-build
           path: web-build.zip
