@@ -28,7 +28,7 @@
     "@tanstack/react-start": "1.169.7",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "lucide-react": "^1.80.0",
+    "lucide-react": "^1.86.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-icons": "^5.7.0",
