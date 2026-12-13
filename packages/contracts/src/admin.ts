@@ -1,5 +1,5 @@
 /** Roles the dashboard can act as, mirroring the database enum. */
-export const adminRoles = ["OWNER", "EDITOR", "VIEWER"] as const;
+export const adminRoles = ["OWNER", "EDITOR"] as const;
 
 export type AdminRole = (typeof adminRoles)[number];
 
