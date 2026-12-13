@@ -319,7 +319,6 @@ html.dark {
 }
 
 /* Mirrors composited motion so the page never reads as "reversed" English. */
-[dir="rtl"] .marquee-track,
 [dir="rtl"] .wave-drift,
 [dir="rtl"] .wave-drift-slow {
   animation-direction: reverse;
@@ -390,23 +389,6 @@ html.dark {
 
 .about-portrait[data-visible="true"] .portrait-media {
   clip-path: inset(0 0 0 0 round var(--radius-4xl));
-}
-
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@utility marquee-track {
-  animation: marquee 32s linear infinite;
-  /* The strip is one composited layer, so the moving transform never re-rasterises the
-     logo images underneath it. Without this the loop drops frames on slower machines. */
-  will-change: transform;
-  backface-visibility: hidden;
 }
 
 @keyframes float-soft {
@@ -826,21 +808,6 @@ html {
   mask-image: linear-gradient(to bottom, transparent, black 38%, black);
 }
 
-/* Fade a horizontal scroller / marquee into the page instead of clipping */
-@utility mask-fade-x {
-  /* A short fade: just enough that a logo enters and leaves instead of being cut, and not so
-     much that the logos either side of it are dimmed. */
-  mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent);
-}
-
-@media (max-width: 640px) {
-  .mask-fade-x {
-    mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
-    -webkit-mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
-  }
-}
-
 /* Diagonal light pass on primary CTAs */
 @keyframes sheen-pass {
   from {
@@ -1129,10 +1096,6 @@ html {
   .wave-drift,
   .wave-drift-slow {
     animation: none;
-  }
-
-  .marquee-track {
-    animation: none !important;
   }
 
   .lift:hover {
