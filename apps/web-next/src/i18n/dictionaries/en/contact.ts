@@ -7,9 +7,15 @@ export const contact = {
   secondaryCta: "Call me",
   whatsapp: "WhatsApp",
   form: {
-    title: "Send a message", name: "Your name", email: "Email", phone: "Phone (optional)",
-    subject: "Subject (optional)", message: "What do you need built?", submit: "Send",
-    sending: "Sending…", success: "Thanks, it is in. You will hear back by email.",
+    title: "Send a message",
+    name: "Your name",
+    email: "Email",
+    phone: "Phone (optional)",
+    subject: "Subject (optional)",
+    message: "What do you need built?",
+    submit: "Send",
+    sending: "Sending…",
+    success: "Thanks, it is in. You will hear back by email.",
     error: "That did not send. Please email instead.",
     validation: {
       name_required: "Your name is required.",
@@ -20,7 +26,8 @@ export const contact = {
       subject_too_long: "Your subject must be 160 characters or fewer.",
       message_too_short: "Please enter at least 10 characters.",
       message_too_long: "Your message must be 5,000 characters or fewer.",
-      source_page_too_long: "The submitted page reference is too long. Please refresh and try again.",
+      source_page_too_long:
+        "The submitted page reference is too long. Please refresh and try again.",
       invalid_json: "The request could not be read. Please try again.",
       request_too_large: "The submitted request is too large. Please shorten it and try again.",
       storage_failed: "We could not save your message. Please email instead.",
@@ -28,9 +35,23 @@ export const contact = {
   },
   replyNote: "I reply within one working day",
   engagements: [
-    { title: "Build it from scratch", note: "Listing or booking product — data model, APIs, frontend and launch." },
-    { title: "Rescue and scale", note: "Slow search, tangled tenancy, fragile deploys — triaged and rebuilt." },
-    { title: "Fractional tech lead", note: "Part-time senior ownership across backend and frontend delivery." },
+    {
+      title: "Build it from scratch",
+      note: "Listing or booking product — data model, APIs, frontend and launch.",
+    },
+    {
+      title: "Rescue and scale",
+      note: "Slow search, tangled tenancy, fragile deploys — triaged and rebuilt.",
+    },
+    {
+      title: "Fractional tech lead",
+      note: "Part-time senior ownership across backend and frontend delivery.",
+    },
   ],
-  channels: { email: "Email", phone: "Phone", linkedin: "LinkedIn", github: "GitHub" },
+  channels: {
+    email: "Email",
+    phone: "Phone",
+    linkedin: "LinkedIn",
+    github: "GitHub",
+  },
 };
