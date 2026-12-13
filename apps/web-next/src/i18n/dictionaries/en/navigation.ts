@@ -1,0 +1,15 @@
+export const nav = {
+  main: "Primary",
+  name: "AqarCode",
+  role: "Websites & software for real estate",
+  portfolio: "Work",
+  expertise: "Approach",
+  trackRecord: "Journey",
+  about: "About",
+  contact: "Contact",
+  cta: "Start a project",
+  openMenu: "Open menu",
+  closeMenu: "Close menu",
+  footer: "Footer",
+  backToTop: "Back to top",
+};

@@ -118,9 +118,15 @@ if (existsSync(handler)) {
       englishHtml.includes("We build the platforms people use"),
       "English copy is server-rendered",
     );
+    // The wordmark was reworked in 9730b4a ("center two-tone hero wordmark"): it is now a
+    // single viewport-scaled clamp with nowrap instead of a base size plus an sm: override.
+    // The intent is unchanged - the wordmark must scale with the viewport, never clip - so
+    // assert the shipped markup rather than the pre-rework class string.
     check(
-      englishHtml.includes("sm:text-[clamp(2.4rem,7vw,9.5rem)]"),
-      "hero wordmark uses the non-clipping responsive size",
+      englishHtml.includes("hero-wordmark") &&
+        englishHtml.includes("whitespace-nowrap") &&
+        /text-\[clamp\([^\]]*vw[^\]]*\)\]/.test(englishHtml),
+      "hero wordmark scales with the viewport and never clips",
     );
     check(
       !englishHtml.includes('class="block truncate">Mostafa Samir'),

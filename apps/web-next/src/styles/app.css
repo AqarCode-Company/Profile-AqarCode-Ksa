@@ -1,0 +1,975 @@
+/* Self-hosted, subset-split fonts: no third-party request, no render-blocking
+   stylesheet. Preloads in RootShell fetch only the active script's subsets. */
+@import "@fontsource-variable/space-grotesk/wght.css";
+@import "@fontsource-variable/cairo/wght.css";
+@import "tailwindcss" source(none);
+@source "..";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+
+  --font-display: "Space Grotesk Variable", "Cairo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Space Grotesk Variable", "Cairo Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sand: var(--sand);
+  --color-clay: var(--clay);
+  --color-ink: var(--ink);
+
+  /* Theme-independent tokens for text/surfaces sitting on media (hero image).
+     These must NOT flip with light/dark or contrast breaks over the photo. */
+  --color-onmedia: oklch(0.985 0.008 85);
+  --color-scrim: oklch(0.16 0.02 150);
+}
+
+:root {
+  --radius: 0.75rem;
+
+  /* AqarCode brand tokens */
+  --aq-midnight: #0b1220;
+  --aq-surface: #121b2e;
+  --aq-teal: #2dd4bf;
+  --aq-amber: #f5b544;
+  --aq-ice: #e8ecf4;
+  --aq-mist: #8a97b2;
+  --aq-border: #cbd3e3;
+  --aq-teal-ink: #0f8f7e;
+
+  /* LIGHT mode (toggle): background Ice, cards white, text Midnight */
+  --background: #e8ecf4;
+  --foreground: #0b1220;
+  --card: #ffffff;
+  --card-foreground: #0b1220;
+  --popover: #ffffff;
+  --popover-foreground: #0b1220;
+  --primary: #0f8f7e;
+  --primary-foreground: #ffffff;
+  --secondary: #dce3f0;
+  --secondary-foreground: #0b1220;
+  --muted: #dce3f0;
+  --muted-foreground: #4a5878;
+  --accent: #f5b544;
+  --accent-foreground: #0b1220;
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: #ffffff;
+  --border: #cbd3e3;
+  --input: #cbd3e3;
+  --ring: #0f8f7e;
+
+  --sand: #e8ecf4;
+  --clay: #f5b544;
+  --ink: #0b1220;
+
+  --shadow-estate: 0 30px 70px -35px rgba(11, 18, 32, 0.18);
+  --shadow-soft: 0 12px 40px -20px rgba(11, 18, 32, 0.12);
+
+  /* Scrollbar (light) */
+  --scrollbar-size: 11px;
+  --scrollbar-track: #e8ecf4;
+  --scrollbar-thumb: rgba(15, 143, 126, 0.4);
+  --scrollbar-thumb-hover: #f5b544;
+  --scrollbar-thumb-active: #f5b544;
+}
+
+.dark {
+  /* AqarCode dark (default): Midnight background, Surface cards, Ice text */
+  --aq-border: #1f2a44;
+
+  --background: #0b1220;
+  --foreground: #e8ecf4;
+  --card: #121b2e;
+  --card-foreground: #e8ecf4;
+  --popover: #121b2e;
+  --popover-foreground: #e8ecf4;
+  --primary: #2dd4bf;
+  --primary-foreground: #0b1220;
+  --secondary: #1a2540;
+  --secondary-foreground: #e8ecf4;
+  --muted: #1a2540;
+  --muted-foreground: #8a97b2;
+  --accent: #f5b544;
+  --accent-foreground: #0b1220;
+  --destructive: oklch(0.62 0.21 27);
+  --destructive-foreground: #e8ecf4;
+  --border: #1f2a44;
+  --input: #1f2a44;
+  --ring: #2dd4bf;
+
+  --sand: #121b2e;
+  --clay: #f5b544;
+  --ink: #e8ecf4;
+
+  --shadow-estate: 0 30px 70px -35px rgba(0, 0, 0, 0.6);
+  --shadow-soft: 0 12px 40px -20px rgba(0, 0, 0, 0.5);
+
+  /* Scrollbar (dark) */
+  --scrollbar-track: #0b1220;
+  --scrollbar-thumb: rgba(45, 212, 191, 0.4);
+  --scrollbar-thumb-active: #f5b544;
+  --scrollbar-thumb-hover: #f5b544;
+}
+
+html {
+  color-scheme: dark;
+}
+
+html:not(.dark) {
+  color-scheme: light;
+}
+
+html[lang="ar"] {
+  --font-sans: "Cairo Variable", "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cairo Variable", "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+/* Fallback tween (no View Transitions support): only the page shell animates,
+   never every element — that is what made the switch feel heavy. */
+.theme-tween body {
+  transition:
+    background-color 0.32s ease-out,
+    color 0.32s ease-out;
+}
+
+/* View Transitions: the new theme is revealed with a GPU-composited clip-path
+   wipe, so no per-element color tweening is needed. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ---------- Arabic / RTL typography ----------
+   Readex Pro is a modern variable family drawn for both Latin and Arabic;
+   Instrument Serif is Latin-only, so Arabic headings use the same family as
+   body copy with tighter tracking (Arabic glyphs need no extra letter-spacing). */
+[dir="rtl"] :where(body, .font-sans, h1, h2, h3, .font-display) {
+  font-family: "Cairo Variable", "Space Grotesk Variable", system-ui, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[dir="rtl"] :where(.eyebrow, .uppercase) {
+  letter-spacing: 0.08em;
+}
+
+/* Mirrors composited motion so the page never reads as "reversed" English. */
+[dir="rtl"] .marquee-track,
+[dir="rtl"] .wave-drift,
+[dir="rtl"] .wave-drift-slow {
+  animation-direction: reverse;
+}
+
+[dir="rtl"] .scroll-progress {
+  transform-origin: 100% 50%;
+}
+
+[dir="rtl"] .spine::before {
+  inset-inline-start: 0;
+  left: auto;
+}
+
+/* RTL: flip directional icons (apply .icon-dir to ArrowUpRight/ArrowRight/ChevronRight/ChevronLeft) */
+[dir="rtl"] .icon-dir {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .sheen::after {
+  inset: 0 0 0 auto;
+}
+
+[dir="rtl"] .reveal-mask {
+  clip-path: inset(0 0 0 100%);
+}
+
+[dir="rtl"] .reveal-mask[data-visible="true"] {
+  clip-path: inset(0 0 0 0);
+}
+
+/* shadow-estate / shadow-soft / eyebrow are now expressed inline via Tailwind:
+   shadow-[var(--shadow-estate)], shadow-[var(--shadow-soft)],
+   text-[0.72rem] tracking-[0.22em] uppercase text-muted-foreground */
+
+/* Scroll reveal */
+@utility reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+
+  &[data-visible="true"] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility reveal-img {
+  clip-path: inset(0 0 100% 0 round var(--radius-4xl));
+  transition: clip-path 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+
+  &[data-visible="true"] {
+    clip-path: inset(0 0 0 0 round var(--radius-4xl));
+  }
+}
+
+/* Keep the About reveal on the image only so the outside card and outline stay visible. */
+.about-portrait {
+  clip-path: none !important;
+}
+
+.about-portrait .portrait-media {
+  clip-path: inset(0 0 100% 0 round var(--radius-4xl));
+  transition: clip-path 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.about-portrait[data-visible="true"] .portrait-media {
+  clip-path: inset(0 0 0 0 round var(--radius-4xl));
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@utility marquee-track {
+  animation: marquee 32s linear infinite;
+}
+
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@utility float-soft {
+  animation: float-soft 7s ease-in-out infinite;
+}
+
+/* ---------- Hero motion & media surfaces ---------- */
+
+@keyframes hero-zoom {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@utility hero-media {
+  animation: hero-zoom 2.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform;
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@utility hero-word {
+  display: inline-block;
+  animation: hero-rise 1.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@utility hero-wordmark {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 0.92;
+  text-shadow:
+    0 0 34px rgba(45, 212, 191, 0.24),
+    0 10px 34px rgba(11, 18, 32, 0.8);
+}
+
+html[lang="ar"] .hero-wordmark {
+  font-size: clamp(2.2rem, 15vw, 13.5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+@utility hero-wordmark-scrim {
+  position: absolute;
+  inset-block: -12%;
+  inset-inline: -8%;
+  z-index: -1;
+  border-radius: 9999px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(11, 18, 32, 0.78) 0%,
+    rgba(11, 18, 32, 0.46) 52%,
+    transparent 78%
+  );
+  filter: blur(16px);
+  pointer-events: none;
+}
+
+@keyframes hero-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility hero-in {
+  animation: hero-fade-up 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes hero-hint {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateY(5px);
+    opacity: 1;
+  }
+}
+
+@utility hero-hint {
+  animation: hero-hint 2.4s ease-in-out infinite;
+}
+
+/* ---------- 404: a calm "lost compass" scene ---------- */
+
+@keyframes notfound-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) rotate(1.5deg);
+  }
+}
+
+@utility notfound-digits {
+  display: inline-block;
+  animation: notfound-float 6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  text-shadow: 0 30px 70px -30px oklch(0.34 0.055 152 / 0.5);
+}
+
+@keyframes notfound-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@utility notfound-orbit {
+  position: absolute;
+  inset: -12% -8%;
+  border: 1px dashed var(--edge-line);
+  border-radius: 999px;
+  animation: notfound-spin 28s linear infinite;
+}
+
+@utility notfound-ring {
+  position: absolute;
+  inset: 4% 8%;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--color-accent) 18%, transparent),
+    transparent 70%
+  );
+  filter: blur(26px);
+  animation: float-soft 7s ease-in-out infinite;
+}
+
+@utility notfound-marker {
+  position: absolute;
+  top: 6%;
+  inset-inline-end: 6%;
+  width: 3rem;
+  height: 3rem;
+  border-width: 1px;
+  animation: hero-hint 2.4s ease-in-out infinite;
+}
+
+/* ---------- Scrollbars ---------- */
+
+/* Reserve the gutter so opening/closing a scroll container never shifts the
+   layout (and the fixed nav never jumps sideways). */
+html {
+  scrollbar-gutter: stable;
+}
+
+/* Firefox-only: thin scrollbars with hidden arrows (Chromium 121+ ignores
+   `::-webkit-scrollbar*` when `scrollbar-width`/`scrollbar-color` are set on
+   `*`, so we gate these behind @supports). */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+}
+
+/* WebKit / Chromium */
+::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
+}
+
+/* Hide scrollbar arrow buttons (up/down) everywhere. */
+::-webkit-scrollbar-button {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  /* transparent border + background-clip gives the thumb breathing room
+     inside the track instead of a full-bleed slab */
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+  transition: background-color 0.25s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--scrollbar-thumb-active);
+}
+
+/* Keyboard users still get a visible focus ring on scroll containers */
+.scroll-soft:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+/* Compact bar on coarse-pointer / small screens where the OS overlays it */
+@media (max-width: 640px), (pointer: coarse) {
+  :root {
+    --scrollbar-size: 7px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border-width: 2px;
+  }
+}
+
+/* Opt-in: slim scrollbar for inner panes */
+@utility scroll-soft {
+  overflow: auto;
+  overscroll-behavior: contain;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+/* Opt-in: fully hidden scrollbar (marquees, carousels) — still scrollable */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+  }
+}
+
+/* Opt-in: standard styled scrollbar (same look/size as the page scrollbar,
+   arrows hidden) — reusable on any scroll container without duplicating styles.
+   Width/color come from the global `*` rule, so this only toggles overflow. */
+@utility scrollbar {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* ============================================================
+   Section craft layer — layered edges, paper texture, motion
+   ============================================================ */
+
+:root {
+  --edge-line: oklch(0.885 0.018 85);
+  --edge-border: 1px solid var(--edge-line);
+  --edge-highlight: oklch(1 0 0 / 0.75);
+  --edge-seam: oklch(0.24 0.02 150 / 0.07);
+  --shadow-lift: 0 40px 90px -45px oklch(0.24 0.02 150 / 0.5);
+  --grid-line: oklch(0.24 0.02 150 / 0.055);
+  --grid-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+}
+
+.dark {
+  --edge-line: oklch(1 0 0 / 0.1);
+  --edge-highlight: oklch(1 0 0 / 0.07);
+  --edge-seam: oklch(1 0 0 / 0.12);
+  --shadow-lift: 0 40px 90px -45px oklch(0.04 0.02 150 / 0.85);
+  --grid-line: oklch(1 0 0 / 0.05);
+}
+
+/* hairline / edge-t are now expressed inline via Tailwind:
+   border border-[var(--edge-line)] / border-t border-[var(--edge-line)] */
+
+/* Card edge: hairline + top light-catch + soft contact shadow */
+@utility edge-card {
+  border: var(--edge-border);
+  box-shadow:
+    inset 0 1px 0 var(--edge-highlight),
+    var(--shadow-soft);
+}
+
+@utility edge-panel {
+  border: var(--edge-border);
+  box-shadow: inset 0 1px 0 var(--edge-highlight);
+}
+
+/* Hover lift used across cards / rows */
+@utility lift {
+  transition:
+    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.4s ease;
+
+  &:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+/* Blueprint paper: subtle architectural grid for section backdrops */
+@utility grid-paper {
+  background-image: var(--grid-image);
+  background-size: 56px 56px;
+}
+
+@utility grid-paper-lg {
+  background-image: var(--grid-image);
+  background-size: 112px 112px;
+}
+
+/* Section wave dividers: slow horizontal drift, disabled for reduced motion */
+@keyframes wave-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@utility wave-drift {
+  animation: wave-drift 26s linear infinite;
+}
+
+@utility wave-drift-slow {
+  animation: wave-drift 34s linear infinite;
+}
+
+/* Soft vertical feather so the wave's top fades instead of cutting hard.
+   The bottom stays opaque so it meets the adjacent section cleanly. */
+@utility wave-mask {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 38%, black);
+  mask-image: linear-gradient(to bottom, transparent, black 38%, black);
+}
+
+/* Fade a horizontal scroller / marquee into the page instead of clipping */
+@utility mask-fade-x {
+  mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent);
+}
+
+/* Diagonal light pass on primary CTAs */
+@keyframes sheen-pass {
+  from {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  to {
+    transform: translateX(320%) skewX(-18deg);
+  }
+}
+
+@utility sheen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 38%;
+    background: linear-gradient(90deg, transparent, oklch(1 0 0 / 0.28), transparent);
+    transform: translateX(-120%) skewX(-18deg);
+    pointer-events: none;
+  }
+
+  &:hover::after {
+    animation: sheen-pass 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+/* figure is now expressed inline via Tailwind:
+   font-display tabular-nums tracking-[-0.03em] */
+
+/* Vertical timeline spine */
+@utility spine {
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.75rem;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--color-accent), var(--edge-seam) 22%, transparent);
+  }
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* ================================================================
+   Motion layer — composited-only, scroll-driven where supported
+   ================================================================ */
+
+/* Staggered cascade for direct children of a Reveal */
+@utility reveal-stagger {
+  & > * {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    transition:
+      opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  &[data-visible="true"] > * {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.reveal-stagger[data-visible="true"] > *:nth-child(1) {
+  transition-delay: calc(var(--stagger, 90ms) * 0);
+}
+.reveal-stagger[data-visible="true"] > *:nth-child(2) {
+  transition-delay: calc(var(--stagger, 90ms) * 1);
+}
+.reveal-stagger[data-visible="true"] > *:nth-child(3) {
+  transition-delay: calc(var(--stagger, 90ms) * 2);
+}
+.reveal-stagger[data-visible="true"] > *:nth-child(4) {
+  transition-delay: calc(var(--stagger, 90ms) * 3);
+}
+.reveal-stagger[data-visible="true"] > *:nth-child(5) {
+  transition-delay: calc(var(--stagger, 90ms) * 4);
+}
+.reveal-stagger[data-visible="true"] > *:nth-child(6) {
+  transition-delay: calc(var(--stagger, 90ms) * 5);
+}
+.reveal-stagger[data-visible="true"] > *:nth-child(n + 7) {
+  transition-delay: calc(var(--stagger, 90ms) * 6);
+}
+
+@utility reveal-blur {
+  opacity: 0;
+  filter: blur(10px);
+  transform: translate3d(0, 20px, 0) scale(0.985);
+  transition:
+    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+
+  &[data-visible="true"] {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+/* Line/word wipe used for headings */
+@utility reveal-mask {
+  clip-path: inset(0 100% 0 0);
+  opacity: 0.001;
+  transition:
+    clip-path 1s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.4s linear;
+
+  &[data-visible="true"] {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+}
+
+/* ---- Scroll-driven effects (progressive enhancement, zero JS) ---- */
+
+@keyframes progress-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@utility scroll-progress {
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+@keyframes parallax-drift {
+  from {
+    transform: translate3d(0, -4%, 0) scale(1.1);
+  }
+  to {
+    transform: translate3d(0, 4%, 0) scale(1.1);
+  }
+}
+
+@keyframes fade-in-view {
+  entry 0% {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+  }
+  entry 100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes consent-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes consent-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.consent-enter {
+  animation: consent-enter 220ms ease-out both;
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    animation: progress-grow linear both;
+    animation-timeline: scroll(root block);
+  }
+
+  .parallax-media {
+    animation: parallax-drift linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 100%;
+  }
+}
+
+/* ---- Pointer spotlight / tilt surfaces ---- */
+
+@utility spotlight {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 0.45s ease-out;
+    background: radial-gradient(
+      22rem 22rem at var(--mx, 50%) var(--my, 50%),
+      color-mix(in oklab, var(--color-accent) 18%, transparent),
+      transparent 70%
+    );
+  }
+
+  &[data-pointer="in"]::before {
+    opacity: 1;
+  }
+}
+
+@utility tilt {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-style: preserve-3d;
+}
+
+/* ---- Perf hygiene ---- */
+
+/* Skip layout/paint for offscreen sections without breaking anchor scroll */
+@utility defer-paint {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+
+  .hero-media,
+  .hero-word,
+  .hero-in,
+  .hero-hint,
+  .notfound-digits,
+  .notfound-orbit,
+  .notfound-ring,
+  .notfound-marker {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .wave-drift,
+  .wave-drift-slow {
+    animation: none;
+  }
+
+  .marquee-track {
+    animation: none !important;
+  }
+
+  .lift:hover {
+    transform: none;
+  }
+
+  .sheen::after {
+    animation: none !important;
+  }
+
+  .reveal,
+  .reveal-img,
+  .about-portrait .portrait-media,
+  .reveal-blur,
+  .reveal-mask,
+  .reveal-stagger > * {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    clip-path: none !important;
+    transition: none !important;
+  }
+
+  .scroll-progress,
+  .parallax-media {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .tilt {
+    transform: none !important;
+  }
+
+  .spotlight::before {
+    display: none;
+  }
+
+  .consent-enter {
+    animation-name: consent-fade !important;
+  }
+}
