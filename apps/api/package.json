@@ -9,11 +9,11 @@
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/main.js",
     "typecheck": "tsc --noEmit",
-    "db:generate": "prisma generate --schema ../web-next/prisma/schema.prisma",
-    "db:migrate": "prisma migrate deploy --schema ../web-next/prisma/schema.prisma",
-    "db:seed": "bun ../web-next/prisma/seed.ts",
-    "db:seed:admin": "bun ../web-next/prisma/seed-admin.ts",
-    "postinstall": "prisma generate --schema ../web-next/prisma/schema.prisma",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "bun prisma/seed.ts",
+    "db:seed:admin": "bun prisma/seed-admin.ts",
+    "postinstall": "prisma generate",
     "test": "bun test"
   },
   "dependencies": {
