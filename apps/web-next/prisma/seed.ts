@@ -3,11 +3,13 @@
  * starts from the same six products instead of an empty list.
  *
  * Run with: bun prisma/seed.ts   (needs DATABASE_URL in the environment)
- * The seed is idempotent: it upserts by slug and never deletes rows.
+ * The seed only creates rows. Projects that already exist are left untouched, so
+ * rerunning it during a deploy never overwrites what an admin edited.
  */
 import { PrismaClient, type ProjectCategory } from "@prisma/client";
 
 import { projects as projectRows } from "../src/features/projects/content";
+import { planSeed, type SeedProject } from "../src/lib/seed-plan";
 import { ar } from "../src/i18n/dictionaries/ar";
 import { en } from "../src/i18n/dictionaries/en";
 
@@ -21,6 +23,7 @@ const categoryMap: Record<string, ProjectCategory> = {
 
 async function main() {
   let order = 0;
+  const rows: SeedProject[] = [];
 
   for (const project of projectRows) {
     order += 1;
@@ -36,7 +39,7 @@ async function main() {
       throw new Error(`Unknown category ${project.category} on ${project.id}`);
     }
 
-    const data = {
+    const data: Omit<SeedProject, "slug"> = {
       titleEn: english.title,
       titleAr: arabic.title,
       summaryEn: english.summary,
@@ -52,13 +55,22 @@ async function main() {
       status: "PUBLISHED" as const,
     };
 
-    await prisma.project.upsert({
-      where: { slug: project.id },
-      create: { slug: project.id, ...data },
-      update: data,
-    });
+    rows.push({ slug: project.id, ...data });
+  }
 
-    console.log(`seeded ${project.id}`);
+  const existing = await prisma.project.findMany({ select: { slug: true } });
+  const plan = planSeed(
+    rows,
+    existing.map((row) => row.slug),
+  );
+
+  for (const row of plan.create) {
+    await prisma.project.create({ data: row });
+    console.log(`seeded ${row.slug}`);
+  }
+
+  for (const slug of plan.skipped) {
+    console.log(`kept ${slug} as it is`);
   }
 }
 
