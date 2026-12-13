@@ -12,9 +12,9 @@ import { hashPassword } from "../src/lib/auth";
 const prisma = new PrismaClient();
 
 async function main() {
-  const email = process.env.ADMIN_SEED_EMAIL?.trim().toLowerCase();
-  const password = process.env.ADMIN_SEED_PASSWORD;
-  const name = process.env.ADMIN_SEED_NAME?.trim() || "AqarCode Admin";
+  const email = process.env["ADMIN_SEED_EMAIL"]?.trim().toLowerCase();
+  const password = process.env["ADMIN_SEED_PASSWORD"];
+  const name = process.env["ADMIN_SEED_NAME"]?.trim() || "AqarCode Admin";
 
   if (!email || !password) {
     throw new Error("ADMIN_SEED_EMAIL and ADMIN_SEED_PASSWORD are required");
