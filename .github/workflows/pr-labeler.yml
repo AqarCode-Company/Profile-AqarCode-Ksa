@@ -1,7 +1,11 @@
 name: PR labels
 
+# `pull_request_target` is restricted by default on public repositories and every run of
+# this workflow failed at startup with "GitHub restricts pull_request_target on public
+# repositories by default". Labels are applied from the pull request event instead, which
+# needs no elevated trigger and cannot run with a write token against unreviewed code.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
 permissions:
