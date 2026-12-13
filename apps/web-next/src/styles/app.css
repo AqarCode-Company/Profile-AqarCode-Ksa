@@ -828,16 +828,16 @@ html {
 
 /* Fade a horizontal scroller / marquee into the page instead of clipping */
 @utility mask-fade-x {
-  mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+  /* A short fade: just enough that a logo enters and leaves instead of being cut, and not so
+     much that the logos either side of it are dimmed. */
+  mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent);
 }
 
-/* On a phone the row is narrow, so the fade takes a bigger share of it: a logo has to be
-   well inside before it shows at all, which keeps the moving strip from looking chopped. */
 @media (max-width: 640px) {
   .mask-fade-x {
-    mask-image: linear-gradient(to right, transparent, black 18%, black 82%, transparent);
-    -webkit-mask-image: linear-gradient(to right, transparent, black 18%, black 82%, transparent);
+    mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
   }
 }
 

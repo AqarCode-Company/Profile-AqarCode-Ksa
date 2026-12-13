@@ -23,15 +23,15 @@ export function ProjectMarquee({ projects }: { projects: readonly MarqueeProject
   return (
     <div className="mt-10 py-6 sm:mt-12">
       <div className="relative">
-        {/* The row moves, so its edges get a wide soft fade and a curtain in the page's own
-            colour: a logo comes in and goes out of view rather than being cut mid-word. */}
+        {/* The row moves, so its edges get a short fade and a small curtain in the page's own
+            colour: enough to hide the cut without dimming the logos people are meant to read. */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 start-0 z-10 w-20 bg-[linear-gradient(to_right,var(--background)_0,var(--background)_55%,transparent_100%)] sm:w-36"
+          className="pointer-events-none absolute inset-y-0 start-0 z-10 w-6 bg-[linear-gradient(to_right,var(--background)_0,var(--background)_20%,transparent_100%)]"
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 end-0 z-10 w-20 bg-[linear-gradient(to_left,var(--background)_0,var(--background)_55%,transparent_100%)] sm:w-36"
+          className="pointer-events-none absolute inset-y-0 end-0 z-10 w-6 bg-[linear-gradient(to_left,var(--background)_0,var(--background)_20%,transparent_100%)]"
         />
         <div className="mask-fade-x overflow-hidden">
           <div className="marquee-track flex w-max items-center gap-14 pe-14">

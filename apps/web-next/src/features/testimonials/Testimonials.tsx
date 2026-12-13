@@ -46,8 +46,10 @@ const sampleClients = [
 
 export function Testimonials({ locale }: { locale: Locale }) {
   const copy = getDictionary(locale).studio.testimonials;
+  // No border and no tint of its own: the wave above this section is painted in the page's
+  // own background, so a panel colour here would show as a step under the wave.
   return (
-    <section id="testimonials" className="border-t border-border bg-muted/35 px-4 py-16 sm:py-24">
+    <section id="testimonials" className="px-4 py-16 sm:py-24">
       <div className="mx-auto max-w-6xl">
         <SectionHeader
           index={sectionIndex("testimonials")}
