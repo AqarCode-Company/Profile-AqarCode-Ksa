@@ -9,3 +9,5 @@ The AqarCode API, on NestJS, with Prisma as the single schema owner.
 Scripts: `dev`, `build` (tsc), `start`, `typecheck`, `db:generate`, `db:migrate`, `db:seed`, `db:seed:admin`.
 
 The Prisma schema lives in `apps/web-next/prisma` until the site stops reading the database directly; the scripts point there on purpose, and it moves into this app in the web-next cleanup PR.
+
+`packages/contracts` compiles to `dist` before the api typechecks, so `bun run --cwd packages/contracts build` is part of the api CI job.
