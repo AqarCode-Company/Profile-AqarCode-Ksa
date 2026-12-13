@@ -1,0 +1,29 @@
+name: Chore
+description: Maintenance, tooling, dependencies or cleanup with no user-facing change
+title: "[Chore] "
+labels: ["type: chore", "status: triage"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - CI and tooling
+        - Dependencies
+        - Web (apps/web-next)
+        - API (apps/api or route handlers)
+        - Admin dashboard
+        - Docs
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What needs doing
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why now
+      description: What breaks or gets worse if this waits.
