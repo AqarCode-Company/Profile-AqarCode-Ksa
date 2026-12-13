@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { projectPath, projectsPath } from "../src/features/projects/paths";
 import {
+  LIST_PAGE_SIZE,
   parseProjectFilter,
   parseProjectPage,
   selectProjects,
@@ -47,11 +48,19 @@ describe("project showcase", () => {
 });
 
 describe("project archive", () => {
+  test("pages nine at a time and keeps the short last page", () => {
+    const sixteen = Array.from({ length: 16 }, (_, i) => project(`p${i}`, "hotels"));
+    const first = selectProjects(sixteen, "all", 1);
+    const second = selectProjects(sixteen, "all", 2);
+    expect(first.pageCount).toBe(2);
+    expect(first.visible).toHaveLength(LIST_PAGE_SIZE);
+    expect(second.visible).toHaveLength(7);
+    expect([...first.visible, ...second.visible]).toEqual(sixteen);
+  });
   test("all projects can be reached through pagination", () => {
     const first = selectProjects(rows, "all", 1);
-    const second = selectProjects(rows, "all", 2);
-    expect(first.pageCount).toBe(2);
-    expect([...first.visible, ...second.visible]).toEqual([...rows]);
+    expect(first.pageCount).toBe(1);
+    expect(first.visible).toEqual([...rows]);
   });
   test("filters and bounds requested pages, including empty categories", () => {
     expect(selectProjects(rows, "travel", 100)).toEqual({

@@ -1,6 +1,10 @@
 import { projectFilters, type Project, type ProjectCategory, type ProjectFilter } from "./types";
 
-export const LIST_PAGE_SIZE = 4;
+/**
+ * Nine per page: a full page is three rows of three on a laptop, and the list is laid out
+ * in a wrapping flex row so a short final row centres instead of leaving a gap.
+ */
+export const LIST_PAGE_SIZE = 9;
 export const SHOWCASE_SIZE = 3;
 
 type SearchValue = string | string[] | undefined;
