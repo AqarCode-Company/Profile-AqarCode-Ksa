@@ -31,21 +31,6 @@ export type TechStackModel = {
   readonly source: "dashboard" | "projects" | "fallback";
 };
 
-type GroupRow = {
-  id: string;
-  titleEn: string | null;
-  titleAr: string | null;
-  descriptionEn: string | null;
-  descriptionAr: string | null;
-};
-
-type ItemRow = {
-  groupId: string;
-  name: string | null;
-  iconKey: string | null;
-  isOther: boolean | null;
-};
-
 const clean = (value: string | null | undefined) => (value && value.trim() ? value.trim() : null);
 
 function fromTaxonomy(
@@ -79,18 +64,24 @@ function fromTaxonomy(
  * A missing table is an expected state, not an error.
  */
 async function fromDashboard(locale: Locale): Promise<TechStackModel | null> {
-  const groups = await prisma.$queryRaw<GroupRow[]>`
-    SELECT id, "titleEn", "titleAr", "descriptionEn", "descriptionAr"
-    FROM "TechGroup"
-    ORDER BY "sortOrder" ASC
-  `;
+  // Typed reads, not raw SQL: the client qualifies the schema, while a raw query depends
+  // on the connection's search_path, which a pooled Postgres does not always honour.
+  const groups = await prisma.techGroup.findMany({
+    select: {
+      id: true,
+      titleEn: true,
+      titleAr: true,
+      descriptionEn: true,
+      descriptionAr: true,
+    },
+    orderBy: { sortOrder: "asc" },
+  });
   if (!groups.length) return null;
 
-  const items = await prisma.$queryRaw<ItemRow[]>`
-    SELECT "groupId", name, "iconKey", "isOther"
-    FROM "TechItem"
-    ORDER BY "sortOrder" ASC
-  `;
+  const items = await prisma.techItem.findMany({
+    select: { groupId: true, name: true, iconKey: true, isOther: true },
+    orderBy: { sortOrder: "asc" },
+  });
 
   const model: TechGroupModel[] = groups.map((group) => {
     const own = items.filter((item) => item.groupId === group.id && !item.isOther);

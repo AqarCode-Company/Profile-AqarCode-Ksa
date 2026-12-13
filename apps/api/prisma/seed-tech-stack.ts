@@ -99,10 +99,63 @@ const groups: readonly Group[] = [
   },
 ];
 
+/**
+ * The guarantees the work rests on, drawn from what the sixteen projects actually do. They
+ * are items with isOther true, so they render as marks rather than tags, and each iconKey
+ * is one the section's map resolves.
+ */
+const practices: readonly { readonly name: string; readonly iconKey: string }[] = [
+  { name: "Arabic-first RTL", iconKey: "languages" },
+  { name: "Roles and permissions", iconKey: "shield" },
+  { name: "Schema migrations", iconKey: "git" },
+  { name: "Search and filters", iconKey: "search" },
+  { name: "Real-time updates", iconKey: "workflow" },
+  { name: "Admin dashboards", iconKey: "dashboard" },
+  { name: "Safe deployment", iconKey: "deploy" },
+];
+
+/** Adds any missing practice row to the group that carries them; safe to run again. */
+async function ensurePractices(): Promise<number> {
+  const group =
+    (await prisma.techGroup.findFirst({ where: { titleEn: "DevOps and security" } })) ??
+    (await prisma.techGroup.findFirst({ orderBy: { sortOrder: "desc" } }));
+  if (!group) return 0;
+
+  // A row with no iconKey cannot be a mark, so anything flagged as a practice without a
+  // key is a tool that belongs in the tag wall instead.
+  await prisma.techItem.updateMany({
+    where: { isOther: true, iconKey: null },
+    data: { isOther: false },
+  });
+
+  const existing = await prisma.techItem.findMany({
+    where: { groupId: group.id, isOther: true },
+    select: { name: true },
+  });
+  const have = new Set(existing.map((item) => item.name));
+
+  let written = 0;
+  for (const [index, practice] of practices.entries()) {
+    if (have.has(practice.name)) continue;
+    await prisma.techItem.create({
+      data: {
+        groupId: group.id,
+        name: practice.name,
+        iconKey: practice.iconKey,
+        isOther: true,
+        sortOrder: 100 + index,
+      },
+    });
+    written += 1;
+  }
+  return written;
+}
+
 async function main(): Promise<void> {
   const existing = await prisma.techGroup.count();
   if (existing > 0) {
-    console.log(`skipped: ${existing} groups already exist`);
+    const added = await ensurePractices();
+    console.log(`skipped: ${existing} groups already exist; practices written: ${added}`);
     return;
   }
 
@@ -126,7 +179,8 @@ async function main(): Promise<void> {
     });
   }
 
-  console.log(`wrote ${groups.length} groups`);
+  const added = await ensurePractices();
+  console.log(`wrote ${groups.length} groups; practices written: ${added}`);
 }
 
 main()
