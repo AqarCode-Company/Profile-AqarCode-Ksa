@@ -1,15 +1,26 @@
 "use client";
 
 import { yearsOfPractice } from "@/app/config/studio";
-import { Reveal } from "@/components/shared/Reveal";
+import { useReveal } from "@/hooks/use-reveal";
 import { localizeDigits } from "@/i18n/format";
 import { useI18n } from "@/i18n/use-i18n";
-import { cn } from "@/utils/cn";
+
+import { usePointerTilt, useTypewriter } from "./motion";
+
+const SEGMENTS = 16;
+const META_STAGGER = 90;
+const SEGMENT_STAGGER = 80;
+const TYPE_MS = 6;
 
 /**
  * The opening frame of the About tab: a file-style metadata row, the founder's portrait as
  * the art board, and the studio's story in a terminal panel. Kept on the brand's midnight
  * surface in both themes, because the section is meant to read as a studio file, not a page.
+ *
+ * Motion starts when the section first comes into view: the metadata row staggers in, the
+ * story types itself out with one caret at the end, and the bar fills to sixteen builds
+ * while it types. The panel reserves the height of the finished text, so nothing moves as
+ * the words land. Everything here is off under prefers-reduced-motion.
  */
 export function Storyboard() {
   const { locale, t } = useI18n();
@@ -17,36 +28,63 @@ export function Storyboard() {
   const board = copy.storyboard;
   const years = localizeDigits(copy.years.replace("{years}", String(yearsOfPractice())), locale);
 
+  const { ref: frameRef, visible } = useReveal<HTMLDivElement>();
+  const tilt = usePointerTilt<HTMLDivElement>(5);
+  const { count, done } = useTypewriter(board.story, visible, TYPE_MS);
+
+  let cursor = 0;
+  const typed = board.story.map((paragraph) => {
+    const start = cursor;
+    cursor += paragraph.length;
+    return paragraph.slice(0, Math.max(0, Math.min(paragraph.length, count - start)));
+  });
+  const typingIndex = done
+    ? board.story.length - 1
+    : Math.max(
+        0,
+        board.story.findIndex((paragraph, index) => (typed[index] ?? "").length < paragraph.length),
+      );
+
   return (
     <section id="about" className="relative">
-      <div className="relative overflow-hidden rounded-4xl border border-white/10 bg-[var(--aq-midnight)] text-[var(--aq-ice)] shadow-[var(--shadow-estate)]">
+      <div
+        ref={frameRef}
+        className="relative overflow-hidden rounded-4xl border border-white/10 bg-[var(--aq-midnight)] text-[var(--aq-ice)] shadow-[var(--shadow-estate)]"
+      >
         <span
           aria-hidden="true"
           className="grid-paper pointer-events-none absolute inset-0 opacity-40"
         />
 
         <div className="relative p-5 sm:p-8 lg:p-10">
-          <Reveal
-            as="dl"
-            className="grid grid-cols-2 gap-x-6 gap-y-5 border-b border-white/10 pb-6 sm:grid-cols-4"
-          >
-            {board.meta.map((item) => (
-              <div key={item.label}>
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-b border-white/10 pb-6 sm:grid-cols-4">
+            {board.meta.map((item, index) => (
+              <div
+                key={item.label}
+                className="storyboard-meta-item"
+                data-visible={visible}
+                style={{ transitionDelay: `${index * META_STAGGER}ms` }}
+              >
                 <dt className="text-[0.6rem] tracking-[0.26em] uppercase text-white/40 rtl:tracking-normal rtl:normal-case">
                   {item.label}
                 </dt>
                 <dd className="mt-2 font-mono text-[0.78rem] text-white/85">{item.value}</dd>
               </div>
             ))}
-          </Reveal>
+          </dl>
 
           <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] lg:gap-14">
-            <Reveal delay={60} className="mx-auto w-full max-w-[30rem] lg:mx-0">
-              <div className="relative overflow-hidden rounded-3xl border border-white/12 bg-[#0a101c]">
+            <div className="mx-auto w-full max-w-[30rem] lg:mx-0">
+              <div
+                ref={tilt.ref}
+                onPointerMove={tilt.onPointerMove}
+                onPointerLeave={tilt.onPointerLeave}
+                className="storyboard-tilt relative overflow-hidden rounded-3xl border border-white/12 bg-[#0a101c]"
+              >
                 <picture className="block h-full w-full">
                   <img
-                    src="/images/portrait-storyboard-1024.webp"
-                    srcSet="/images/portrait-storyboard-512.webp 512w, /images/portrait-storyboard-1024.webp 1024w"
+                    src="/images/about-portrait-art-1024.jpg"
+                    srcSet="/images/about-portrait-art-640.jpg 640w, /images/about-portrait-art-1024.jpg 1024w"
                     sizes="(min-width:1024px) 34vw, 92vw"
                     alt={copy.portraitAlt}
                     width={1024}
@@ -54,12 +92,12 @@ export function Storyboard() {
                     loading="eager"
                     fetchPriority="high"
                     decoding="async"
-                    className="aspect-square w-full object-cover object-[50%_8%]"
+                    className="aspect-square w-full object-cover object-center"
                   />
                 </picture>
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b1220] via-[#0b1220]/10 to-transparent"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b1220]/70 via-transparent to-transparent"
                 />
                 <span className="absolute bottom-3 start-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/45 px-2.5 py-1 font-mono text-[0.56rem] tracking-[0.2em] uppercase text-white/75 backdrop-blur">
                   <span
@@ -97,9 +135,9 @@ export function Storyboard() {
                 </span>
                 <span>{copy.yearsNote}</span>
               </p>
-            </Reveal>
+            </div>
 
-            <Reveal delay={120} className="lg:pt-1">
+            <div className="lg:pt-1">
               <p className="text-[0.62rem] tracking-[0.3em] uppercase text-[var(--aq-amber)] rtl:tracking-normal rtl:normal-case">
                 {board.eyebrow}
               </p>
@@ -120,10 +158,26 @@ export function Storyboard() {
                     — ▢ ✕
                   </span>
                 </figcaption>
-                <div className="space-y-3 p-4 font-mono text-[0.74rem] leading-[1.85] text-white/70 sm:text-[0.78rem]">
-                  {board.story.map((paragraph) => (
-                    <p key={paragraph}>{paragraph}</p>
-                  ))}
+
+                {/* The full text stays in the document for screen readers and for the panel's
+                    height; the visible copy is the same text, typed. */}
+                <div className="relative p-4 font-mono text-[0.74rem] leading-[1.85] text-white/70 sm:text-[0.78rem]">
+                  <p className="sr-only">{board.story.join(" ")}</p>
+                  <div aria-hidden="true" className="invisible space-y-3">
+                    {board.story.map((paragraph) => (
+                      <p key={paragraph}>{paragraph}</p>
+                    ))}
+                  </div>
+                  <div aria-hidden="true" className="absolute inset-0 space-y-3">
+                    {typed.map((text, index) => (
+                      <p key={board.story[index]}>
+                        {text}
+                        {index === typingIndex ? (
+                          <span className="storyboard-caret" data-done={done} />
+                        ) : null}
+                      </p>
+                    ))}
+                  </div>
                 </div>
               </figure>
 
@@ -132,13 +186,12 @@ export function Storyboard() {
                   &gt; {board.progressLabel}
                 </span>
                 <span aria-hidden="true" className="flex flex-1 gap-1">
-                  {Array.from({ length: 16 }, (_, index) => (
+                  {Array.from({ length: SEGMENTS }, (_, index) => (
                     <span
                       key={index}
-                      className={cn(
-                        "h-2.5 flex-1 rounded-[2px] bg-[var(--aq-teal)]/80",
-                        index === 15 && "animate-pulse bg-[var(--aq-teal)]",
-                      )}
+                      className="storyboard-segment"
+                      data-filled={visible}
+                      style={{ transitionDelay: `${index * SEGMENT_STAGGER}ms` }}
                     />
                   ))}
                 </span>
@@ -146,7 +199,7 @@ export function Storyboard() {
                   {board.progressNote}
                 </span>
               </div>
-            </Reveal>
+            </div>
           </div>
         </div>
       </div>

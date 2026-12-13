@@ -221,6 +221,70 @@ html.dark {
   line-height: 1.35;
 }
 
+/* ---------- About storyboard motion ----------
+   Everything here is driven by the section's own in-view state, so the typing and the bar
+   start when the frame is first seen rather than at page load. The reduced-motion block at
+   the end of this file switches all of it off. */
+
+.storyboard-meta-item {
+  opacity: 0;
+  transform: translate3d(0, 6px, 0);
+  transition:
+    opacity 0.5s ease-out,
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.storyboard-meta-item[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+.storyboard-segment {
+  height: 0.625rem;
+  flex: 1 1 0%;
+  border-radius: 2px;
+  background-color: color-mix(in oklab, var(--aq-teal) 20%, transparent);
+  transition: background-color 0.3s ease-out;
+}
+
+.storyboard-segment[data-filled="true"] {
+  background-color: var(--aq-teal);
+}
+
+@keyframes storyboard-caret-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.storyboard-caret {
+  display: inline-block;
+  width: 0.5ch;
+  height: 1em;
+  margin-inline-start: 0.12ch;
+  vertical-align: -0.16em;
+  background-color: var(--aq-teal);
+  animation: storyboard-caret-blink 1s steps(1) infinite;
+}
+
+/* Settled: the caret stops blinking and stays as the end mark of the finished story. */
+.storyboard-caret[data-done="true"] {
+  animation: none;
+  opacity: 1;
+}
+
+.storyboard-tilt {
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg))
+    translate3d(0, var(--tilt-shift, 0px), 0);
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
 /* Key-cap chip under the portrait: a physical key, not a pill */
 @utility storyboard-key {
   display: inline-flex;
@@ -685,16 +749,34 @@ html {
 
 /* Tech stack selector: the panel swaps with a short lift, the items follow it in. */
 @keyframes stack-panel-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 @keyframes stack-panel-out {
-  from { opacity: 1; transform: none; }
-  to { opacity: 0; transform: translateY(-6px); }
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
 }
 @keyframes stack-item-in {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @utility stack-panel-in {
@@ -1049,6 +1131,24 @@ html {
 
   .sheen::after {
     animation: none !important;
+  }
+
+  .storyboard-meta-item,
+  .storyboard-segment {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    background-color: var(--aq-teal) !important;
+  }
+
+  .storyboard-caret {
+    animation: none !important;
+    opacity: 1;
+  }
+
+  .storyboard-tilt {
+    transform: none !important;
+    transition: none !important;
   }
 
   .reveal,
