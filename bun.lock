@@ -114,6 +114,9 @@
     "packages/contracts": {
       "name": "@ms-realestate/contracts",
       "version": "0.1.0",
+      "devDependencies": {
+        "typescript": "^5.8.3",
+      },
     },
   },
   "overrides": {
