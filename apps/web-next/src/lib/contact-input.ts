@@ -1,3 +1,5 @@
+import type { ContactErrorCode, ContactInput, ContactParse } from "@ms-realestate/contracts";
+
 /** Rules for the public contact form, applied on the server. */
 
 export const MAX_NAME = 120;
@@ -9,36 +11,7 @@ export const MIN_MESSAGE = 10;
 
 const EMAIL_SHAPE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
 
-export type ContactInput = {
-  name: string;
-  email: string;
-  phone: string | null;
-  subject: string | null;
-  message: string;
-  locale: string;
-  sourcePage: string | null;
-};
-
-export type ContactErrorCode =
-  | "name_required"
-  | "name_too_long"
-  | "email_invalid"
-  | "email_too_long"
-  | "phone_too_long"
-  | "subject_too_long"
-  | "message_too_short"
-  | "message_too_long"
-  | "source_page_too_long";
-
-export type ContactParse =
-  | {
-      ok: true;
-      value: ContactInput;
-    }
-  | {
-      ok: false;
-      error: ContactErrorCode;
-    };
+export type { ContactErrorCode, ContactInput, ContactParse };
 
 function text(raw: unknown): string {
   return typeof raw === "string" ? raw.trim() : "";
@@ -68,7 +41,7 @@ export function parseContactPayload(raw: unknown): ContactParse & { honeypot?: b
   }
 
   const phone = text(body["phone"]);
-  if (tooLong(phone, MAX_PHONE)) return { ok: false, error: "phone_too_long" };
+  if (tooLong(phone, MAX_PHONE) return { ok: false, error: "phone_too_long" };
 
   const subject = text(body["subject"]);
   if (tooLong(subject, MAX_SUBJECT)) return { ok: false, error: "subject_too_long" };
