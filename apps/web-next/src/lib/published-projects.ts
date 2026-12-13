@@ -1,10 +1,140 @@
 import { cache } from "react";
 
-import type { Project } from "@/features/projects/types";
+import type { Project, ProjectComponent, RelatedProject } from "@/features/projects/types";
 import type { Locale } from "@/i18n/locales";
 
 import { prisma } from "./prisma";
-import { publishedProjectsOrder, toPublicProject } from "./projects-api";
+import { projectExtras, publishedProjectsOrder, toPublicProject } from "./projects-api";
+
+type Row = Parameters<typeof toPublicProject>[0];
+
+/** One row of the dashboard's `ProjectComponent` table, as this read returns it. */
+/** One `ProjectComponent` row. `tech` is a single TEXT column, not an array. */
+export type ComponentRow = {
+  nameEn: string;
+  nameAr: string;
+  descriptionEn: string;
+  descriptionAr: string;
+  tech: string | null;
+};
+
+/** One joined `ProjectRelation` row: the target project plus that relation's label. */
+export type RelationRow = {
+  slug: string;
+  titleEn: string;
+  titleAr: string;
+  summaryEn: string;
+  summaryAr: string;
+  coverImage: string;
+  secondaryImage: string | null;
+  version: string | null;
+  labelEn: string | null;
+  labelAr: string | null;
+};
+
+const clean = (value: string | null | undefined) => (value && value.trim() ? value.trim() : null);
+
+/** Ordered by the dashboard's sortOrder; the locale's words, falling back to English. */
+export function mapComponents(rows: readonly ComponentRow[], locale: Locale): ProjectComponent[] {
+  return rows
+    .map((row) => {
+      const name = locale === "ar" ? (clean(row.nameAr) ?? clean(row.nameEn)) : clean(row.nameEn);
+      const description =
+        locale === "ar"
+          ? (clean(row.descriptionAr) ?? clean(row.descriptionEn))
+          : clean(row.descriptionEn);
+      if (!name || !description) return null;
+      const tech = (clean(row.tech) ?? "")
+        .split(",")
+        .map((part) => part.trim())
+        .filter((part) => part.length > 0);
+      return { name, description, tech };
+    })
+    .filter(
+      (component): component is { name: string; description: string; tech: string[] } =>
+        component !== null,
+    );
+}
+
+export function mapRelations(rows: readonly RelationRow[], locale: Locale): RelatedProject[] {
+  return rows.map((row) => ({
+    slug: row.slug,
+    title: (locale === "ar" ? (clean(row.titleAr) ?? row.titleEn) : row.titleEn) ?? row.slug,
+    summary: (locale === "ar" ? (clean(row.summaryAr) ?? row.summaryEn) : row.summaryEn) ?? "",
+    coverImage: row.coverImage,
+    secondaryImage: clean(row.secondaryImage),
+    version: clean(row.version) ?? "v1",
+    label: locale === "ar" ? (clean(row.labelAr) ?? clean(row.labelEn)) : clean(row.labelEn),
+  }));
+}
+
+/**
+ * The dashboard's two child tables, read beside the project itself. The migration may not
+ * have run yet, so a missing table is an expected state, not an error: the sections that
+ * depend on it stay hidden and the page renders the rest.
+ */
+async function loadComponents(projectId: string, locale: Locale): Promise<ProjectComponent[]> {
+  try {
+    const rows = await prisma.$queryRaw<ComponentRow[]>`
+      SELECT "nameEn", "nameAr", "descriptionEn", "descriptionAr", tech
+      FROM "ProjectComponent"
+      WHERE "projectId" = ${projectId}
+      ORDER BY "sortOrder" ASC, "nameEn" ASC
+    `;
+    return mapComponents(rows, locale);
+  } catch {
+    return [];
+  }
+}
+
+async function loadRelations(projectId: string, locale: Locale): Promise<RelatedProject[]> {
+  try {
+    const rows = await prisma.$queryRaw<RelationRow[]>`
+      SELECT
+        p.slug,
+        p."titleEn",
+        p."titleAr",
+        p."summaryEn",
+        p."summaryAr",
+        p."coverImage",
+        to_jsonb(p) ->> 'secondaryImage' AS "secondaryImage",
+        to_jsonb(p) ->> 'version' AS "version",
+        r."labelEn",
+        r."labelAr"
+      FROM "ProjectRelation" r
+      JOIN "Project" p ON p.id = r."targetId"
+      WHERE r."sourceId" = ${projectId} AND p.status = 'PUBLISHED'
+      ORDER BY p."sortOrder" ASC, p.slug ASC
+    `;
+    return mapRelations(rows, locale);
+  } catch {
+    return [];
+  }
+}
+
+function withExtras(row: Row, locale: Locale, ref: string): Project {
+  const { slug, title, summary, category, stack, coverImage, demoUrl, featured } = toPublicProject(
+    row,
+    locale,
+  );
+  const extras = projectExtras(row);
+  return {
+    slug,
+    title,
+    summary,
+    category,
+    stack,
+    coverImage,
+    demoUrl,
+    featured,
+    ref,
+    ...extras,
+    // The list type requires both fields, and projectExtras always resolves them; stating
+    // them here keeps the spread from widening them back to optional.
+    version: extras.version ?? "v1",
+    secondaryImage: extras.secondaryImage ?? null,
+  };
+}
 
 export async function listPublishedProjects(locale: Locale): Promise<readonly Project[]> {
   const rows = await prisma.project.findMany({
@@ -12,25 +142,25 @@ export async function listPublishedProjects(locale: Locale): Promise<readonly Pr
     orderBy: [...publishedProjectsOrder],
   });
 
-  return rows.map((row, index) => {
-    const { slug, title, summary, category, stack, coverImage, demoUrl, featured } =
-      toPublicProject(row, locale);
-    return {
-      slug,
-      title,
-      summary,
-      category,
-      stack,
-      coverImage,
-      demoUrl,
-      featured,
-      ref: `CASE–${String(index + 1).padStart(2, "0")}`,
-    };
-  });
+  return rows.map((row, index) =>
+    withExtras(row, locale, `CASE–${String(index + 1).padStart(2, "0")}`),
+  );
 }
 
 // Metadata and the page share the same lookup within a request.
 export const findPublishedProject = cache(async (locale: Locale, slug: string) => {
   const row = await prisma.project.findUnique({ where: { slug, status: "PUBLISHED" } });
-  return row ? toPublicProject(row, locale) : null;
+  if (!row) return null;
+  const publicProject = toPublicProject(row, locale);
+  const extras = projectExtras(row);
+  const [components, related] = await Promise.all([
+    loadComponents(row.id, locale),
+    loadRelations(row.id, locale),
+  ]);
+  return {
+    ...publicProject,
+    ...extras,
+    components: components.length ? components : extras.components,
+    related: related.length ? related : extras.related,
+  };
 });

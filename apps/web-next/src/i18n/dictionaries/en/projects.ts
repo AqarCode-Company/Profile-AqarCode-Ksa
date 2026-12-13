@@ -31,4 +31,12 @@ export const projects = {
   backToProjects: "Back to projects",
   projectOverview: "Project overview",
   technologies: "Technologies",
+  liveSite: "Live site",
+  versionLabel: "Version",
+  components: "What we built",
+  relatedProjects: "Related projects",
+  factsTitle: "At a glance",
+  statusLabel: "Status",
+  liveNow: "Live",
+  previewOnly: "Preview only",
 };

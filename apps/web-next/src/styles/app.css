@@ -302,6 +302,10 @@ html.dark {
 
 @utility marquee-track {
   animation: marquee 32s linear infinite;
+  /* The strip is one composited layer, so the moving transform never re-rasterises the
+     logo images underneath it. Without this the loop drops frames on slower machines. */
+  will-change: transform;
+  backface-visibility: hidden;
 }
 
 @keyframes float-soft {
@@ -718,9 +722,8 @@ html {
   }
 }
 
-.marquee-track:hover {
-  animation-play-state: paused;
-}
+/* The strip never stops on hover: a pause reads as a stutter, and hovering is now how a
+   logo shows its version badge. Nothing in this rule set touches the animation. */
 
 /* ================================================================
    Motion layer — composited-only, scroll-driven where supported
