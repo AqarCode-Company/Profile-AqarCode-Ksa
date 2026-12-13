@@ -11,7 +11,9 @@ async function bootstrap(): Promise<void> {
     origin: (process.env["CORS_ORIGINS"] ?? "").split(",").filter(Boolean),
     credentials: false,
   });
-  await app.listen(Number(process.env["PORT"] ?? 3002));
+  const port = Number(process.env["PORT"] ?? 3002);
+  // Bind every interface: a container that listens only on loopback is unreachable.
+  await app.listen(port, "0.0.0.0");
 }
 
 void bootstrap();
