@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 
 import { HomePage } from "@/app/layouts/HomePage";
 import { isLocale } from "@/i18n/locales";
+import { loadTechStack } from "@/features/tech-stack/data";
 import { listPublishedProjects } from "@/lib/published-projects";
 
 export const dynamic = "force-dynamic";
@@ -15,5 +16,7 @@ export default async function LocaleHome({ params }: { params: Promise<{ locale:
     return null;
   });
 
-  return <HomePage projects={projects} locale={locale} />;
+  const stack = await loadTechStack(locale, projects ?? []);
+
+  return <HomePage projects={projects} locale={locale} stack={stack} />;
 }
