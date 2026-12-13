@@ -2,15 +2,25 @@
 
 import {
   Boxes,
+  ChartLine,
+  Cloud,
+  Code2,
   Database,
   GitBranch,
+  Globe,
   Languages,
+  Layers,
   LayoutDashboard,
+  Lock,
+  Rocket,
   Search,
   Server,
   ShieldCheck,
   Sparkles,
+  Terminal,
+  Users,
   Waypoints,
+  Workflow,
 } from "lucide-react";
 
 import { SectionHeader } from "@/components/shared/SectionHeader";
@@ -18,17 +28,51 @@ import { Reveal } from "@/components/shared/Reveal";
 import { useI18n } from "@/i18n/use-i18n";
 
 import type { TechStackModel } from "./data";
-import type { GroupKey } from "./taxonomy";
 
-const groupIcons: Record<GroupKey, typeof Server> = {
-  frontend: Sparkles,
-  backend: Server,
-  data: Database,
-  delivery: Waypoints,
-};
+/**
+ * The group table carries no icon column, so the mark follows the group's position:
+ * frontend, backend, data, delivery, then a neutral mark for anything beyond four.
+ */
+const groupIcons = [Sparkles, Server, Database, Waypoints, Boxes, Layers];
 
 /** The practices row reads as a set of guarantees, so each one gets its own mark. */
 const practiceIcons = [Languages, Boxes, ShieldCheck, Search, GitBranch, LayoutDashboard];
+
+/** Keys the dashboard can type in iconKey. Anything else falls back to the default mark. */
+const iconKeys: Record<string, typeof Server> = {
+  code: Code2,
+  frontend: Sparkles,
+  layers: Layers,
+  server: Server,
+  backend: Server,
+  database: Database,
+  data: Database,
+  cloud: Cloud,
+  deploy: Rocket,
+  rocket: Rocket,
+  shield: ShieldCheck,
+  security: ShieldCheck,
+  lock: Lock,
+  search: Search,
+  git: GitBranch,
+  branch: GitBranch,
+  dashboard: LayoutDashboard,
+  chart: ChartLine,
+  languages: Languages,
+  rtl: Languages,
+  globe: Globe,
+  terminal: Terminal,
+  boxes: Boxes,
+  users: Users,
+  workflow: Workflow,
+  waypoints: Waypoints,
+  sparkles: Sparkles,
+};
+
+function iconFor(key: string | null | undefined): typeof Server | null {
+  if (!key) return null;
+  return iconKeys[key.trim().toLowerCase()] ?? null;
+}
 
 export function TechStack({ model }: { model: TechStackModel }) {
   const { t } = useI18n();
@@ -56,10 +100,10 @@ export function TechStack({ model }: { model: TechStackModel }) {
               {copy.whatIDo}
             </p>
             <ul className="mt-6 space-y-5">
-              {model.groups.map((group) => {
-                const Icon = groupIcons[group.key];
+              {model.groups.map((group, index) => {
+                const Icon = groupIcons[index % groupIcons.length] ?? Boxes;
                 return (
-                  <li key={group.key} className="flex items-start gap-4">
+                  <li key={group.title} className="flex items-start gap-4">
                     <span
                       aria-hidden="true"
                       className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-2xl border border-[var(--edge-line)] bg-background/60 text-primary"
@@ -96,7 +140,7 @@ export function TechStack({ model }: { model: TechStackModel }) {
                 {model.groups.flatMap((group) =>
                   group.tools.map((tool) => (
                     <li
-                      key={`${group.key}-${tool}`}
+                      key={`${group.title}-${tool}`}
                       className="inline-flex items-center gap-2 rounded-full border border-[var(--edge-line)] bg-background/50 px-3.5 py-2 text-sm transition-colors hover:border-primary/50 hover:text-primary"
                     >
                       <span aria-hidden="true" className="size-1.5 rounded-full bg-primary/70" />
@@ -111,16 +155,21 @@ export function TechStack({ model }: { model: TechStackModel }) {
               </p>
               <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
                 {model.practices.map((practice, index) => {
-                  const Icon = practiceIcons[index % practiceIcons.length] ?? ShieldCheck;
+                  const Icon =
+                    iconFor(practice.iconKey) ??
+                    practiceIcons[index % practiceIcons.length] ??
+                    ShieldCheck;
                   return (
-                    <li key={practice} className="flex items-center gap-3">
+                    <li key={practice.name} className="flex items-center gap-3">
                       <span
                         aria-hidden="true"
                         className="grid size-11 shrink-0 place-items-center rounded-full border border-[var(--edge-line)] bg-background/60 text-primary"
                       >
                         <Icon className="size-4" />
                       </span>
-                      <span className="text-sm leading-snug text-foreground/85">{practice}</span>
+                      <span className="text-sm leading-snug text-foreground/85">
+                        {practice.name}
+                      </span>
                     </li>
                   );
                 })}
