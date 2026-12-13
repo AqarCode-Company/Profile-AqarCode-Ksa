@@ -2,12 +2,21 @@
   "name": "@ms-realestate/contracts",
   "version": "0.1.0",
   "private": true,
-  "type": "module",
   "description": "The API contract shared by the public site and the admin dashboard: project, contact and admin shapes.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
   },
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit"
+  },
+  "files": [
+    "dist"
+  ],
+  "devDependencies": {
+    "typescript": "^5.8.3"
   }
 }

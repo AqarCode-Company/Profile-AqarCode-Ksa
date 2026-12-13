@@ -1,15 +1,13 @@
-# `apps/api` — future ASP.NET Core API (placeholder)
+# `@ms-realestate/api`
 
-**Status: documentation only. There is no API implementation, server, build, or test in this directory.**
+The AqarCode API, on NestJS, with Prisma as the single schema owner.
 
-This folder reserves the location for a future REST API with:
+- `GET /projects?locale=en|ar` returns the published projects in the shape `packages/contracts` defines.
+- `POST /contact` validates a submission with the same rules the site uses, stores it, and answers 201 with its id, or 400 with the contract's error code.
+- Boots on `PORT` (default 3002). `CORS_ORIGINS` is a comma-separated list of allowed origins.
 
-- ASP.NET Core / C# and .NET 8+.
-- EF Core with Clean Architecture: Domain, Application, Infrastructure, API.
-- URL versioning (`/api/v1/...`) and explicit request/response contracts.
-- Multi-tenant data isolation and hierarchical RBAC.
-- Typed OpenAPI contracts exported to `@ms-realestate/contracts`.
+Scripts: `dev`, `build` (tsc), `start`, `typecheck`, `db:generate`, `db:migrate`, `db:seed`, `db:seed:admin`.
 
-Do not add controllers, services, migrations, or fake endpoints here as part of this
-migration. The complete blueprint is in
-[`docs/architecture/future-api.md`](../../docs/architecture/future-api.md).
+The Prisma schema lives in `apps/web-next/prisma` until the site stops reading the database directly; the scripts point there on purpose, and it moves into this app in the web-next cleanup PR.
+
+`packages/contracts` compiles to `dist` before the api typechecks, so `bun run --cwd packages/contracts build` is part of the api CI job.
