@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/i18n/use-i18n";
 import { cn } from "@/utils/cn";
 
-import { CONSENT_OPEN_EVENT, getConsent, loadAnalytics, saveConsent } from "./consent";
+import { CONSENT_OPEN_EVENT, getConsent, saveConsent } from "./consent";
 
 function Toggle({
   id,
@@ -70,7 +70,6 @@ export function ConsentBanner() {
   const copy = t.consent;
   const [visible, setVisible] = useState(false);
   const [customizing, setCustomizing] = useState(false);
-  const [analytics, setAnalytics] = useState(false);
   const [status, setStatus] = useState("");
   const firstButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -105,9 +104,8 @@ export function ConsentBanner() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [visible, customizing]);
 
-  const decide = (allowAnalytics: boolean) => {
-    saveConsent(allowAnalytics);
-    loadAnalytics();
+  const decide = () => {
+    saveConsent(false);
     setStatus(copy.statusSaved);
     setCustomizing(false);
     setVisible(false);
@@ -159,18 +157,11 @@ export function ConsentBanner() {
                 disabled
                 onToggle={() => undefined}
               />
-              <Toggle
-                id="aq-consent-analytics"
-                label={copy.analytics}
-                hint={copy.analyticsHint}
-                checked={analytics}
-                onToggle={() => setAnalytics((value) => !value)}
-              />
               <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:items-center">
                 <button
                   ref={firstButtonRef}
                   type="button"
-                  onClick={() => decide(analytics)}
+                  onClick={() => decide()}
                   className={cn(
                     buttonClass,
                     "border border-[#CBD3E3] text-[#0B1220] dark:border-[#1F2A44] dark:text-[#E8ECF4]",
@@ -180,7 +171,7 @@ export function ConsentBanner() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => decide(true)}
+                  onClick={() => decide()}
                   className={cn(buttonClass, "bg-[#2DD4BF] text-[#0B1220] hover:bg-[#4ee0cd]")}
                 >
                   {copy.acceptAll}
@@ -192,20 +183,10 @@ export function ConsentBanner() {
               <button
                 ref={firstButtonRef}
                 type="button"
-                onClick={() => decide(true)}
+                onClick={() => decide()}
                 className={cn(buttonClass, "bg-[#2DD4BF] text-[#0B1220] hover:bg-[#4ee0cd]")}
               >
-                {copy.acceptAll}
-              </button>
-              <button
-                type="button"
-                onClick={() => decide(false)}
-                className={cn(
-                  buttonClass,
-                  "border border-[#CBD3E3] text-[#0B1220] dark:border-[#1F2A44] dark:text-[#E8ECF4]",
-                )}
-              >
-                {copy.reject}
+                {copy.acknowledge}
               </button>
               <button
                 type="button"

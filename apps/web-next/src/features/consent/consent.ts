@@ -1,5 +1,3 @@
-"use client";
-
 export const CONSENT_KEY = "aq_consent";
 export const CONSENT_VERSION = 1;
 export const CONSENT_EVENT = "aq:consent";
@@ -50,16 +48,6 @@ export function onConsentChange(callback: (consent: Consent | null) => void): ()
   const handler = (event: Event) => callback((event as CustomEvent<Consent>).detail);
   window.addEventListener(CONSENT_EVENT, handler);
   return () => window.removeEventListener(CONSENT_EVENT, handler);
-}
-
-/**
- * Hook for a future analytics provider. It never loads anything by itself and
- * must be re-evaluated through onConsentChange so scripts are removed when
- * analytics consent is withdrawn. Theme and router storage are not gated.
- */
-export function loadAnalytics(): void {
-  if (!getConsent()?.analytics) return;
-  // Intentionally empty: no analytics provider is configured.
 }
 
 /** Ask the banner to open, e.g. from the footer link. */

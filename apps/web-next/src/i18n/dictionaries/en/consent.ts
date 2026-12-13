@@ -1,7 +1,8 @@
 export const consent = {
   title: "Cookie preferences",
   description:
-    "We use essential storage to remember your theme and keep the site working. With your OK we'll also measure visits to improve it. Privacy policy",
+    "We use essential storage to remember your theme and keep the site working. Nothing else is stored or measured. Privacy policy",
+  acknowledge: "Got it",
   acceptAll: "Accept all",
   reject: "Reject non-essential",
   customize: "Customize",
