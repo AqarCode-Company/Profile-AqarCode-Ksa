@@ -72,3 +72,9 @@ by copying the woff2 files into `public/fonts` before this replaces the current 
 
 The repo's package manager is still Bun. The pnpm switch, the CODEOWNERS file, the branch-name
 check and the branch protection ruleset are separate changes on this branch.
+
+## Deployment
+
+The Vercel project `ms-real-estate` builds this app: its Root Directory is `apps/web-next`
+and the framework preset is Next.js. Production deploys from `main`, and every branch gets a
+preview. `DATABASE_URL` comes from the project environment variables.
