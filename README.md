@@ -13,7 +13,6 @@ behind both.
 | `packages/contracts` | Types the API and the apps share, compiled to `dist`                       | Library                      |
 | `packages/config`    | The shared Prettier configuration                                          | Library                      |
 | `docs`               | Architecture, development, security and quality notes                      | -                            |
-| `scripts`            | Build and deployment verification helpers                                  | -                            |
 
 ## What is not done yet
 
