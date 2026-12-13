@@ -6,9 +6,6 @@
 - [Monorepo structure](architecture/MONOREPO-STRUCTURE.md)
 - [Frontend architecture](architecture/FRONTEND-ARCHITECTURE.md)
 - [Architecture decisions](architecture/ARCHITECTURE-DECISIONS.md)
-- [Routing and SSR](architecture/routing-and-ssr.md)
-- [Future API](architecture/future-api.md)
-- [Future admin](architecture/future-admin.md)
 
 ## Development
 

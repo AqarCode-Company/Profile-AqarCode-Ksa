@@ -2,69 +2,53 @@
 
 ## Prerequisites
 
-- Bun `>= 1.2.0`. The tested version is pinned in `.bun-version` (`1.4.4`).
-- No environment variables are required. `.env.example` documents this explicitly.
-- Optional: Node.js 24+ if a third-party tool in your editor requires a Node binary. The
-  application itself runs on Bun.
-
-## Install and run
+- Bun, at the version in `.bun-version`.
+- Node 24 for editor tooling only; the apps run on Bun.
+- A Postgres database with the `aqarcode` schema, for anything that touches Prisma. The
+  connection string goes in `DATABASE_URL` and is never committed.
 
 ```bash
 bun install --frozen-lockfile
-bun run dev
 ```
 
-Open <http://localhost:3000>. The dev server port is configured in
-`apps/web/vite.config.ts`.
+## Running an app
 
-## Common commands
+| Command                           | Serves                                   |
+| --------------------------------- | ---------------------------------------- |
+| `bun run --cwd apps/web-next dev` | the site on <http://localhost:3001>      |
+| `bun run --cwd apps/admin dev`    | the dashboard on <http://localhost:3004> |
+| `bun run --cwd apps/api dev`      | the API on <http://localhost:3002>       |
 
-Run all commands from the repository root:
+`apps/admin` needs `API_BASE_URL` pointing at the API (default `http://localhost:3000`), and
+the API needs `DATABASE_URL`.
+
+## Database
+
+The schema lives in `apps/api/prisma`.
 
 ```bash
-bun run lint
-bun run typecheck
+bun run --cwd apps/api db:generate     # prisma generate
+bun run --cwd apps/api db:migrate      # prisma migrate deploy
+bun run --cwd apps/api db:seed         # projects
+bun run --cwd apps/api db:seed:admin   # the first admin user
+```
+
+`apps/web-next` still has the same commands, pointed at `../../apps/api/prisma`, for as long as
+it reads the database itself.
+
+## Checks before pushing
+
+```bash
+bun run --cwd apps/web-next typecheck && bun run --cwd apps/web-next test
+bun run --cwd apps/admin typecheck && bun run --cwd apps/admin build
+bun run --cwd apps/api typecheck && bun run --cwd apps/api test
 bun run format:check
-bun run test
-bun run build
-bun run verify:build
-bun run check
 ```
 
-`bun run check` runs the gates in CI order and is the recommended pre-push command.
+## Common problems
 
-To work only in the frontend:
-
-```bash
-bun run --cwd apps/web dev
-bun run --cwd apps/web typecheck
-```
-
-## Formatting and line endings
-
-Prettier is configured in `packages/config/prettier.config.mjs`; root `format` scripts pass it
-explicitly. The repository-level `.prettierrc` mirrors the same rules as an editor fallback and
-for ESLint's Prettier rule. `.editorconfig` and `.gitattributes` require LF endings. Run
-`bun run format` before committing if a file was created by a tool that emits CRLF.
-
-`apps/web/src/routeTree.gen.ts` is excluded from Prettier and ESLint because TanStack Router
-owns its contents.
-
-## Troubleshooting
-
-| Symptom                                       | Resolution                                                                                         |
-| --------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Route type errors after adding a route file   | Let the Vite plugin regenerate `routeTree.gen.ts`; do not edit it manually.                        |
-| `@/...` import fails outside Vite             | Check the `@/*` path in `apps/web/tsconfig.json` and use relative imports in tests.                |
-| `verify:build` reports missing SSR error page | Re-run `bun run build`; the check reads `apps/web/.output`.                                        |
-| Install reports lockfile drift                | Run `bun install`, review `bun.lock`, and commit the change.                                       |
-| Prettier reports CRLF differences             | Run `bun run format`; check `.gitattributes` is present.                                           |
-| Dev log says Wrangler is not installed        | Non-blocking cloudflare-dev emulation warning; install Wrangler only if local emulation is needed. |
-
-## Adding a feature
-
-1. Create `apps/web/src/features/<name>/` with the component and a `content.ts` for copy/data.
-2. Put reusable cross-feature UI in `components/shared` or `components/layout`.
-3. Extract pure logic into a testable module and add a test under `apps/web/tests`.
-4. Keep `routes/index.tsx` thin; compose the feature in `app/layouts/HomePage.tsx`.
-5. Run `bun run check`.
+| Symptom                                    | Cause                                                                |
+| ------------------------------------------ | -------------------------------------------------------------------- |
+| `@prisma/client` has no types              | `bun run --cwd apps/api db:generate`, then restart the dev server    |
+| Prisma cannot find the schema              | The schema is in `apps/api/prisma`; pass `--schema` from another app |
+| The admin app signs in but every call 401s | `API_BASE_URL` points nowhere, or the API is not running             |
