@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 
 import { About } from "@/features/about/About";
+import { loadStoryboard } from "@/features/about/data";
 import { Contact } from "@/features/contact/Contact";
-import { Experience } from "@/features/experience/Experience";
 import { projectsMetadata } from "@/features/projects/metadata";
 import { ProjectsShell } from "@/features/projects/ProjectsShell";
 import { ServicesPage } from "@/features/services/ServicesPage";
@@ -21,13 +21,12 @@ export async function studioMetadata(params: StudioPageProps["params"], page: Pa
 export async function StudioPage({ params, page }: StudioPageProps & { page: Page }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
+  const storyboard = page === "about" ? await loadStoryboard() : null;
+
   return (
     <ProjectsShell innerPath={`/${page}`}>
-      {page === "about" ? (
-        <>
-          <About />
-          <Experience />
-        </>
+      {page === "about" && storyboard ? (
+        <About chapters={storyboard.chapters} />
       ) : page === "contact" ? (
         <Contact />
       ) : page === "services" ? (

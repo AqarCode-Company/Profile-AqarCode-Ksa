@@ -2,6 +2,7 @@ import type {
   AdminMessage,
   AdminProject,
   AdminProjectStatus,
+  AdminStoryChapter,
   AdminTechGroup,
   AdminUserRow,
   AuditEntry,
@@ -150,5 +151,37 @@ export function toAdminTechGroup(
       iconKey: item.iconKey,
       isOther: item.isOther,
     })),
+  };
+}
+
+export function toAdminStoryChapter(row: {
+  readonly id: string;
+  readonly slug: string;
+  readonly year: string | null;
+  readonly sectorAr: string;
+  readonly sectorEn: string;
+  readonly titleAr: string;
+  readonly titleEn: string;
+  readonly bodyAr: string;
+  readonly bodyEn: string;
+  readonly projects: readonly string[];
+  readonly stack: readonly string[];
+  readonly published: boolean;
+  readonly sortOrder: number;
+}): AdminStoryChapter {
+  return {
+    id: row.id,
+    slug: row.slug,
+    year: row.year,
+    sectorAr: row.sectorAr,
+    sectorEn: row.sectorEn,
+    titleAr: row.titleAr,
+    titleEn: row.titleEn,
+    bodyAr: row.bodyAr,
+    bodyEn: row.bodyEn,
+    projects: row.projects,
+    stack: row.stack,
+    published: row.published,
+    sortOrder: row.sortOrder,
   };
 }

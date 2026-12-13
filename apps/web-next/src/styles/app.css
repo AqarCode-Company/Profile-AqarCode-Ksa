@@ -2,6 +2,7 @@
    stylesheet. Preloads in RootShell fetch only the active script's subsets. */
 @import "@fontsource-variable/space-grotesk/wght.css";
 @import "@fontsource-variable/cairo/wght.css";
+@import "@fontsource/instrument-serif/latin.css";
 @import "tailwindcss" source(none);
 @source "..";
 @source "../../app";
@@ -201,6 +202,42 @@ html.dark {
   html {
     scroll-behavior: smooth;
   }
+}
+
+/* ---------- About storyboard ----------
+   The one place the site uses a serif: the storyboard headline reads as an editorial
+   cover line against the terminal panel. Arabic has no serif counterpart, so the
+   RTL rule below keeps Cairo at display weight instead. */
+.storyboard-serif {
+  font-family: "Instrument Serif", "Space Grotesk Variable", ui-serif, Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+
+[dir="rtl"] .storyboard-serif {
+  font-family: "Cairo Variable", "Space Grotesk Variable", system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+
+/* Key-cap chip under the portrait: a physical key, not a pill */
+@utility storyboard-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  padding-inline: 0.85rem;
+  border-radius: 0.6rem;
+  border: 1px solid oklch(1 0 0 / 0.14);
+  background: linear-gradient(180deg, oklch(1 0 0 / 0.08), oklch(1 0 0 / 0.02));
+  box-shadow:
+    inset 0 -2px 0 oklch(1 0 0 / 0.06),
+    0 8px 18px -12px rgba(0, 0, 0, 0.9);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  color: oklch(0.93 0.01 250 / 0.8);
 }
 
 /* ---------- Arabic / RTL typography ----------

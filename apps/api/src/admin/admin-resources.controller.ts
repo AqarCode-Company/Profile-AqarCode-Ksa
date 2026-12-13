@@ -16,6 +16,7 @@ import type { AdminUser, Prisma } from "@prisma/client";
 import type { Response } from "express";
 
 import { PrismaService } from "../prisma/prisma.service";
+import { parseStoryChapter, parseStoryChapterPatch } from "../story/story-input";
 import { parseTechGroup, parseTechGroupPatch } from "../tech/tech-input";
 import {
   parseAdminUserInput,
@@ -28,6 +29,7 @@ import {
   categoryFromSlug,
   toAdminMessage,
   toAdminProject,
+  toAdminStoryChapter,
   toAdminTechGroup,
   toAdminUserRow,
 } from "./admin-shapes";
@@ -624,6 +626,161 @@ export class AdminResourcesController {
       entity: "TechGroup",
       entityId: id,
       detail: { title: existing.titleEn },
+    });
+
+    return { ok: true };
+  }
+
+  /* ---------- about storyboard ---------- */
+
+  @Get("story-chapters")
+  async listStoryChapters(
+    @Headers("authorization") header: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ ok: true; chapters: readonly unknown[] } | Failure> {
+    const actor = await this.actor(header, res);
+    if (AdminResourcesController.isFailure(actor)) return actor;
+
+    const rows = await this.prisma.storyChapter.findMany({
+      orderBy: [{ sortOrder: "asc" }, { titleEn: "asc" }],
+    });
+    return { ok: true, chapters: rows.map(toAdminStoryChapter) };
+  }
+
+  @Post("story-chapters")
+  @HttpCode(201)
+  async createStoryChapter(
+    @Headers("authorization") header: string | undefined,
+    @Body() body: unknown,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ ok: true; chapter: unknown } | Failure> {
+    const actor = await this.actor(header, res, "project:update");
+    if (AdminResourcesController.isFailure(actor)) return actor;
+
+    const parsed = parseStoryChapter(body);
+    if (!parsed.ok) {
+      res.status(400);
+      return { ok: false, error: parsed.error };
+    }
+
+    const taken = await this.prisma.storyChapter.findUnique({
+      where: { slug: parsed.value.slug },
+      select: { id: true },
+    });
+    if (taken) {
+      res.status(409);
+      return { ok: false, error: "slug_taken" };
+    }
+
+    const row = await this.prisma.storyChapter.create({
+      data: {
+        ...parsed.value,
+        projects: [...parsed.value.projects],
+        stack: [...parsed.value.stack],
+      },
+    });
+
+    await this.auth.recordAudit({
+      adminUserId: actor.id,
+      action: "story.create",
+      entity: "StoryChapter",
+      entityId: row.id,
+      detail: { slug: row.slug, title: row.titleEn },
+    });
+
+    return { ok: true, chapter: toAdminStoryChapter(row) };
+  }
+
+  @Patch("story-chapters/:id")
+  async updateStoryChapter(
+    @Headers("authorization") header: string | undefined,
+    @Param("id") id: string,
+    @Body() body: unknown,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ ok: true; chapter: unknown } | Failure> {
+    const actor = await this.actor(header, res, "project:update");
+    if (AdminResourcesController.isFailure(actor)) return actor;
+
+    const parsed = parseStoryChapterPatch(body);
+    if (!parsed.ok) {
+      res.status(400);
+      return { ok: false, error: parsed.error };
+    }
+
+    const existing = await this.prisma.storyChapter.findUnique({ where: { id } });
+    if (!existing) {
+      res.status(404);
+      return { ok: false, error: "not_found" };
+    }
+
+    const patch = parsed.value;
+    if (patch.slug && patch.slug !== existing.slug) {
+      const taken = await this.prisma.storyChapter.findUnique({
+        where: { slug: patch.slug },
+        select: { id: true },
+      });
+      if (taken) {
+        res.status(409);
+        return { ok: false, error: "slug_taken" };
+      }
+    }
+
+    const data: Record<string, unknown> = {};
+    for (const key of [
+      "slug",
+      "year",
+      "sectorAr",
+      "sectorEn",
+      "titleAr",
+      "titleEn",
+      "bodyAr",
+      "bodyEn",
+      "projects",
+      "stack",
+      "published",
+      "sortOrder",
+    ] as const) {
+      if (patch[key] !== undefined) data[key] = patch[key];
+    }
+
+    const row = await this.prisma.storyChapter.update({
+      where: { id },
+      data: data as Prisma.StoryChapterUpdateInput,
+    });
+
+    await this.auth.recordAudit({
+      adminUserId: actor.id,
+      action: "story.update",
+      entity: "StoryChapter",
+      entityId: id,
+      detail: { fields: Object.keys(patch) },
+    });
+
+    return { ok: true, chapter: toAdminStoryChapter(row) };
+  }
+
+  @Delete("story-chapters/:id")
+  async deleteStoryChapter(
+    @Headers("authorization") header: string | undefined,
+    @Param("id") id: string,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ ok: true } | Failure> {
+    const actor = await this.actor(header, res, "project:update");
+    if (AdminResourcesController.isFailure(actor)) return actor;
+
+    const existing = await this.prisma.storyChapter.findUnique({ where: { id } });
+    if (!existing) {
+      res.status(404);
+      return { ok: false, error: "not_found" };
+    }
+
+    await this.prisma.storyChapter.delete({ where: { id } });
+    await this.auth.recordAudit({
+      adminUserId: actor.id,
+      action: "story.delete",
+      entity: "StoryChapter",
+      entityId: id,
+      detail: { slug: existing.slug, title: existing.titleEn },
     });
 
     return { ok: true };

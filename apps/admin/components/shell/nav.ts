@@ -1,4 +1,4 @@
-import { Building2, Inbox, LayoutDashboard, Layers, ScrollText, Users } from "lucide-react";
+import { Building2, Film, Inbox, LayoutDashboard, Layers, ScrollText, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export interface NavItem {
@@ -27,6 +27,12 @@ export const navItems: readonly NavItem[] = [
     label: "التقنيات",
     description: "قسم الستاك اللي بيظهر في الرئيسية.",
     icon: Layers,
+  },
+  {
+    href: "/storyboard",
+    label: "الستوري بورد",
+    description: "لقطات صفحة «عنّي»: القطاعات والمشاريع والتقنيات.",
+    icon: Film,
   },
   {
     href: "/messages",

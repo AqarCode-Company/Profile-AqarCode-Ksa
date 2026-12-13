@@ -78,6 +78,31 @@ model ProjectComponent {
   @@index([projectId, sortOrder])
 }
 
+/// One chapter of the About tab's storyboard: a sector the studio builds for, the projects
+/// it shipped there, and the stack they run on. `year` is nullable on purpose — a chapter
+/// whose year is not recorded renders without one rather than with a guessed one.
+model StoryChapter {
+  id        String   @id @default(cuid())
+  /// Stable handle so a seed can upsert a chapter without touching its id.
+  slug      String   @unique
+  year      String?
+  sectorEn  String
+  sectorAr  String
+  titleEn   String
+  titleAr   String
+  bodyEn    String
+  bodyAr    String
+  /// Catalogue slugs, so a chip links to the project page that already exists.
+  projects  String[] @default([])
+  stack     String[] @default([])
+  published Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([published, sortOrder])
+}
+
 /// One catalogue entry pointing at another: a site and its dashboard, two apps of one
 /// product, or the same client's next build. Directed, with a label for each side.
 model ProjectRelation {

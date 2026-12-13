@@ -1,41 +1,30 @@
 export const about = {
   index: "03",
-  eyebrow: "The person behind the builds",
-  title: "I think in property workflows before I think in frameworks",
-  lede: "A listing goes stale, a broker can't see a colleague's note, a dashboard is ten seconds behind the site. That's where the real work is. AqarCode is founded and led by Mostafa Said.",
+  eyebrow: "Storyboard",
+  title: "How AqarCode got here",
+  lede: "Six frames: where the studio started, the four sectors it builds for, and where it stands today.",
   portraitAlt: "Mostafa Said, founder of AqarCode",
   years: "{years}+ yrs",
-  yearsNote: "Shipping listing, booking and smart-building systems end to end.",
-  bodyOne:
-    "I map the workflow first — who creates the listing, who approves it, who sees it, when it goes live — then pick the smallest architecture that keeps those steps fast and isolated.",
-  bodyTwo:
-    "That's what I've done at WE3DS and on freelance builds: moved teams from monoliths to .NET 8 services, made platforms multi-tenant without leaking a row, and shipped booking and listing frontends that load fast on a phone.",
-  credentials: [
-    {
-      label: "Education",
-      value: "B.Sc. Computer Science",
-      note: "Higher Technological Institute (HTI), 2021",
-    },
-    {
-      label: "Certification",
-      value: "Microsoft Certified: Azure Fundamentals",
-      note: "AZ-900",
-    },
-    {
-      label: "Languages",
-      value: "English · Arabic",
-      note: "Professional · Native",
-    },
-    {
-      label: "Based in",
-      value: "Cairo, Egypt · Remote first",
-      note: "UTC+3 · Async by default",
-    },
-  ],
-  principles: [
-    "Model the workflow before the database",
-    "Isolate tenants in the query, not the UI",
-    "Cache what's read, index what's filtered",
-    "Ship observability with the feature",
-  ],
+  yearsNote: "Building listing, booking and property systems end to end.",
+  storyboard: {
+    meta: [
+      { label: "Version", value: "v1.0" },
+      { label: "File name", value: "About_AqarCode.studio" },
+      { label: "Status", value: "Shipping" },
+      { label: "Runtime", value: "Next.js / .NET 8 / Supabase" },
+    ],
+    eyebrow: "About",
+    headline: "Systems, not pages",
+    story: [
+      "AqarCode builds the websites and software a property business runs on: listings, bookings, brokerages, and the desks behind them. Client site, team dashboard and the API in the middle, shipped together.",
+      "Every build is bilingual from the first commit. Arabic and English carry the same content, right to left and left to right, because the market we build for reads in both.",
+      "Sixteen builds so far across Egypt, Saudi Arabia and the UAE: hotel suites in Riyadh, stays across Makkah and Jeddah, brokerages in New Cairo and Abu Dhabi, tourism desks in Sharjah and Maadi.",
+    ],
+    keycaps: ["C", "V", "Ctrl"],
+    progressLabel: "pasting",
+    progressNote: "16 builds",
+    frameLabel: "Shot",
+    projectsLabel: "Shipped",
+    stackLabel: "Stack",
+  },
 };
