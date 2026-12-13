@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
 import { SiteNav } from "@/components/layout/SiteNav";
+import { BannerRoom } from "@/features/consent/BannerRoom";
 import { ConsentBanner } from "@/features/consent/ConsentBanner";
 import { Footer } from "@/features/contact/Footer";
 
@@ -14,6 +15,7 @@ export function ProjectsShell({ children, innerPath }: { children: ReactNode; in
         {children}
       </main>
       <Footer fromHome={false} />
+      <BannerRoom />
       <ConsentBanner />
     </div>
   );
