@@ -2,7 +2,7 @@ export const impact = {
   label: "Impact in numbers",
   stats: [
     {
-      value: "4+",
+      value: "{years}+",
       unit: "yrs",
       label: "Building property systems",
       note: "Listings · brokerage · smart buildings",

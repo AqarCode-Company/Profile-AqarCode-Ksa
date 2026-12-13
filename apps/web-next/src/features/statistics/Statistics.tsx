@@ -7,10 +7,17 @@ import { useI18n } from "@/i18n/use-i18n";
 
 export function Statistics({
   projects,
+  years,
 }: {
   projects: readonly { readonly slug: string; readonly title: string }[];
+  years: number;
 }) {
   const { t } = useI18n();
+  // Years of practice come from the start year in app/config/studio.ts, never from copy.
+  const stats = t.impact.stats.map((stat) => ({
+    ...stat,
+    value: stat.value.replace("{years}", String(years)),
+  }));
 
   const verticalSeam = (i: number) =>
     i === 0 ? "hidden" : i === 2 ? "hidden lg:block" : "hidden sm:block";
@@ -22,7 +29,7 @@ export function Statistics({
           className="spotlight grid overflow-hidden rounded-4xl bg-card edge-card sm:grid-cols-2 lg:grid-cols-4"
           stagger={90}
         >
-          {t.impact.stats.map((s, i) => (
+          {stats.map((s, i) => (
             <div key={s.label} className="group relative px-7 py-9">
               <span
                 aria-hidden="true"

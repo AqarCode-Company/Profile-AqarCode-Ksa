@@ -4,7 +4,7 @@ export const impact: Dictionary["impact"] = {
   label: "الأثر بالأرقام",
   stats: [
     {
-      value: "4+",
+      value: "{years}+",
       unit: "سنين",
       label: "بني أنظمة عقارية",
       note: "إعلانات · سمسرة · مباني ذكية",

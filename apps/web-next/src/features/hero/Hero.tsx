@@ -4,11 +4,43 @@ import { ArrowUpRight } from "lucide-react";
 
 import { Figure } from "@/components/shared/Figure";
 import { WhatsAppLink } from "@/components/shared/WhatsAppLink";
+import { formatNumber } from "@/i18n/format";
 import { useI18n } from "@/i18n/use-i18n";
+import type { ProjectCategorySlug } from "@ms-realestate/contracts";
 
-export function Hero() {
+/**
+ * The numbers under the hero come from the catalogue and the calendar, never from copy:
+ * `projectCount` is how many projects are published right now, `projectCategories` are the
+ * categories they actually cover, and `years` counts from the studio's start year.
+ */
+export function Hero({
+  projectCount,
+  projectCategories,
+  years,
+}: {
+  projectCount: number | null;
+  projectCategories: readonly ProjectCategorySlug[];
+  years: number;
+}) {
   const { locale, t } = useI18n();
   const copy = t.hero;
+  const separator = locale === "ar" ? "، " : ", ";
+  const categories = projectCategories
+    .map((category) => t.projects.categories[category])
+    .join(separator);
+  const stats = [
+    ...(projectCount === null
+      ? []
+      : [
+          {
+            value: String(projectCount),
+            label: copy.stats.projects.label,
+            body: copy.stats.projects.body.replace("{categories}", categories),
+          },
+        ]),
+    { value: `${years}+`, label: copy.stats.experience.label, body: copy.stats.experience.body },
+  ];
+  const bottom = copy.bottom.replace("{count}", formatNumber(projectCount ?? 0, locale));
 
   return (
     <section id="top" className="relative px-2 pt-2 sm:px-3 sm:pt-3">
@@ -127,7 +159,7 @@ export function Hero() {
                   className="hero-in max-w-[10rem] text-[0.62rem] leading-relaxed tracking-[0.14em] uppercase text-onmedia/80"
                   style={{ "--d": "820ms" } as React.CSSProperties}
                 >
-                  {copy.bottom}
+                  {bottom}
                 </p>
 
                 <a
@@ -152,7 +184,7 @@ export function Hero() {
               </div>
 
               <div className="grid gap-3 sm:ms-auto sm:w-fit sm:grid-cols-2 md:absolute md:end-0 md:bottom-0 md:mt-0">
-                {copy.stats.map((s, i) => (
+                {stats.map((s, i) => (
                   <div
                     key={s.label}
                     className="hero-in group w-full rounded-2xl border border-onmedia/20 bg-scrim/45 p-5 backdrop-blur-md transition-[transform,background-color,border-color] duration-500 ease-out hover:-translate-y-1 hover:border-onmedia/35 hover:bg-scrim/60 sm:w-56"

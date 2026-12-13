@@ -35,6 +35,7 @@ export function HomePage({
         />
         <div className="defer-paint">
           <Statistics
+            years={yearsOfPractice()}
             projects={(projects ?? []).map((project) => ({
               slug: project.slug,
               title: project.title,
