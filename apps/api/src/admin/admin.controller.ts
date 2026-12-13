@@ -94,7 +94,7 @@ export class AdminController {
   async session(
     @Headers("authorization") header: string | undefined,
     @Res({ passthrough: true }) res: Response,
-  ): Promise{ ok: true; admin: AdminIdentity } | { ok: false; error: string }> {
+  ): Promise<{ ok: true; admin: AdminIdentity } | { ok: false; error: string }> {
     const admin = await this.auth.resolveSession(bearer(header));
     if (!admin) {
       res.status(401);
@@ -105,7 +105,7 @@ export class AdminController {
 
   @Post("logout")
   @HttpCode(200)
-  async logout(@Headers("authorization") header: string | undefined): Promise{ ok: true }> {
+  async logout(@Headers("authorization") header: string | undefined): Promise<{ ok: true }> {
     const token = bearer(header);
     const admin = await this.auth.resolveSession(token);
     await this.auth.deleteSession(token);
@@ -126,7 +126,7 @@ export class AdminController {
     @Headers("authorization") header: string | undefined,
     @Query("limit") limitRaw: string | undefined,
     @Res({ passthrough: true }) res: Response,
-  ): Promise{; ok: true; entries: readonly unknown[] } | { ok: false; error: string }> {
+  ): Promise<{; ok: true; entries: readonly unknown[] } | { ok: false; error: string }> {
     const admin = await this.auth.resolveSession(bearer(header));
     if (!admin) {
       res.status(401);
