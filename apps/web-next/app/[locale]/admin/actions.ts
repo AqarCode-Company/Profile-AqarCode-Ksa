@@ -5,6 +5,8 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { getCurrentAdmin } from "@/lib/admin-session";
+import { validateCredentials } from "@/lib/auth-input";
+import { can } from "@/lib/permissions";
 import {
   SESSION_COOKIE,
   SESSION_TTL_DAYS,
@@ -28,12 +30,11 @@ export async function signIn(
   _previous: LoginState,
   formData: FormData,
 ): Promise<LoginState> {
-  const email = String(formData.get("email") ?? "")
-    .trim()
-    .toLowerCase();
-  const password = String(formData.get("password") ?? "");
-
-  if (!email || !password) return { error: "Email and password are required." };
+  // The form's own attributes are no defence: a Server Action can be invoked
+  // directly, so the same rules run here before any database lookup.
+  const parsed = validateCredentials(formData.get("email"), formData.get("password"));
+  if (!parsed.ok) return { error: parsed.error };
+  const { email, password } = parsed.credentials;
 
   const headerList = await headers();
   const ip = headerList.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
@@ -122,6 +123,9 @@ export async function updateProject(
 ): Promise<ProjectFormState> {
   const admin = await getCurrentAdmin();
   if (!admin) redirect(`/${locale}/admin/login`);
+  if (!can(admin.role, "project:update")) {
+    return { error: "Your role cannot change projects." };
+  }
 
   const text = (key: string) => String(formData.get(key) ?? "").trim();
   const titleEn = text("titleEn");
