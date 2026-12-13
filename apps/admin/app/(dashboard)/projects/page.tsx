@@ -235,6 +235,9 @@ export default async function ProjectsPage({
                           مميّز
                         </Badge>
                       ) : null}
+                      <Badge tone="neutral" className="ms-1.5">
+                        {project.version}
+                      </Badge>
                     </td>
                     <td className="px-4 py-3 tabular-nums text-muted-foreground">
                       {project.sortOrder}
