@@ -1,0 +1,59 @@
+name: Bug
+description: Something on the site, the API or the dashboard is broken
+title: "[Bug] "
+labels: ["type: bug", "status: triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Pick the area below so the right person picks it up.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of the product is affected?
+      options:
+        - Web (apps/web-next)
+        - API (apps/api or route handlers)
+        - Admin dashboard
+        - CI and tooling
+        - Docs
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. See ...
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: URL, page, endpoint or screen.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Screenshots, console output, request ids. Drag files in.
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - Blocks users
+        - Degrades the experience
+        - Cosmetic
+    validations:
+      required: true
