@@ -2,54 +2,36 @@
 
 ## Root package
 
-The root `package.json` is private and declares:
+The root `package.json` is private and declares `workspaces: ["apps/*", "packages/*"]`. It owns
+no application source: it holds the legacy `apps/web` scripts, the shared Prettier dependency
+and the Bun engine range.
 
-```json
-{
-  "workspaces": ["apps/*", "packages/*"]
-}
-```
-
-It owns no application source. It owns the shared scripts, the `prettier` dev dependency,
-the `rolldown` override required by the tested Vite toolchain, and the Bun engine range.
-
-Installs and all quality gates start at the repository root. `bun install --frozen-lockfile`
-must succeed against `bun.lock`.
+One install at the root covers every workspace, and `bun install --frozen-lockfile` must
+succeed against the committed `bun.lock`. A change to any workspace's dependencies changes that
+lockfile, so commit it with the change.
 
 ## Workspace ownership
 
-| Workspace            | Owns                                                      | Must not own                                  |
-| -------------------- | --------------------------------------------------------- | --------------------------------------------- |
-| `apps/web`           | React app, routes, features, assets, SSR entry, app tests | API or admin code, shared cross-app DTOs      |
-| `apps/api`           | Documentation describing a future .NET API                | Controllers, services, EF migrations, builds  |
-| `apps/admin`         | Documentation describing a future Angular dashboard       | Components, fake dashboards, builds           |
-| `packages/config`    | Formatting/tooling config                                 | Runtime modules                               |
-| `packages/contracts` | Reserved contract boundary and its documentation          | Implementations or app-specific business code |
+| Workspace            | Owns                                                                    | Must not own                       |
+| -------------------- | ----------------------------------------------------------------------- | ---------------------------------- |
+| `apps/web-next`      | Public pages, i18n, the site's route handlers and its current admin UI  | Another app's screens, shared DTOs |
+| `apps/admin`         | Dashboard screens, the API client, the bearer-token session             | Site pages, Prisma models          |
+| `apps/api`           | Controllers, services, Prisma schema, migrations and seeds              | UI, dashboard code                 |
+| `apps/web`           | The retired Vite site                                                   | New features                       |
+| `packages/contracts` | Types two or more apps exchange, built to `dist` for CommonJS consumers | Business logic, Prisma models      |
+| `packages/config`    | Shared Prettier configuration                                           | Runtime modules                    |
+
+## The package rule
+
+A package exists only for what two or more apps share. If one app needs it, it is that app's
+file. `packages/contracts` earns its place because the API compiles to CommonJS and the apps
+compile to ESM, and both import the same request and response types.
 
 ## Dependency direction
 
-```text
-apps/web ──┐
-           ├──> packages/contracts (future, generated types only)
-apps/admin ┘
+Apps may depend on packages. Packages never depend on apps. Apps never import each other's
+source: `apps/admin` talks to `apps/api` over HTTP, and shares types through
+`packages/contracts`.
 
-apps/* ─────> packages/config (configuration files only)
-apps/api ────> packages/contracts (future server contract producer)
-```
-
-`packages/contracts` must not import from any app. `apps/web` must not import from
-`apps/api` or `apps/admin`.
-
-## Adding a workspace
-
-1. Create `apps/<name>/package.json` with `"private": true`.
-2. Add a real README that states whether the workspace is implemented or documentation-only.
-3. Add root delegation scripts only when a concrete script exists in that workspace.
-4. Re-run `bun install` from the root and commit the updated `bun.lock`.
-5. Update this document and the root README.
-
-## Placeholder policy
-
-`apps/api` and `apps/admin` are intentionally empty of runtime code. Their package manifests
-declare no scripts. Adding an implementation is a separate architectural decision that must
-update this document, the relevant future blueprint, and the CI matrix in the same change.
+`packages/contracts` must build to `dist` before a compiled service imports it. A source-only
+package is enough for Next.js and not enough for the NestJS build.
