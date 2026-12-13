@@ -57,9 +57,14 @@ export default async function ProjectsPage({ params, searchParams }: ProjectsPag
         />
       </div>
       {visible.length > 0 ? (
-        <div className="mt-8 grid gap-8 sm:grid-cols-2">
+        <div className="mt-8 flex flex-wrap justify-center gap-8">
           {visible.map((project) => (
-            <ProjectCard key={project.slug} project={project} titleLevel="h2" />
+            <div
+              key={project.slug}
+              className="w-full sm:w-[calc(50%-1.25rem)] lg:w-[calc(33.333%-1.5rem)]"
+            >
+              <ProjectCard project={project} titleLevel="h2" />
+            </div>
           ))}
         </div>
       ) : (
