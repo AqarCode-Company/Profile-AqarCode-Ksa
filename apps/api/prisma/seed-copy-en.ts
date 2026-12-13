@@ -25,7 +25,7 @@ export const seedCopy = {
     summary:
       "Vingo Roll Studio in Cairo: made-to-measure curtains, roller shades, roman blinds and motorized window treatments, with a shop, a style finder and guides. Made to measure since 1998.",
     description:
-      "The site sells window treatments cut to the customer's own windows rather than stock: four product families, a style finder that narrows the choice, a page per treatment, a shop section, and services for measuring and installation. Free swatches and a design consultation are the entry point, and a guides section answers the questions people ask before ordering. Built as a Next.js app served from Vercel.",
+      "Under the storefront: a Next.js 15 App Router site with a cart, a three-step checkout, customer accounts, wishlists and reviews, over an ASP.NET Core 9 API on EF Core and PostgreSQL with ASP.NET Identity and JWT sessions. An admin desk behind the same API runs the catalogue (products, collections, colours, materials, sizes, rooms, inspiration) plus orders, leads, subscribers and vendor applications. Payment is the one simulated step: checkout records the order and says no card is charged, so nothing is bought with money on this build.",
   },
   "new-cetris": {
     title: "New Cetris",
