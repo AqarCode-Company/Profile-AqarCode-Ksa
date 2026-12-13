@@ -1,0 +1,84 @@
+import type { AdminProjectStatus, AdminRole, ContactStatus } from "@ms-realestate/contracts";
+
+/** Every word the dashboard shows, in one place, in Arabic. */
+
+export const roleLabel: Record<AdminRole, string> = {
+  OWNER: "مالك",
+  EDITOR: "محرّر",
+};
+
+export const projectStatusLabel: Record<AdminProjectStatus, string> = {
+  PUBLISHED: "منشور",
+  DRAFT: "مسودة",
+};
+
+export const contactStatusLabel: Record<ContactStatus, string> = {
+  NEW: "جديدة",
+  READ: "مقروءة",
+  REPLIED: "تم الرد",
+  ARCHIVED: "مؤرشفة",
+};
+
+export const categoryLabel: Record<string, string> = {
+  hospitality: "ضيافة",
+  marketplaces: "منصات",
+  services: "خدمات",
+};
+
+export const entityLabel: Record<string, string> = {
+  Project: "مشروع",
+  ContactMessage: "رسالة",
+  AdminUser: "عضو",
+};
+
+const actionLabels: Record<string, string> = {
+  "admin.login": "تسجيل دخول",
+  "admin.logout": "تسجيل خروج",
+  "admin.login_failed": "محاولة دخول فاشلة",
+  "admin.create": "إضافة عضو",
+  "admin.update": "تعديل عضو",
+  "admin.password": "تغيير كلمة مرور",
+  "admin.delete": "حذف عضو",
+  "project.create": "إضافة مشروع",
+  "project.update": "تعديل مشروع",
+  "project.status": "تغيير حالة النشر",
+  "project.delete": "حذف مشروع",
+  "message.status": "تغيير حالة رسالة",
+};
+
+export function actionLabel(action: string): string {
+  return actionLabels[action] ?? action;
+}
+
+/** What a refusal from the API means, in the reader's language. */
+const errors: Record<string, string> = {
+  unreachable: "تعذّر الوصول إلى الـAPI. تأكد من إعداد API_BASE_URL ومن أن الخدمة تعمل.",
+  not_signed_in: "انتهت الجلسة. سجّل الدخول من جديد.",
+  forbidden: "صلاحيتك لا تسمح بهذا الإجراء.",
+  invalid_credentials: "البريد أو كلمة المرور غير صحيحة.",
+  too_many_attempts: "محاولات كثيرة. استنى شوية وجرّب تاني.",
+  credentials_required: "اكتب البريد وكلمة المرور.",
+  not_found: "الحاجة دي مش موجودة خلاص.",
+  slug_required: "الـslug مطلوب.",
+  slug_invalid: "الـslug بحروف إنجليزي صغيرة وأرقام وشرطات بس.",
+  slug_taken: "الـslug ده مستخدم في مشروع تاني.",
+  title_required: "العنوان مطلوب بالعربي والإنجليزي، وبحد أقصى ١٦٠ حرف.",
+  summary_required: "الملخص مطلوب بالعربي والإنجليزي، وبحد أقصى ٦٠٠ حرف.",
+  category_invalid: "التصنيف أو الحالة غير صحيحة.",
+  cover_required: "صورة الغلاف مطلوبة.",
+  sort_order_invalid: "الترتيب لازم يكون رقم.",
+  status_invalid: "حالة الرسالة غير صحيحة.",
+  email_invalid: "البريد الإلكتروني غير صحيح.",
+  email_taken: "البريد ده مسجّل بعضو تاني.",
+  name_required: "الاسم مطلوب.",
+  password_short: "كلمة المرور لازم ١٠ حروف على الأقل.",
+  role_invalid: "الصلاحية غير صحيحة.",
+  last_owner: "لازم يفضل مالك واحد على الأقل.",
+  self_delete: "مش هتقدر تحذف حسابك إنت.",
+  self_demote: "مش هتقدر تغيّر صلاحيتك إنت.",
+};
+
+export function errorLabel(code: string | null | undefined): string {
+  if (!code) return "حصل خطأ غير متوقع.";
+  return errors[code] ?? `حصل خطأ: ${code}`;
+}

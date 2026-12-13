@@ -1,0 +1,265 @@
+/* The dashboard wears the site's own clothes: same fonts, same brand tokens, same
+   light/dark pair. Nothing here is a second visual language. */
+@import "@fontsource-variable/cairo/wght.css";
+@import "@fontsource-variable/space-grotesk/wght.css";
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+
+  --font-display: "Cairo Variable", "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Cairo Variable", "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+:root {
+  --radius: 0.75rem;
+
+  --aq-midnight: #0b1220;
+  --aq-surface: #121b2e;
+  --aq-teal: #2dd4bf;
+  --aq-amber: #f5b544;
+  --aq-ice: #e8ecf4;
+  --aq-mist: #8a97b2;
+
+  /* LIGHT: Ice background, white cards, Midnight text. */
+  --background: #e8ecf4;
+  --foreground: #0b1220;
+  --card: #ffffff;
+  --card-foreground: #0b1220;
+  --popover: #ffffff;
+  --popover-foreground: #0b1220;
+  --primary: #0f8f7e;
+  --primary-foreground: #ffffff;
+  --secondary: #dce3f0;
+  --secondary-foreground: #0b1220;
+  --muted: #dce3f0;
+  --muted-foreground: #4a5878;
+  --accent: #f5b544;
+  --accent-foreground: #0b1220;
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: #ffffff;
+  --border: #cbd3e3;
+  --input: #cbd3e3;
+  --ring: #0f8f7e;
+
+  --shadow-estate: 0 30px 70px -35px rgba(11, 18, 32, 0.18);
+  --shadow-soft: 0 12px 40px -20px rgba(11, 18, 32, 0.12);
+  --edge-line: #cbd3e3;
+  --edge-highlight: oklch(1 0 0 / 0.75);
+
+  --scrollbar-track: #e8ecf4;
+  --scrollbar-thumb: rgba(15, 143, 126, 0.4);
+}
+
+.dark {
+  /* DARK (the default): Midnight background, Surface cards, Ice text. */
+  --background: #0b1220;
+  --foreground: #e8ecf4;
+  --card: #121b2e;
+  --card-foreground: #e8ecf4;
+  --popover: #121b2e;
+  --popover-foreground: #e8ecf4;
+  --primary: #2dd4bf;
+  --primary-foreground: #0b1220;
+  --secondary: #1a2540;
+  --secondary-foreground: #e8ecf4;
+  --muted: #1a2540;
+  --muted-foreground: #8a97b2;
+  --accent: #f5b544;
+  --accent-foreground: #0b1220;
+  --destructive: oklch(0.62 0.21 27);
+  --destructive-foreground: #e8ecf4;
+  --border: #1f2a44;
+  --input: #1f2a44;
+  --ring: #2dd4bf;
+
+  --shadow-estate: 0 30px 70px -35px rgba(0, 0, 0, 0.6);
+  --shadow-soft: 0 12px 40px -20px rgba(0, 0, 0, 0.5);
+  --edge-line: #1f2a44;
+  --edge-highlight: oklch(1 0 0 / 0.06);
+
+  --scrollbar-track: #0b1220;
+  --scrollbar-thumb: rgba(45, 212, 191, 0.4);
+}
+
+html {
+  color-scheme: dark;
+}
+
+html:not(.dark) {
+  color-scheme: light;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  /* Arabic glyphs need no negative tracking; the site's own rule, carried over. */
+  [dir="rtl"] :where(body, .font-sans, h1, h2, h3, .font-display) {
+    letter-spacing: 0;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-primary) 35%, transparent);
+  }
+}
+
+/* Card edge: hairline + top light-catch + soft contact shadow, as on the site. */
+@utility edge-card {
+  border: 1px solid var(--edge-line);
+  box-shadow:
+    inset 0 1px 0 var(--edge-highlight),
+    var(--shadow-soft);
+}
+
+/* Blueprint paper backdrop for empty areas and page gutters. */
+@utility grid-paper {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in oklab, var(--color-foreground) 6%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--color-foreground) 6%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 56px 56px;
+}
+
+@utility lift {
+  transition:
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.3s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-estate);
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+  }
+}
+
+@keyframes drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--drawer-from, 12px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility drawer-panel {
+  animation: drawer-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility rise {
+  animation: rise-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Scrollbars: same treatment as the site, arrows hidden. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-button {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer-panel,
+  .rise,
+  .lift:hover {
+    animation: none !important;
+    transform: none !important;
+  }
+}

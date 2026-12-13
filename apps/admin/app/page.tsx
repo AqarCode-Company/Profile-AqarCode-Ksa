@@ -1,8 +1,10 @@
 import { redirect } from "next/navigation";
 
-import { sessionToken } from "@/lib/api";
+import { currentAdmin } from "@/lib/session";
+
+export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const token = await sessionToken();
-  redirect(token ? "/projects" : "/login");
+  const admin = await currentAdmin();
+  redirect(admin ? "/overview" : "/login");
 }
