@@ -2,6 +2,7 @@ import type {
   AdminMessage,
   AdminProject,
   AdminProjectStatus,
+  AdminTechGroup,
   AdminUserRow,
   AuditEntry,
   ContactStatus,
@@ -14,6 +15,8 @@ import type {
   ProjectCategory,
   ProjectComponent,
   ProjectRelation,
+  TechGroup,
+  TechItem,
 } from "@prisma/client";
 import { resolveStoredProjectCategory, type ProjectCategorySlug } from "@ms-realestate/contracts";
 
@@ -127,5 +130,25 @@ export function toAuditEntry(row: AuditRow): AuditEntry {
     createdAt: iso(row.createdAt),
     adminUserId: row.adminUserId,
     adminName: row.adminUser?.name ?? null,
+  };
+}
+
+/** One stack group with its items, the shape the dashboard edits. */
+export function toAdminTechGroup(
+  row: TechGroup & { readonly items: readonly TechItem[] },
+): AdminTechGroup {
+  return {
+    id: row.id,
+    titleAr: row.titleAr,
+    titleEn: row.titleEn,
+    descriptionAr: row.descriptionAr,
+    descriptionEn: row.descriptionEn,
+    sortOrder: row.sortOrder,
+    items: row.items.map((item) => ({
+      id: item.id,
+      name: item.name,
+      iconKey: item.iconKey,
+      isOther: item.isOther,
+    })),
   };
 }

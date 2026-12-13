@@ -36,6 +36,7 @@ export const entityLabel: Record<string, string> = {
   Project: "مشروع",
   ContactMessage: "رسالة",
   AdminUser: "عضو",
+  TechGroup: "مجموعة تقنيات",
 };
 
 const actionLabels: Record<string, string> = {
@@ -50,6 +51,9 @@ const actionLabels: Record<string, string> = {
   "project.update": "تعديل مشروع",
   "project.status": "تغيير حالة النشر",
   "project.delete": "حذف مشروع",
+  "tech.create": "إضافة مجموعة تقنيات",
+  "tech.update": "تعديل مجموعة تقنيات",
+  "tech.delete": "حذف مجموعة تقنيات",
   "message.status": "تغيير حالة رسالة",
 };
 
@@ -80,6 +84,9 @@ const errors: Record<string, string> = {
   relation_invalid: "قائمة المشاريع المرتبطة غير صحيحة.",
   relation_self: "مش هتربط المشروع بنفسه.",
   relation_missing: "في مشروع مرتبط مش موجود في الكتالوج.",
+  description_required: "العنوان والوصف مطلوبين بالعربي والإنجليزي.",
+  item_invalid: "تقنية ناقصة الاسم، أو العدد تعدّى الحد.",
+  icon_invalid: "مفتاح الأيقونة طويل.",
   email_invalid: "البريد الإلكتروني غير صحيح.",
   email_taken: "البريد ده مسجّل بعضو تاني.",
   name_required: "الاسم مطلوب.",
