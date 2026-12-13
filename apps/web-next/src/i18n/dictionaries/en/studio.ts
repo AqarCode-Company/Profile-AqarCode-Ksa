@@ -58,7 +58,7 @@ export const studio = {
       "Delivery estimates start after scope, content and access are confirmed. Custom estimates cover the agreed first release.",
     quote: "Quoted after discovery",
     cta: "Discuss this plan",
-    note: "One-time project fees. Hosting, platform subscriptions and third-party charges are separate.",
+    note: "The development fee is a one-time project fee. Running costs are a separate subscription, on your own provider account or on ours, whichever you choose. The domain is registered in your name.",
     plans: {
       starter: {
         title: "Starter",
