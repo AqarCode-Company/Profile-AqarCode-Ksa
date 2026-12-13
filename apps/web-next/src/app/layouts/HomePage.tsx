@@ -19,8 +19,8 @@ export function HomePage({ projects }: { projects: readonly Project[] | null }) 
       <Hero />
       <div className="defer-paint">
         <Statistics />
-        <Projects projects={projects} />
       </div>
+      <Projects projects={projects} />
       <div className="defer-paint">
         <Expertise />
         <Experience />

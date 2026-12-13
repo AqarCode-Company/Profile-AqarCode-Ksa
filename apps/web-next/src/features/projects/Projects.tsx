@@ -1,24 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/use-i18n";
 
 import { localizedProjectPath, projectsPath } from "./paths";
-import { ProjectCard } from "./ProjectCard";
 import { ProjectFilters } from "./ProjectFilters";
 import { ProjectsNotice } from "./ProjectsNotice";
 import { selectShowcase } from "./selection";
+import { ShowcaseDeck } from "./ShowcaseDeck";
 import { projectCategories, type Project, type ProjectCategory, type ProjectFilter } from "./types";
 
 export function Projects({ projects }: { projects: readonly Project[] | null }) {
   const { t, locale } = useI18n();
   const copy = t.projects;
   const [active, setActive] = useState<ProjectCategory>(projectCategories[0]);
-  const visible = selectShowcase(projects ?? [], active);
+  const visible = useMemo(() => selectShowcase(projects ?? [], active), [active, projects]);
   const select = (category: ProjectFilter) => {
     if (category !== "all") setActive(category);
   };
@@ -50,11 +50,7 @@ export function Projects({ projects }: { projects: readonly Project[] | null }) 
         </div>
         <div className="mt-8" aria-live="polite">
           {visible.length > 0 ? (
-            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {visible.map((project) => (
-                <ProjectCard key={project.slug} project={project} />
-              ))}
-            </div>
+            <ShowcaseDeck key={active} projects={visible} />
           ) : (
             <ProjectsNotice>{projects ? copy.empty : copy.unavailable}</ProjectsNotice>
           )}

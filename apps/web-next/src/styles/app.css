@@ -899,6 +899,38 @@ html {
   transform-style: preserve-3d;
 }
 
+/* The home projects deck. The list and detail routes don't use these selectors. */
+@media (prefers-reduced-motion: no-preference) {
+  .showcase-layer[data-fits] {
+    position: sticky;
+  }
+
+  .showcase-layer:focus-within {
+    z-index: 1;
+  }
+
+  .showcase-layer[data-reveal] > .showcase-panel {
+    transition:
+      opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .showcase-layer[data-reveal]:not([data-entered]):not(:focus-within) > .showcase-panel {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .showcase-cta {
+    transform: translate(var(--cta-x, 0px), var(--cta-y, 0px));
+    transition:
+      transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+      color 0.2s,
+      border-color 0.2s;
+  }
+}
+
 /* ---- Perf hygiene ---- */
 
 /* Skip layout/paint for offscreen sections without breaking anchor scroll */
