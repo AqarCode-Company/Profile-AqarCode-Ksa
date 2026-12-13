@@ -31,3 +31,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Next.js build output and generated types
+apps/web-next/.next/
+apps/web-next/next-env.d.ts
+apps/web-next/tsconfig.tsbuildinfo
