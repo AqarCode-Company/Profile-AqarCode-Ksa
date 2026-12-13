@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: { default: "لوحة تحكم عقار كود", template: "%s · لوحة تحكم عقار كود" },
   description: "إدارة مشاريع الموقع والرسائل والفريق.",
   robots: { index: false, follow: false },
+  icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }] },
 };
 
 /** Dark is the site's default; the switch stores the reader's choice. */
