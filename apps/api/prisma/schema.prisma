@@ -167,3 +167,35 @@ model AuditLog {
   @@index([entity, entityId])
   @@index([createdAt])
 }
+
+/// One band of the home page's tech stack section: a bilingual title, a bilingual line,
+/// and the technologies that sit inside it, in order.
+model TechGroup {
+  id            String     @id @default(cuid())
+  titleAr       String
+  titleEn       String
+  descriptionAr String
+  descriptionEn String
+  sortOrder     Int        @default(0)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  items         TechItem[]
+
+  @@index([sortOrder])
+}
+
+/// One technology in a group. `isOther` puts it in the round "other skills" row instead of
+/// the tag row. No counters and no proficiency: the reference's percentage is not modelled.
+model TechItem {
+  id        String    @id @default(cuid())
+  groupId   String
+  group     TechGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  name      String
+  iconKey   String?
+  isOther   Boolean   @default(false)
+  sortOrder Int       @default(0)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([groupId, sortOrder])
+}

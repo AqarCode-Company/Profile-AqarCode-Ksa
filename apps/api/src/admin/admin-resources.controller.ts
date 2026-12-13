@@ -16,6 +16,7 @@ import type { AdminUser, Prisma } from "@prisma/client";
 import type { Response } from "express";
 
 import { PrismaService } from "../prisma/prisma.service";
+import { parseTechGroup, parseTechGroupPatch } from "../tech/tech-input";
 import {
   parseAdminUserInput,
   parseAdminUserPatch,
@@ -23,7 +24,13 @@ import {
   parseProjectInput,
   parseProjectPatch,
 } from "./admin-input";
-import { categoryFromSlug, toAdminMessage, toAdminProject, toAdminUserRow } from "./admin-shapes";
+import {
+  categoryFromSlug,
+  toAdminMessage,
+  toAdminProject,
+  toAdminTechGroup,
+  toAdminUserRow,
+} from "./admin-shapes";
 import { AuthService, hashPassword } from "./auth.service";
 import { bearer } from "./bearer";
 import { can, type Permission } from "./permissions";
@@ -465,6 +472,161 @@ export class AdminResourcesController {
     });
 
     return { ok: true, message: toAdminMessage(row) };
+  }
+
+  /* ---------- tech stack ---------- */
+
+  @Get("tech-groups")
+  async listTechGroups(
+    @Headers("authorization") header: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ ok: true; groups: readonly unknown[] } | Failure> {
+    const actor = await this.actor(header, res);
+    if (AdminResourcesController.isFailure(actor)) return actor;
+
+    const rows = await this.prisma.techGroup.findMany({
+      orderBy: [{ sortOrder: "asc" }, { titleEn: "asc" }],
+      include: { items: { orderBy: [{ sortOrder: "asc" }, { name: "asc" }] } },
+    });
+    return { ok: true, groups: rows.map(toAdminTechGroup) };
+  }
+
+  @Post("tech-groups")
+  @HttpCode(201)
+  async createTechGroup(
+    @Headers("authorization") header: string | undefined,
+    @Body() body: unknown,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ ok: true; group: unknown } | Failure> {
+    const actor = await this.actor(header, res, "project:update");
+    if (AdminResourcesController.isFailure(actor)) return actor;
+
+    const parsed = parseTechGroup(body);
+    if (!parsed.ok) {
+      res.status(400);
+      return { ok: false, error: parsed.error };
+    }
+
+    const input = parsed.value;
+    const row = await this.prisma.techGroup.create({
+      data: {
+        titleAr: input.titleAr,
+        titleEn: input.titleEn,
+        descriptionAr: input.descriptionAr,
+        descriptionEn: input.descriptionEn,
+        sortOrder: input.sortOrder,
+        items: {
+          create: input.items.map((item, index) => ({
+            name: item.name,
+            iconKey: item.iconKey,
+            isOther: item.isOther,
+            sortOrder: index,
+          })),
+        },
+      },
+      include: { items: { orderBy: [{ sortOrder: "asc" }, { name: "asc" }] } },
+    });
+
+    await this.auth.recordAudit({
+      adminUserId: actor.id,
+      action: "tech.create",
+      entity: "TechGroup",
+      entityId: row.id,
+      detail: { title: row.titleEn, items: row.items.length },
+    });
+
+    return { ok: true, group: toAdminTechGroup(row) };
+  }
+
+  @Patch("tech-groups/:id")
+  async updateTechGroup(
+    @Headers("authorization") header: string | undefined,
+    @Param("id") id: string,
+    @Body() body: unknown,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ ok: true; group: unknown } | Failure> {
+    const actor = await this.actor(header, res, "project:update");
+    if (AdminResourcesController.isFailure(actor)) return actor;
+
+    const parsed = parseTechGroupPatch(body);
+    if (!parsed.ok) {
+      res.status(400);
+      return { ok: false, error: parsed.error };
+    }
+
+    const existing = await this.prisma.techGroup.findUnique({ where: { id } });
+    if (!existing) {
+      res.status(404);
+      return { ok: false, error: "not_found" };
+    }
+
+    const patch = parsed.value;
+    const data: Prisma.TechGroupUpdateInput = {};
+    if (patch.titleAr !== undefined) data.titleAr = patch.titleAr;
+    if (patch.titleEn !== undefined) data.titleEn = patch.titleEn;
+    if (patch.descriptionAr !== undefined) data.descriptionAr = patch.descriptionAr;
+    if (patch.descriptionEn !== undefined) data.descriptionEn = patch.descriptionEn;
+    if (patch.sortOrder !== undefined) data.sortOrder = patch.sortOrder;
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.techGroup.update({ where: { id }, data });
+      if (patch.items !== undefined) {
+        await tx.techItem.deleteMany({ where: { groupId: id } });
+        if (patch.items.length > 0) {
+          await tx.techItem.createMany({
+            data: patch.items.map((item, index) => ({
+              groupId: id,
+              name: item.name,
+              iconKey: item.iconKey,
+              isOther: item.isOther,
+              sortOrder: index,
+            })),
+          });
+        }
+      }
+    });
+
+    const row = await this.prisma.techGroup.findUniqueOrThrow({
+      where: { id },
+      include: { items: { orderBy: [{ sortOrder: "asc" }, { name: "asc" }] } },
+    });
+
+    await this.auth.recordAudit({
+      adminUserId: actor.id,
+      action: "tech.update",
+      entity: "TechGroup",
+      entityId: id,
+      detail: { fields: Object.keys(patch) },
+    });
+
+    return { ok: true, group: toAdminTechGroup(row) };
+  }
+
+  @Delete("tech-groups/:id")
+  async deleteTechGroup(
+    @Headers("authorization") header: string | undefined,
+    @Param("id") id: string,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ ok: true } | Failure> {
+    const actor = await this.actor(header, res, "project:update");
+    if (AdminResourcesController.isFailure(actor)) return actor;
+
+    const existing = await this.prisma.techGroup.findUnique({ where: { id } });
+    if (!existing) {
+      res.status(404);
+      return { ok: false, error: "not_found" };
+    }
+
+    await this.prisma.techGroup.delete({ where: { id } });
+    await this.auth.recordAudit({
+      adminUserId: actor.id,
+      action: "tech.delete",
+      entity: "TechGroup",
+      entityId: id,
+      detail: { title: existing.titleEn },
+    });
+
+    return { ok: true };
   }
 
   /* ---------- admin users ---------- */
