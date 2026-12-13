@@ -47,7 +47,7 @@ describe("parseContactPayload", () => {
   test("rejects over-limit values instead of silently truncating them", () => {
     const cases = [
       [{ ...good, name: "a".repeat(MAX_NAME + 1) }, "name_too_long"],
-      [{ ...good, email: "a".repeat(MAX_EMAIL - 5) + "@x.io" }, "email_too_long"],
+      [{ ...good, email: "a".repeat(MAX_EMAIL - 4) + "@x.io" }, "email_too_long"],
       [{ ...good, phone: "1".repeat(MAX_PHONE + 1) }, "phone_too_long"],
       [{ ...good, subject: "s".repeat(MAX_SUBJECT + 1) }, "subject_too_long"],
       [{ ...good, message: "m".repeat(MAX_MESSAGE + 1) }, "message_too_long"],
