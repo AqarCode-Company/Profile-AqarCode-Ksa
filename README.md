@@ -1,107 +1,60 @@
-# MS-RealEstate
+# AqarCode
 
-A Bun workspace for the MS-RealEstate portfolio. The repository currently ships one
-production application (`apps/web`) and two documented future workspaces (`apps/api` and
-`apps/admin`) that intentionally contain no implementation.
+A Bun workspace for the AqarCode real-estate site, the dashboard that edits it, and the API
+behind both.
 
-`apps/web` is a React 19 + TypeScript single-page portfolio rendered with TanStack Start,
-TanStack Router, TanStack Query, Tailwind CSS 4, and Vite. It preserves the original
-visual design, file-based routing, SSR shell, assets, and page order.
+## What runs where
 
-## Workspace map
+| Path                 | What it is                                                                 | Runs on                      |
+| -------------------- | -------------------------------------------------------------------------- | ---------------------------- |
+| `apps/web-next`      | The public site: Next.js App Router, Arabic and English, the live domain   | Vercel, root `apps/web-next` |
+| `apps/admin`         | The dashboard: its own Next.js app, sign-in and projects on a bearer token | Nothing yet                  |
+| `apps/api`           | The API: NestJS, projects, contact and admin, with Prisma inside it        | Nothing yet                  |
+| `apps/web`           | The retired Vite site, still in the tree and still checked by CI           | Nothing                      |
+| `packages/contracts` | Types the API and the apps share, compiled to `dist`                       | Library                      |
+| `packages/config`    | The shared Prettier configuration                                          | Library                      |
+| `docs`               | Architecture, development, security and quality notes                      | -                            |
+| `scripts`            | Build and deployment verification helpers                                  | -                            |
 
-| Path                 | Purpose                                                        | Status             |
-| -------------------- | -------------------------------------------------------------- | ------------------ |
-| `apps/web`           | Marketing/portfolio frontend and SSR server                    | Implemented        |
-| `apps/api`           | Reserved ASP.NET Core REST API                                 | Documentation only |
-| `apps/admin`         | Reserved Angular admin dashboard                               | Documentation only |
-| `packages/config`    | Shared Prettier configuration                                  | Implemented        |
-| `packages/contracts` | Reserved cross-application API contracts                       | Documentation only |
-| `docs`               | Architecture, development, security, and quality documentation | Maintained         |
-| `scripts`            | Real build-verification tooling                                | Implemented        |
-| `.github/workflows`  | Separate CI, security, label, and release workflows            | Implemented        |
+## What is not done yet
 
-## Quick start
+`apps/api` has no host. Until it has one, `apps/web-next` still serves its own `/api/projects`
+and `/api/contact` routes and its own `/admin` screens, talking to Postgres through Prisma
+directly. Those move to the API and to `apps/admin` once the API is deployed. Do not point the
+site at an API that is not running: that takes the projects list and the contact form down.
 
-Requires Bun `>= 1.2.0` (see `.bun-version` for the tested version). `.nvmrc` pins Node 24 for
-editor and third-party tooling only; the application itself runs on Bun.
+## Working in the repo
 
 ```bash
-bun install --frozen-lockfile
-bun run dev
+bun install --frozen-lockfile      # one install at the root covers every workspace
 ```
 
-The frontend is served at <http://localhost:3000>.
+| Command                            | What it does                                        |
+| ---------------------------------- | --------------------------------------------------- |
+| `bun run --cwd apps/web-next dev`  | The site on <http://localhost:3001>                 |
+| `bun run --cwd apps/admin dev`     | The dashboard on <http://localhost:3004>            |
+| `bun run --cwd apps/api dev`       | The API on <http://localhost:3002>                  |
+| `bun run --cwd apps/web-next test` | The site's unit tests                               |
+| `bun run --cwd apps/api test`      | The API's unit tests                                |
+| `bun run format` / `format:check`  | Prettier with `packages/config/prettier.config.mjs` |
 
-## Root commands
+The root `bun run dev`, `build`, `lint`, `typecheck` and `test` scripts still point at
+`apps/web`, the retired Vite site, and `ci.yml` runs them for that app. They are not the
+commands for the live site.
 
-| Command                 | What it does                                               |
-| ----------------------- | ---------------------------------------------------------- |
-| `bun run dev`           | Starts the frontend dev server                             |
-| `bun run build`         | Builds the frontend for production (Cloudflare worker)     |
-| `bun run build:vercel`  | Builds and verifies Vercel SSR output at the project root  |
-| `bun run build:dev`     | Builds the frontend in development mode                    |
-| `bun run preview`       | Previews the built frontend                                |
-| `bun run lint`          | ESLint for `apps/web`                                      |
-| `bun run lint:fix`      | ESLint with automatic fixes                                |
-| `bun run typecheck`     | Strict TypeScript check for `apps/web`                     |
-| `bun run format`        | Prettier write using `packages/config/prettier.config.mjs` |
-| `bun run format:check`  | Prettier check using the shared config                     |
-| `bun run test`          | Bun unit tests in `apps/web/tests`                         |
-| `bun run verify:build`  | Verifies emitted assets, SSR bundle, and error handling    |
-| `bun run verify:vercel` | Verifies Vercel Build Output API and SSR handler           |
-| `bun run check`         | Runs the default gates in CI order                         |
+## Where a new file belongs
 
-Every root script delegates to a real workspace script; there are no placeholder commands.
+- A page, layout or route handler for the public site: `apps/web-next/app/`.
+- A screen, form or client for the dashboard: `apps/admin/app/`.
+- An endpoint, a service or a Prisma model: `apps/api/src/` and `apps/api/prisma/`.
+- A type two or more apps send to each other: `packages/contracts/`.
+- A tool both apps format with: `packages/config/`.
 
-## Automation
+A new package is only justified when two or more apps need it. One app needing something is
+that app's own file.
 
-Each concern has its own workflow so a failure is attributable without reading a monolithic
-pipeline:
+## CI
 
-| Workflow                | Trigger                                    | Job                                                   |
-| ----------------------- | ------------------------------------------ | ----------------------------------------------------- |
-| `ci.yml`                | Push to `main`, pull requests              | Lint, typecheck, format, tests, build, artifact check |
-| `security.yml`          | Push, pull requests, weekly schedule       | `bun audit` fails on any advisory                     |
-| `dependency-review.yml` | Pull requests                              | Reviews the dependency diff                           |
-| `pr-labeler.yml`        | Opened/synchronized/reopened pull requests | Path-based labels from `.github/labeler.yml`          |
-| `labels.yml`            | Label manifest changes, manual dispatch    | Reconciles labels from `.github/labels.yml`           |
-| `release.yml`           | `v*` tags, manual dispatch                 | Verify all gates, build, publish release with asset   |
-
-Only generated/ignored directories (`node_modules`, per-app `.output`, `.wrangler`, `.tanstack`,
-`.vercel`) are created by tooling. `bun run build:vercel` intentionally writes a Build Output API
-directory to the root `.vercel/output` because that is where Vercel reads it. The repository root
-otherwise contains source and configuration only; no legacy single-app build output remains.
-
-## Documentation
-
-- [System overview](docs/architecture/SYSTEM-OVERVIEW.md)
-- [Monorepo structure](docs/architecture/MONOREPO-STRUCTURE.md)
-- [Frontend architecture](docs/architecture/FRONTEND-ARCHITECTURE.md)
-- [Architecture decisions](docs/architecture/ARCHITECTURE-DECISIONS.md)
-- [Routing and SSR](docs/architecture/routing-and-ssr.md)
-- [Future API blueprint](docs/architecture/future-api.md)
-- [Future admin blueprint](docs/architecture/future-admin.md)
-- [Local setup](docs/development/LOCAL-SETUP.md)
-- [Coding standards](docs/development/CODING-STANDARDS.md)
-- [Testing guide](docs/development/testing.md)
-- [Deployment](docs/development/deployment.md)
-- [Security policy](docs/security/SECURITY-POLICY.md)
-- [Security risk assessment](docs/security/SECURITY-RISK-ASSESSMENT.md)
-- [QA strategy](docs/quality/QA-STRATEGY.md)
-
-## Important boundaries
-
-- `src/routeTree.gen.ts` is generated by TanStack Router. Never hand-edit it.
-- `apps/api` and `apps/admin` remain documentation-only until their own approved initiatives.
-- Cross-application types belong in `packages/contracts`, not in `apps/web`.
-- Dependency advisories inherited during migration are all remediated; status and evidence are
-  in the security assessment. Any new `bun audit` finding is release-blocking.
-
-## License and history
-
-Released under the [MIT License](LICENSE). See [`SECURITY.md`](SECURITY.md) for vulnerability
-reporting.
-
-The migration was prepared on `refactor/monorepo-architecture` and fast-forwarded into `main`.
-Existing commits were preserved; no history rewrite was performed.
+One workflow per concern, each named for what it checks: `ci.yml` (the legacy `apps/web`
+quality gates), `ci-web-next.yml`, `ci-admin.yml`, `ci-api.yml`, `ci-contracts.yml`, plus
+`security.yml`, `dependency-review.yml`, `labels.yml`, `pr-labeler.yml` and `release.yml`.
