@@ -7,7 +7,8 @@ import { Hero } from "@/features/hero/Hero";
 import { Projects } from "@/features/projects/Projects";
 import { Statistics } from "@/features/statistics/Statistics";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
-import type { Project } from "@/features/projects/types";
+import { projectCategories, type Project } from "@/features/projects/types";
+import { yearsOfPractice } from "@/app/config/studio";
 import { SiteNav } from "@/components/layout/SiteNav";
 
 import type { Locale } from "@/i18n";
@@ -19,14 +20,27 @@ export function HomePage({
   projects: readonly Project[] | null;
   locale: Locale;
 }) {
+  // The hero figures follow the catalogue: no published rows means no number to show.
+  const covered = new Set((projects ?? []).map((project) => project.category));
+
   return (
     <div>
       <ScrollProgress />
       <SiteNav />
       <main>
-        <Hero />
+        <Hero
+          projectCount={projects ? projects.length : null}
+          projectCategories={projectCategories.filter((category) => covered.has(category))}
+          years={yearsOfPractice()}
+        />
         <div className="defer-paint">
-          <Statistics />
+          <Statistics
+            years={yearsOfPractice()}
+            projects={(projects ?? []).map((project) => ({
+              slug: project.slug,
+              title: project.title,
+            }))}
+          />
         </div>
         <Projects projects={projects} />
         <div className="defer-paint">

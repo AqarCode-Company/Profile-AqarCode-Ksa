@@ -4,7 +4,7 @@ export const impact: Dictionary["impact"] = {
   label: "الأثر بالأرقام",
   stats: [
     {
-      value: "4+",
+      value: "{years}+",
       unit: "سنين",
       label: "بني أنظمة عقارية",
       note: "إعلانات · سمسرة · مباني ذكية",
@@ -27,22 +27,5 @@ export const impact: Dictionary["impact"] = {
       label: "بيانات مستأجرين متداخلة",
       note: "نطاق على مستوى الصف · صلاحيات هرمية",
     },
-  ],
-  marquee: [
-    ".NET 8",
-    "ASP.NET Core",
-    "Next.js",
-    "Angular",
-    "Vue",
-    "Express",
-    "Prisma",
-    "PostgreSQL",
-    "SQL Server",
-    "SignalR",
-    "gRPC",
-    "Redis",
-    "Docker",
-    "Azure DevOps",
-    "Playwright",
   ],
 };

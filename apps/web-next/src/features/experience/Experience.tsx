@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { SectionHeader } from "@/components/shared/SectionHeader";
+import { yearsOfPractice } from "@/app/config/studio";
 import { localizeDigits } from "@/i18n/format";
 import { useI18n } from "@/i18n/use-i18n";
 
@@ -28,7 +29,7 @@ export function Experience() {
           aside={
             <div className="border border-[var(--edge-line)] rounded-2xl px-5 py-4 text-end">
               <p className="font-display tabular-nums tracking-[-0.03em] text-3xl">
-                {localizeDigits(copy.years, locale)}
+                {localizeDigits(copy.years.replace("{years}", String(yearsOfPractice())), locale)}
               </p>
               <p className="text-[0.72rem] tracking-[0.22em] uppercase text-muted-foreground rtl:tracking-normal rtl:normal-case mt-1">
                 {copy.yearsLabel}

@@ -3,7 +3,7 @@ export const experience = {
   eyebrow: "The road so far",
   title: "From freelance builds to enterprise property platforms",
   lede: "Two chapters, one throughline: make property data move fast without letting one tenant see another's.",
-  years: "4+",
+  years: "{years}+",
   yearsLabel: "Years in production",
   highlights: "What I shipped",
   roles: [

@@ -2,7 +2,7 @@ export const impact = {
   label: "Impact in numbers",
   stats: [
     {
-      value: "4+",
+      value: "{years}+",
       unit: "yrs",
       label: "Building property systems",
       note: "Listings · brokerage · smart buildings",
@@ -25,22 +25,5 @@ export const impact = {
       label: "Tenant data crossings in production",
       note: "Row-level scope · hierarchical RBAC",
     },
-  ],
-  marquee: [
-    ".NET 8",
-    "ASP.NET Core",
-    "Next.js",
-    "Angular",
-    "Vue",
-    "Express",
-    "Prisma",
-    "PostgreSQL",
-    "SQL Server",
-    "SignalR",
-    "gRPC",
-    "Redis",
-    "Docker",
-    "Azure DevOps",
-    "Playwright",
   ],
 };

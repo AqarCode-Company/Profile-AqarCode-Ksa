@@ -8,19 +8,17 @@ export const hero = {
   imageAlt:
     "Warm-lit villa with a still reflecting pool — the kind of listing these platforms sell",
   bottom:
-    "Six shipped products. One obsession: property systems that stay fast under real traffic.",
+    "{count} shipped projects. One obsession: property systems that stay fast under real traffic.",
   discover: "See the work",
   availability: "Open to new builds · Cairo, Egypt / remote",
-  stats: [
-    {
-      value: "6",
+  stats: {
+    projects: {
       label: "live products",
-      body: "Hotel, yacht, hostel, marketplace and cleaning platforms you can open today.",
+      body: "Live deployments across {categories}, all open to visit.",
     },
-    {
-      value: "4+",
+    experience: {
       label: "years building",
       body: "From freelance builds to .NET 8 microservices inside a property-tech team.",
     },
-  ],
+  },
 };
