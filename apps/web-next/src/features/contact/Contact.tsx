@@ -4,6 +4,7 @@ import { Reveal } from "@/components/shared/Reveal";
 import { WhatsAppLink } from "@/components/shared/WhatsAppLink";
 import { useI18n } from "@/i18n/use-i18n";
 
+import { ContactForm } from "./ContactForm";
 import { contactChannels, contactEmailHref, contactPhoneHref } from "./content";
 
 export function Contact() {
@@ -73,6 +74,10 @@ export function Contact() {
                   </li>
                 ))}
               </Reveal>
+
+              <div className="lg:mt-6">
+                <ContactForm />
+              </div>
             </div>
 
             <dl className="relative mt-10 grid sm:mt-12 gap-8 border-t border-primary-foreground/15 pt-10 sm:grid-cols-2 lg:grid-cols-4">
