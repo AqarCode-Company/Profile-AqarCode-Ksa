@@ -23,4 +23,14 @@ export function priceIn(plan: PlanId, currency: Currency): number {
   return planPrices[currency][plan];
 }
 
-export const deliveryDays: Readonly<Partial<Record<PlanId, readonly [number, number]>>> = {};
+/**
+ * How long each plan takes, in business days, counted from the moment scope, content and
+ * access are confirmed. The custom plan is a single "from" figure because its first release
+ * is agreed per project.
+ */
+export const deliveryDays: Readonly<Record<PlanId, readonly [number, number?]>> = {
+  starter: [5, 7],
+  mid: [8, 12],
+  expanded: [15, 20],
+  custom: [25],
+};

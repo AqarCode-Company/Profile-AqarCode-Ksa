@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useState } from "react";
 
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { localizeDigits } from "@/i18n/format";
@@ -9,16 +10,21 @@ import { useI18n } from "@/i18n/use-i18n";
 
 import { CurrencySwitcher } from "./CurrencySwitcher";
 import { PlanPrice } from "./PlanPrice";
-import { deliveryDays, planIds } from "./prices";
+import { deliveryDays, planIds, type PlanId } from "./prices";
 
 /**
- * The home page only summarises the plans. Every card links to its own detail page,
- * where the full scope, price and delivery notes live.
+ * The home page only summarises the plans, and the price sits on the back of each card:
+ * the face answers "what do I get and how long does it take", the back answers "what does
+ * it cost and what am I committing to". The card flips on hover with a pointer, on tap with
+ * a finger, and while it holds keyboard focus, so the price is never unreachable.
  */
 export function PricingSummary() {
   const { locale, dir, t } = useI18n();
   const { pricing: copy, pages } = t.studio;
   const Arrow = dir === "rtl" ? ArrowLeft : ArrowRight;
+  const [openPlan, setOpenPlan] = useState<PlanId | null>(null);
+
+  const toggle = (id: PlanId) => setOpenPlan((current) => (current === id ? null : id));
 
   return (
     <section id="pricing" className="scroll-mt-24 px-4 py-16 sm:py-24">
@@ -31,45 +37,98 @@ export function PricingSummary() {
           aside={<CurrencySwitcher label={copy.currencyLabel} />}
         />
 
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {planIds.map((id) => {
             const plan = copy.plans[id];
             const days = deliveryDays[id];
+            const flipped = openPlan === id;
             return (
-              <Link
-                key={id}
-                href={`/${locale}/pricing/${id}`}
-                aria-label={`${copy.details}: ${plan.title}`}
-                className="lift group flex min-w-0 flex-col rounded-3xl bg-card p-6 edge-card transition-colors hover:border-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <h3 className="text-xl leading-snug">{plan.title}</h3>
-                <p className="mt-2 min-h-[3.25rem] text-sm leading-relaxed text-muted-foreground">
-                  {plan.body}
-                </p>
-                <p className="mt-5 border-y border-border py-4 font-medium">
-                  <PlanPrice plan={id} locale={locale} fromLabel={copy.from} />
-                </p>
-                {days ? (
-                  <p className="mt-4 text-sm text-muted-foreground">
-                    {copy.delivery}: <bdi>{localizeDigits(days.join("–"), locale)}</bdi> {copy.days}
-                  </p>
-                ) : null}
-                <span className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-medium text-accent">
-                  {copy.details}
-                  <Arrow
-                    className="size-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                </span>
-              </Link>
+              <li key={id} className="flip-card">
+                <div
+                  className="flip-inner relative h-full rounded-3xl bg-card edge-card"
+                  data-flipped={flipped}
+                >
+                  {/* Face: what the plan is, and how long it takes. */}
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    aria-expanded={flipped}
+                    aria-label={`${copy.showPrice}: ${plan.title}`}
+                    onClick={(event) => {
+                      if ((event.target as HTMLElement).closest("a,button")) return;
+                      toggle(id);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key !== "Enter" && event.key !== " ") return;
+                      if ((event.target as HTMLElement).closest("a,button")) return;
+                      event.preventDefault();
+                      toggle(id);
+                    }}
+                    className="flip-face flex h-full cursor-pointer flex-col rounded-3xl p-6 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <h3 className="text-xl leading-snug">{plan.title}</h3>
+                    <p className="mt-2 min-h-[3.25rem] text-sm leading-relaxed text-muted-foreground">
+                      {plan.body}
+                    </p>
+                    {days ? (
+                      <p className="mt-4 text-sm text-muted-foreground">
+                        {copy.delivery}:{" "}
+                        <bdi className="font-medium text-foreground">
+                          {localizeDigits(days.join("–"), locale)}
+                        </bdi>{" "}
+                        {copy.days}
+                      </p>
+                    ) : null}
+                    <div className="mt-auto flex items-center justify-between gap-2 pt-6">
+                      <button
+                        type="button"
+                        onClick={() => toggle(id)}
+                        className="text-sm font-medium text-accent underline-offset-4 hover:underline focus-visible:underline"
+                      >
+                        {copy.showPrice}
+                      </button>
+                      <Link
+                        href={`/${locale}/pricing/${id}`}
+                        aria-label={`${copy.details}: ${plan.title}`}
+                        className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-accent"
+                      >
+                        {copy.details}
+                        <Arrow className="size-4 shrink-0" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </div>
+
+                  {/* Back: the price, and what the fee does and does not cover. */}
+                  <div className="flip-face flip-back absolute inset-0 flex flex-col rounded-3xl bg-card p-6">
+                    <h3 className="text-sm text-muted-foreground">{plan.title}</h3>
+                    <p className="mt-2 font-display text-2xl leading-tight">
+                      <PlanPrice plan={id} locale={locale} fromLabel={copy.from} />
+                    </p>
+                    <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                      {copy.cardNote}
+                    </p>
+                    <div className="mt-auto flex items-center justify-between gap-2 pt-4">
+                      <button
+                        type="button"
+                        onClick={() => setOpenPlan(null)}
+                        className="text-sm font-medium text-accent underline-offset-4 hover:underline focus-visible:underline"
+                      >
+                        {copy.hidePrice}
+                      </button>
+                      <Link
+                        href={`/${locale}/pricing/${id}`}
+                        className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-accent"
+                      >
+                        {copy.details}
+                        <Arrow className="size-4 shrink-0" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </li>
             );
           })}
-        </div>
-
-        <p className="mt-7 max-w-2xl text-xs leading-relaxed text-muted-foreground">{copy.note}</p>
-        <p className="mt-3 max-w-2xl text-xs leading-relaxed text-muted-foreground">
-          {copy.currencyNote}
-        </p>
+        </ul>
       </div>
     </section>
   );

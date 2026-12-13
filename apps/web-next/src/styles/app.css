@@ -1213,3 +1213,44 @@ html {
 .showcase-panel .project-preview-image {
   z-index: -15;
 }
+
+/* Pricing cards: the face shows the plan, the back shows the price. Hover flips it with a
+   pointer, a tap flips it on touch, and keyboard focus flips it too, so the price is always
+   reachable. Reduced motion keeps the swap without the rotation. */
+@utility flip-card {
+  perspective: 1400px;
+}
+
+.flip-inner {
+  transform-style: preserve-3d;
+  transition: transform 620ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-back {
+  transform: rotateY(180deg);
+}
+
+.flip-inner[data-flipped="true"] {
+  transform: rotateY(180deg);
+}
+
+.flip-card:focus-within .flip-inner {
+  transform: rotateY(180deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .flip-card:hover .flip-inner {
+    transform: rotateY(180deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip-inner {
+    transition: none;
+  }
+}

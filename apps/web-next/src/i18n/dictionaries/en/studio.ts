@@ -66,6 +66,10 @@ export const studio = {
     quote: "Quoted after discovery",
     cta: "Discuss this plan",
     note: "The development fee is a one-time project fee. Running costs are a separate subscription, on your own provider account or on ours, whichever you choose. The domain is registered in your name.",
+    showPrice: "Show price",
+    hidePrice: "Hide price",
+    cardNote:
+      "One-time development fee. Running costs are a separate subscription, on your own provider account or ours. The domain is registered in your name.",
     plans: {
       starter: {
         title: "Starter",
