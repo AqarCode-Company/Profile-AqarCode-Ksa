@@ -13,7 +13,10 @@ export class ContactController {
   /** A rejected submission answers 400 with the contract's error code, never a stack trace. */
   @Post()
   @HttpCode(201)
-  async submit(@Body() body: unknown, @Res({ passthrough: true }) res: Response): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+  async submit(
+    @Body() body: unknown,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise{ ok: true; id: string } | { ok: false; error: string }> {
     if (JSON.stringify(body ?? {}).length > MAX_BODY_BYTES) {
       res.status(413);
       return { ok: false, error: "payload_too_large" };
