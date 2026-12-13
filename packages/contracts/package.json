@@ -3,6 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Reserved for future shared API contracts between web, API, and admin.",
-  "exports": {}
+  "description": "The API contract shared by the public site and the admin dashboard: project, contact and admin shapes.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3"
+  }
 }
