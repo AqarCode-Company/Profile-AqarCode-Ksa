@@ -9,11 +9,11 @@
     "start": "next start -p 3001",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
-    "db:generate": "prisma generate",
-    "db:migrate": "prisma migrate deploy",
-    "db:seed": "bun prisma/seed.ts",
-    "db:seed:admin": "bun prisma/seed-admin.ts",
-    "postinstall": "prisma generate"
+    "db:generate": "prisma generate --schema ../../apps/api/prisma/schema.prisma",
+    "db:migrate": "prisma migrate deploy --schema ../../apps/api/prisma/schema.prisma",
+    "db:seed": "bun ../../apps/api/prisma/seed.ts",
+    "db:seed:admin": "bun ../../apps/api/prisma/seed-admin.ts",
+    "postinstall": "prisma generate --schema ../../apps/api/prisma/schema.prisma"
   },
   "dependencies": {
     "@fontsource-variable/cairo": "^5.3.0",
