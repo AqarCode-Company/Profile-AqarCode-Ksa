@@ -9,4 +9,5 @@ export const techStack = {
   toolsNote:
     "The stack a project gets is chosen for its job, not for a trend: the smallest set that stays fast and stays maintainable.",
   otherSkills: "Other skills",
+  emptyGroup: "Nothing is listed in this group yet.",
 };

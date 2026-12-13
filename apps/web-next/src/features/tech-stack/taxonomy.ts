@@ -105,13 +105,17 @@ export const fallbackTools: readonly string[] = [
  * The second row: the practices that hold across the work rather than a product name.
  * Each one is something the shipped projects actually do.
  */
-export const practices: readonly { readonly en: string; readonly ar: string }[] = [
-  { en: "Bilingual & RTL", ar: "عربي وإنجليزي مع RTL" },
-  { en: "Multi-tenant data", ar: "بيانات متعددة المستأجرين" },
-  { en: "Roles & permissions", ar: "أدوار وصلاحيات" },
-  { en: "Search & filters", ar: "بحث وفلاتر" },
-  { en: "Migrations & deploys", ar: "ترحيلات ونشر" },
-  { en: "Dashboards & reporting", ar: "لوحات وتقارير" },
+export const practices: readonly {
+  readonly en: string;
+  readonly ar: string;
+  readonly group: GroupKey;
+}[] = [
+  { en: "Bilingual & RTL", group: "frontend", ar: "عربي وإنجليزي مع RTL" },
+  { en: "Multi-tenant data", group: "data", ar: "بيانات متعددة المستأجرين" },
+  { en: "Roles & permissions", group: "backend", ar: "أدوار وصلاحيات" },
+  { en: "Search & filters", group: "data", ar: "بحث وفلاتر" },
+  { en: "Migrations & deploys", group: "delivery", ar: "ترحيلات ونشر" },
+  { en: "Dashboards & reporting", group: "frontend", ar: "لوحات وتقارير" },
 ];
 
 export function groupFor(tool: string): GroupKey {

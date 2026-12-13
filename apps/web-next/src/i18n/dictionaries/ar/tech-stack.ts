@@ -10,4 +10,5 @@ export const techStack: Dictionary["techStack"] = {
   tools: "مهارات البرمجة",
   toolsNote: "التقنيات بتتختار حسب الشغل مش حسب الترند: أقل مجموعة تفضل سريعة وتفضل قابلة للصيانة.",
   otherSkills: "مهارات تانية",
+  emptyGroup: "لسه مفيش حاجات في المجموعة دي.",
 };
