@@ -1,6 +1,0 @@
-export const theme = {
-  toLight: "Switch to light mode",
-  toDark: "Switch to dark mode",
-  light: "Light mode",
-  dark: "Dark mode",
-};

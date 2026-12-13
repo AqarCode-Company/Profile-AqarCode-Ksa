@@ -1,5 +1,7 @@
 name: CI
 
+# The repository-wide gate: one install, the shared package, the generated client
+# and formatting. Each app's own workflow covers that app's tests and build.
 on:
   push:
     branches: [main]
@@ -23,23 +25,11 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Lint
-        run: bun run lint
+      - name: Build the contracts package
+        run: bun run --cwd packages/contracts build
 
-      - name: Typecheck
-        run: bun run typecheck
+      - name: Generate the Prisma client
+        run: bun run --cwd apps/api db:generate
 
       - name: Check formatting
         run: bun run format:check
-
-      - name: Unit tests
-        run: bun run test
-
-      - name: Production build
-        run: bun run build
-
-      - name: Verify build artifacts
-        run: bun run verify:build
-
-      - name: Build and verify Vercel SSR output
-        run: bun run build:vercel

@@ -8,7 +8,7 @@
 > **Note:** the early entries below record decisions about `apps/web`, the retired Vite
 > site. They are kept as history. The live site is `apps/web-next`.
 
-Every change to `apps/web` or root tooling must pass from the repository root:
+Every change must pass the gates of the app it touches; each app has its own workflow:
 
 | Gate                  | Command                         | Expected result                                                |
 | --------------------- | ------------------------------- | -------------------------------------------------------------- |

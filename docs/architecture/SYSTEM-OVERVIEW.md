@@ -1,7 +1,7 @@
 # Architecture overview
 
 Three applications, one shared type package and one shared formatting package, in a Bun
-workspace. `apps/web-next` is the public site and the only thing deployed today. `apps/admin`
+workspace. `apps/web-next` is the public site. `apps/admin`
 is the dashboard and `apps/api` is the service it talks to; neither has a host yet.
 
 ```
@@ -10,7 +10,6 @@ apps/admin      Next.js dashboard, bearer-token session against the API
 apps/api        NestJS service, Prisma schema and migrations inside it
 packages/contracts  shared request and response types, built to dist
 packages/config     shared Prettier configuration
-apps/web        the retired Vite site, kept in the tree, not deployed
 ```
 
 ## How the pieces talk today

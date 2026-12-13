@@ -10,7 +10,6 @@ behind both.
 | `apps/web-next`      | The public site: Next.js App Router, Arabic and English, the live domain   | Vercel, root `apps/web-next` |
 | `apps/admin`         | The dashboard: its own Next.js app, sign-in and projects on a bearer token | Nothing yet                  |
 | `apps/api`           | The API: NestJS, projects, contact and admin, with Prisma inside it        | Nothing yet                  |
-| `apps/web`           | The retired Vite site, still in the tree and still checked by CI           | Nothing                      |
 | `packages/contracts` | Types the API and the apps share, compiled to `dist`                       | Library                      |
 | `packages/config`    | The shared Prettier configuration                                          | Library                      |
 | `docs`               | Architecture, development, security and quality notes                      | -                            |
@@ -38,9 +37,7 @@ bun install --frozen-lockfile      # one install at the root covers every worksp
 | `bun run --cwd apps/api test`      | The API's unit tests                                |
 | `bun run format` / `format:check`  | Prettier with `packages/config/prettier.config.mjs` |
 
-The root `bun run dev`, `build`, `lint`, `typecheck` and `test` scripts still point at
-`apps/web`, the retired Vite site, and `ci.yml` runs them for that app. They are not the
-commands for the live site.
+The root package keeps only the formatting scripts. Everything else is run per app, as the table above shows.
 
 ## Where a new file belongs
 
@@ -55,6 +52,6 @@ that app's own file.
 
 ## CI
 
-One workflow per concern, each named for what it checks: `ci.yml` (the legacy `apps/web`
-quality gates), `ci-web-next.yml`, `ci-admin.yml`, `ci-api.yml`, `ci-contracts.yml`, plus
+One workflow per concern, each named for what it checks: `ci-web-next.yml`, `ci-admin.yml`,
+`ci-api.yml`, `ci-contracts.yml`, plus
 `security.yml`, `dependency-review.yml`, `labels.yml`, `pr-labeler.yml` and `release.yml`.

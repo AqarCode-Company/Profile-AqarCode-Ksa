@@ -1,6 +1,0 @@
-export const footer = {
-  blurb:
-    "AqarCode builds websites and software for real estate — listing portals, booking flows and brokerage systems on .NET 8 and Next.js.",
-  discipline: "Websites & software for real estate",
-  location: "Cairo, Egypt · Remote friendly",
-};
