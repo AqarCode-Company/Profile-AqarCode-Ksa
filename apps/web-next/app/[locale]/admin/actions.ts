@@ -1,0 +1,171 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { cookies, headers } from "next/headers";
+import { redirect } from "next/navigation";
+
+import { getCurrentAdmin } from "@/lib/admin-session";
+import {
+  SESSION_COOKIE,
+  SESSION_TTL_DAYS,
+  clearAttempts,
+  createSession,
+  deleteSession,
+  noteFailedAttempt,
+  recordAudit,
+  tooManyAttempts,
+  verifyPassword,
+} from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+
+export interface LoginState {
+  error?: string;
+}
+
+/** Sign in with email + password; sets an HttpOnly session cookie on success. */
+export async function signIn(
+  locale: string,
+  _previous: LoginState,
+  formData: FormData,
+): Promise<LoginState> {
+  const email = String(formData.get("email") ?? "")
+    .trim()
+    .toLowerCase();
+  const password = String(formData.get("password") ?? "");
+
+  if (!email || !password) return { error: "Email and password are required." };
+
+  const headerList = await headers();
+  const ip = headerList.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+  const throttleKey = `${ip ?? "unknown"}:${email}`;
+
+  if (tooManyAttempts(throttleKey)) {
+    return { error: "Too many attempts. Try again in a few minutes." };
+  }
+
+  const admin = await prisma.adminUser.findUnique({ where: { email } });
+  const passwordOk = admin ? await verifyPassword(admin.passwordHash, password) : false;
+
+  if (!admin || !passwordOk) {
+    noteFailedAttempt(throttleKey);
+    await recordAudit({
+      adminUserId: admin?.id ?? null,
+      action: "login_failed",
+      entity: "AdminUser",
+      entityId: email,
+      detail: { ip },
+    });
+    return { error: "Wrong email or password." };
+  }
+
+  clearAttempts(throttleKey);
+  const { token } = await createSession(admin.id, {
+    ip,
+    userAgent: headerList.get("user-agent"),
+  });
+
+  await prisma.adminUser.update({
+    where: { id: admin.id },
+    data: { lastLoginAt: new Date() },
+  });
+  await recordAudit({
+    adminUserId: admin.id,
+    action: "login",
+    entity: "AdminUser",
+    entityId: admin.id,
+    detail: { ip },
+  });
+
+  const store = await cookies();
+  store.set(SESSION_COOKIE, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: SESSION_TTL_DAYS * 24 * 60 * 60,
+  });
+
+  redirect(`/${locale}/admin/projects`);
+}
+
+export async function signOut(locale: string): Promise<void> {
+  const store = await cookies();
+  const token = store.get(SESSION_COOKIE)?.value;
+  const admin = await getCurrentAdmin();
+
+  await deleteSession(token);
+  store.delete(SESSION_COOKIE);
+
+  if (admin) {
+    await recordAudit({
+      adminUserId: admin.id,
+      action: "logout",
+      entity: "AdminUser",
+      entityId: admin.id,
+    });
+  }
+
+  redirect(`/${locale}/admin/login`);
+}
+
+export interface ProjectFormState {
+  error?: string;
+  savedAt?: number;
+}
+
+/** Saves the editable fields of one project and writes an audit entry. */
+export async function updateProject(
+  locale: string,
+  slug: string,
+  _previous: ProjectFormState,
+  formData: FormData,
+): Promise<ProjectFormState> {
+  const admin = await getCurrentAdmin();
+  if (!admin) redirect(`/${locale}/admin/login`);
+
+  const text = (key: string) => String(formData.get(key) ?? "").trim();
+  const titleEn = text("titleEn");
+  const titleAr = text("titleAr");
+  const summaryEn = text("summaryEn");
+  const summaryAr = text("summaryAr");
+
+  if (!titleEn || !titleAr || !summaryEn || !summaryAr) {
+    return { error: "Titles and summaries are required in both languages." };
+  }
+
+  const status = text("status") === "PUBLISHED" ? "PUBLISHED" : "DRAFT";
+  const sortOrderRaw = Number(text("sortOrder"));
+  const sortOrder = Number.isFinite(sortOrderRaw) ? Math.trunc(sortOrderRaw) : 0;
+  const featured = formData.get("featured") === "on";
+
+  const existing = await prisma.project.findUnique({ where: { slug } });
+  if (!existing) return { error: "That project no longer exists." };
+
+  await prisma.project.update({
+    where: { slug },
+    data: {
+      titleEn,
+      titleAr,
+      summaryEn,
+      summaryAr,
+      descriptionEn: text("descriptionEn") || summaryEn,
+      descriptionAr: text("descriptionAr") || summaryAr,
+      status,
+      sortOrder,
+      featured,
+    },
+  });
+
+  await recordAudit({
+    adminUserId: admin.id,
+    action: "update",
+    entity: "Project",
+    entityId: slug,
+    detail: { status, sortOrder, featured },
+  });
+
+  revalidatePath(`/${locale}/admin/projects`);
+  revalidatePath(`/${locale}/admin/projects/${slug}`);
+
+  return { savedAt: Date.now() };
+}
