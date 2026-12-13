@@ -1,15 +1,15 @@
 # `@ms-realestate/contracts`
 
-Reserved boundary for the future typed API contract. **No implementation exists yet.**
+The API contract both clients compile against: the public site (`apps/web-next`) and the
+admin dashboard (`apps/admin`).
 
-When the ASP.NET Core API is built, this package is the only place where cross-application
-request/response shapes should live:
+- `src/projects.ts` — the published project shape and the category vocabulary.
+- `src/contact.ts` — the contact submission the endpoint accepts and why it rejects one.
+- `src/admin.ts` — the admin roles and the signed-in identity the session resolves.
 
-- OpenAPI document exported from the API build.
-- Generated TypeScript types and client used by `apps/web` and the future `apps/admin`.
-- Versioned namespaces such as `v1.Property`, `v1.Brokerage`, and `v1.Telemetry`.
-- ProblemDetails error envelope shared by all consumers.
+Rules:
 
-Application code must not import from a future API or admin project directly, and neither
-placeholder may be treated as an implemented service today. See
-[`docs/architecture/future-api.md`](../../docs/architecture/future-api.md).
+- Only what two or more apps need lives here. One consumer means the type belongs in that app.
+- The package holds types and constants, never database access, React components or framework code.
+- Once the NestJS API owns these endpoints, `src/generated/` carries the client generated from its
+  OpenAPI document and the hand-written shapes here are replaced by the generated ones.

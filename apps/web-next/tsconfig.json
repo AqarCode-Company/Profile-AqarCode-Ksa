@@ -27,7 +27,8 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@ms-realestate/contracts": ["../../packages/contracts/src/index.ts"]
     },
     "types": ["node", "bun-types"]
   },

@@ -3,8 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Shared formatting configuration for the MS-RealEstate workspace.",
+  "description": "Shared formatting and TypeScript configuration for every app and package in the workspace.",
   "exports": {
-    "./prettier": "./prettier.config.mjs"
+    "./prettier": "./prettier.config.mjs",
+    "./tsconfig.base.json": "./tsconfig.base.json"
   }
 }
