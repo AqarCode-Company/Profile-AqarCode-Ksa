@@ -41,7 +41,7 @@ export function parseContactPayload(raw: unknown): ContactParse & { honeypot?: b
   }
 
   const phone = text(body["phone"]);
-  if (tooLong(phone, MAX_PHONE) return { ok: false, error: "phone_too_long" };
+  if (tooLong(phone, MAX_PHONE)) return { ok: false, error: "phone_too_long" };
 
   const subject = text(body["subject"]);
   if (tooLong(subject, MAX_SUBJECT)) return { ok: false, error: "subject_too_long" };
