@@ -66,9 +66,9 @@ function fromTaxonomy(
   }
   return {
     groups,
-    practices: (practiceNames.length
+    practices: practiceNames.length
       ? practiceNames.map((name) => ({ name, iconKey: null }))
-      : defaultPractices.map((practice) => ({ name: practice[locale], iconKey: null }))),
+      : defaultPractices.map((practice) => ({ name: practice[locale], iconKey: null })),
     source,
   };
 }
@@ -96,14 +96,13 @@ async function fromDashboard(locale: Locale): Promise<TechStackModel | null> {
     const own = items.filter((item) => item.groupId === group.id && !item.isOther);
     return {
       title:
-        (locale === "ar" ? clean(group.titleAr) ?? clean(group.titleEn) : clean(group.titleEn)) ?? "",
+        (locale === "ar" ? (clean(group.titleAr) ?? clean(group.titleEn)) : clean(group.titleEn)) ??
+        "",
       detail:
         (locale === "ar"
-          ? clean(group.descriptionAr) ?? clean(group.descriptionEn)
+          ? (clean(group.descriptionAr) ?? clean(group.descriptionEn))
           : clean(group.descriptionEn)) ?? "",
-      tools: own
-        .map((item) => clean(item.name))
-        .filter((name): name is string => name !== null),
+      tools: own.map((item) => clean(item.name)).filter((name): name is string => name !== null),
     };
   });
 

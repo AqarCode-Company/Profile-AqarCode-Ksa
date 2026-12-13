@@ -111,7 +111,9 @@ export function TechStack({ model }: { model: TechStackModel }) {
                       <Icon className="size-4" />
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-[1.05rem] leading-snug font-medium">{group.title}</span>
+                      <span className="block text-[1.05rem] leading-snug font-medium">
+                        {group.title}
+                      </span>
                       <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">
                         {group.detail}
                       </span>
@@ -123,7 +125,10 @@ export function TechStack({ model }: { model: TechStackModel }) {
           </Reveal>
 
           {/* Right: every tool as a tag, then the practices as round marks. */}
-          <Reveal className="relative overflow-hidden rounded-4xl bg-card p-6 edge-card sm:p-8" delay={80}>
+          <Reveal
+            className="relative overflow-hidden rounded-4xl bg-card p-6 edge-card sm:p-8"
+            delay={80}
+          >
             <span
               aria-hidden="true"
               className="pointer-events-none absolute -top-24 end-[-3rem] size-64 rounded-full bg-primary/10 blur-3xl"
