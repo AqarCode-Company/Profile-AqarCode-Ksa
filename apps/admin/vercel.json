@@ -1,0 +1,4 @@
+{
+  "buildCommand": "cd ../.. && bun install --frozen-lockfile && bun run --cwd apps/admin build",
+  "installCommand": "echo skip-install"
+}

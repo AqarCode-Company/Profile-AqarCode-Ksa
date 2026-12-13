@@ -6,7 +6,7 @@
   "description": "The AqarCode dashboard: the site's projects, messages and admins, on a bearer-token session.",
   "scripts": {
     "dev": "next dev -p 3004",
-    "build": "next build",
+    "build": "bun run --cwd ../../packages/contracts build && next build",
     "start": "next start -p 3004",
     "typecheck": "tsc --noEmit"
   },
