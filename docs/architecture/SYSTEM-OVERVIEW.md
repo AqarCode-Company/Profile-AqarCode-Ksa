@@ -1,33 +1,34 @@
 # Architecture overview
 
-The repository is a Bun workspace with one implemented application and two documented
-future applications.
+Three applications, one shared type package and one shared formatting package, in a Bun
+workspace. `apps/web-next` is the public site and the only thing deployed today. `apps/admin`
+is the dashboard and `apps/api` is the service it talks to; neither has a host yet.
 
-```text
-MS-RealEstate/
-├── apps/
-│   ├── web/           React 19 portfolio + TanStack Start SSR (implemented)
-│   ├── api/           ASP.NET Core REST API blueprint (docs only)
-│   └── admin/         Angular admin blueprint (docs only)
-├── packages/
-│   ├── config/        Shared Prettier config (implemented)
-│   └── contracts/     Reserved typed API contracts (docs only)
-├── docs/              Architecture, development, security, QA
-├── scripts/           Build artifact verification
-└── .github/           CI and issue templates
+```
+apps/web-next   Next.js site, Arabic + English, Vercel root directory
+apps/admin      Next.js dashboard, bearer-token session against the API
+apps/api        NestJS service, Prisma schema and migrations inside it
+packages/contracts  shared request and response types, built to dist
+packages/config     shared Prettier configuration
+apps/web        the retired Vite site, kept in the tree, not deployed
 ```
 
-## Design principles
+## How the pieces talk today
 
-1. **One real product at a time.** Only `apps/web` has runtime code.
-2. **Thin routes.** Route files define metadata and compose layouts; business/presentation
-   logic lives in `features`, `app/layouts`, and shared components.
-3. **Generated artifacts stay generated.** TanStack Router owns `src/routeTree.gen.ts`.
-4. **No cross-app shortcuts.** Future API/admin code communicates through versioned
-   contracts in `packages/contracts`.
-5. **Tooling is workspace-wide.** Root scripts are the only supported entry points; each
-   delegates to a concrete workspace script.
-6. **Vendor-neutral runtime.** Error capture, reporting, and build tooling are owned by this
-   repository rather than by an external app platform.
+- The browser loads `apps/web-next` from Vercel.
+- `apps/web-next` reads and writes Postgres through Prisma, in its own route handlers and its
+  own `/admin` server actions. The API is not in that path yet.
+- `apps/admin` calls `apps/api` over HTTP with a bearer token, but neither is deployed, so this
+  only runs locally.
 
-See the topic documents for the detailed rules.
+## How they are meant to talk
+
+```
+browser -> apps/web-next (public pages)
+browser -> apps/admin    (dashboard)
+apps/admin -> apps/api   (projects, contact, admin sessions, audit log)
+apps/api  -> Postgres    (Prisma)
+```
+
+The move happens once the API has a host. Until then the site keeps working exactly as it does
+now, and the duplication is deliberate rather than accidental.
