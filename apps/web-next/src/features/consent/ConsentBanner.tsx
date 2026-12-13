@@ -127,7 +127,8 @@ export function ConsentBanner() {
         {status}
       </span>
       <div
-        className="fixed bottom-4 left-1/2 z-[70] w-[min(560px,calc(100vw-24px))] -translate-x-1/2"
+        data-consent-banner=""
+        className="fixed bottom-4 left-1/2 z-[70] w-[min(560px,calc(100vw-24px))] -translate-x-1/2 sm:right-5 sm:left-auto sm:translate-x-0"
         style={{ bottom: "max(16px, env(safe-area-inset-bottom))" }}
       >
         <div
