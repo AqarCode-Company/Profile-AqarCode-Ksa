@@ -6,6 +6,33 @@ export const contact = {
   primaryCta: "Send the brief",
   secondaryCta: "Call me",
   whatsapp: "WhatsApp",
+  form: {
+    title: "Send a message",
+    name: "Your name",
+    email: "Email",
+    phone: "Phone (optional)",
+    subject: "Subject (optional)",
+    message: "What do you need built?",
+    submit: "Send",
+    sending: "Sending…",
+    success: "Thanks, it is in. You will hear back by email.",
+    error: "That did not send. Please email instead.",
+    validation: {
+      name_required: "Your name is required.",
+      name_too_long: "Your name must be 120 characters or fewer.",
+      email_invalid: "Enter a valid email address.",
+      email_too_long: "Your email must be 254 characters or fewer.",
+      phone_too_long: "Your phone number must be 40 characters or fewer.",
+      subject_too_long: "Your subject must be 160 characters or fewer.",
+      message_too_short: "Please enter at least 10 characters.",
+      message_too_long: "Your message must be 5,000 characters or fewer.",
+      source_page_too_long:
+        "The submitted page reference is too long. Please refresh and try again.",
+      invalid_json: "The request could not be read. Please try again.",
+      request_too_large: "The submitted request is too large. Please shorten it and try again.",
+      storage_failed: "We could not save your message. Please email instead.",
+    },
+  },
   replyNote: "I reply within one working day",
   engagements: [
     {

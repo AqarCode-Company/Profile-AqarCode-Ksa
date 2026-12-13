@@ -1,0 +1,40 @@
+name: Enhancement
+description: A new capability or a change in how something works
+title: "[Enhancement] "
+labels: ["type: enhancement", "status: triage"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Web (apps/web-next)
+        - API (apps/api or route handlers)
+        - Admin dashboard
+        - CI and tooling
+        - Docs
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve
+      description: Who is it for, and what can they not do today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you have in mind
+      description: The behaviour you want, not necessarily the implementation.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: textarea
+    id: done
+    attributes:
+      label: How we will know it is done
+      description: The checks that would make this closable.
