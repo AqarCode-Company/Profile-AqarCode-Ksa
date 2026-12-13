@@ -5,7 +5,9 @@ import { join } from "node:path";
 import { markSrc, projectMarks } from "../src/features/projects/marks";
 import { responsiveCovers } from "../src/features/projects/covers";
 
-const slugs = [...responsiveCovers].map((file) => file.replace("/images/", "").replace(".webp", ""));
+const slugs = [...responsiveCovers].map((file) =>
+  file.replace("/images/", "").replace(".webp", ""),
+);
 const publicDir = join(import.meta.dir, "..", "public");
 
 describe("project logo marks", () => {

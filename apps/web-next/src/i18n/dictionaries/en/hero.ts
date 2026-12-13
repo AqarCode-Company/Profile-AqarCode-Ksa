@@ -7,7 +7,8 @@ export const hero = {
   wordmark: { lead: "Aqar", accent: "Code" },
   imageAlt:
     "Warm-lit villa with a still reflecting pool — the kind of listing these platforms sell",
-  bottom: "{count} shipped projects. One obsession: property systems that stay fast under real traffic.",
+  bottom:
+    "{count} shipped projects. One obsession: property systems that stay fast under real traffic.",
   discover: "See the work",
   availability: "Open to new builds · Cairo, Egypt / remote",
   stats: {

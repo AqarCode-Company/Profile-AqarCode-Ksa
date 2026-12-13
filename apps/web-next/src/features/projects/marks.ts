@@ -16,12 +16,12 @@ export const projectMarks: Readonly<Record<string, ProjectMarkKind>> = {
   "dahab-hostel": "lockup",
   "beit-el-saad": "lockup",
   "adnan-tours": "mark",
-  "awzan": "mark",
-  "egyproperty": "mark",
-  "gammbaz": "mark",
+  awzan: "mark",
+  egyproperty: "mark",
+  gammbaz: "mark",
   "new-cetris": "mark",
-  "sal7lyy": "mark",
-  "stepinside": "mark",
+  sal7lyy: "mark",
+  stepinside: "mark",
 };
 
 /** The logo file for a project, or null when its site has none. */

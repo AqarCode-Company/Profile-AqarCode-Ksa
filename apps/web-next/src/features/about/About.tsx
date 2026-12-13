@@ -2,6 +2,7 @@
 
 import { Reveal } from "@/components/shared/Reveal";
 import { SectionHeader } from "@/components/shared/SectionHeader";
+import { yearsOfPractice } from "@/app/config/studio";
 import { localizeDigits } from "@/i18n/format";
 import { useI18n } from "@/i18n/use-i18n";
 
@@ -51,7 +52,7 @@ export function About() {
             </div>
             <div className="edge-card absolute bottom-3 end-3 max-w-[10.5rem] rounded-2xl bg-card/95 p-3 backdrop-blur lg:-bottom-6 lg:-end-8 lg:max-w-[14rem] lg:p-5">
               <p className="font-display tabular-nums tracking-[-0.03em] text-2xl">
-                {localizeDigits(copy.years, locale)}
+                {localizeDigits(copy.years.replace("{years}", String(yearsOfPractice())), locale)}
               </p>
               <p className="mt-1 text-[0.7rem] leading-relaxed text-muted-foreground lg:text-xs">
                 {copy.yearsNote}

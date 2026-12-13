@@ -5,7 +5,7 @@ export const experience: Dictionary["experience"] = {
   eyebrow: "الطريق لحد هنا",
   title: "من شغل لحسابي لمنصات عقارية للمؤسسات",
   lede: "فصلين، وخيط واحد: خلّي بيانات العقار تتحرك بسرعة من غير ما مستأجر يشوف بيانات غيره.",
-  years: "4+",
+  years: "{years}+",
   yearsLabel: "سنين في الإنتاج",
   highlights: "اللي سلّمته",
   roles: [
