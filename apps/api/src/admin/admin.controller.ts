@@ -126,7 +126,7 @@ export class AdminController {
     @Headers("authorization") header: string | undefined,
     @Query("limit") limitRaw: string | undefined,
     @Res({ passthrough: true }) res: Response,
-  ): Promise<{; ok: true; entries: readonly unknown[] } | { ok: false; error: string }> {
+  ): Promise<{ ok: true; entries: readonly unknown[] } | { ok: false; error: string }> {
     const admin = await this.auth.resolveSession(bearer(header));
     if (!admin) {
       res.status(401);
