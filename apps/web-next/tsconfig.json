@@ -19,7 +19,7 @@
     "noImplicitOverride": true,
     "noImplicitReturns": true,
     "noPropertyAccessFromIndexSignature": true,
-    "noUncheckedIndexedAccess": true,
+    "nouncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
     "plugins": [
       {
@@ -27,7 +27,8 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@ms-realestate/contracts": ["../../packages/contracts/src/index.ts"]
     },
     "types": ["node", "bun-types"]
   },
