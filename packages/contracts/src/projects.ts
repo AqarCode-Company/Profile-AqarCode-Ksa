@@ -25,7 +25,9 @@ export function resolveStoredProjectCategory(
   category: keyof typeof storageCategorySlugs,
   slug: string,
 ): ProjectCategorySlug {
-  if (category === "HOSPITALITY" && slug === "almarsa-yacht") return "travel";
+  // The user placed Al Marsa Yacht under services; the row keeps its old stored value until
+  // the catalogue migration runs.
+  if (category === "HOSPITALITY" && slug === "almarsa-yacht") return "services";
   return storageCategorySlugs[category];
 }
 

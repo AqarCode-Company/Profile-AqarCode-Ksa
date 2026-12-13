@@ -57,7 +57,7 @@ describe("toPublicProject", () => {
     expect(toPublicProject({ ...row, category: "HOSPITALITY" }, "en").category).toBe("hotels");
     expect(
       toPublicProject({ ...row, slug: "almarsa-yacht", category: "HOSPITALITY" }, "ar").category,
-    ).toBe("travel");
+    ).toBe("services");
     expect(toPublicProject({ ...row, category: "MARKETPLACES" }, "en").category).toBe(
       "accessories",
     );

@@ -11,17 +11,12 @@ import { prefersReducedMotion, supportsFinePointer } from "@/lib/motion";
 
 import { BANNER_GAP, STICKY_STEP, fitsViewport, pinnedTop } from "./deck-layout";
 import { ProjectPreview } from "./ProjectPreview";
+import { coverSrcSet } from "./covers";
 import { localizedProjectPath, projectPath } from "./paths";
 import type { Project } from "./types";
 
 /** Used before the header is measured, and if it is missing. */
 const FALLBACK_NAV_BOTTOM = 76;
-const responsiveCovers = new Set([
-  "/images/duset-hotels.webp",
-  "/images/stayro.webp",
-  "/images/dahab-hostel.webp",
-  "/images/vingo-roll.webp",
-]);
 
 export function ShowcaseDeck({ projects }: { projects: readonly Project[] }) {
   const deck = useRef<HTMLDivElement>(null);
@@ -149,7 +144,7 @@ function ShowcasePanel({
   const { dir, locale, t } = useI18n();
   const Arrow = dir === "rtl" ? ArrowLeft : ArrowRight;
   const copy = t.projects;
-  const responsive = responsiveCovers.has(project.coverImage);
+  const responsive = coverSrcSet(project.coverImage);
   const number = (value: number) => localizeDigits(String(value).padStart(2, "0"), locale);
 
   return (
@@ -157,11 +152,7 @@ function ShowcasePanel({
       <img
         className="absolute inset-0 -z-20 h-full w-full object-cover object-top"
         src={project.coverImage}
-        srcSet={
-          responsive
-            ? `${project.coverImage.replace(".webp", "-700.webp")} 700w, ${project.coverImage} 1400w`
-            : undefined
-        }
+        srcSet={responsive}
         sizes={responsive ? "(min-width: 1056px) 1024px, calc(100vw - 32px)" : undefined}
         alt={`${project.title} ${copy.imageAltSuffix}`}
         loading="lazy"
