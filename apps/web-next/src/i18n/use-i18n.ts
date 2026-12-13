@@ -1,5 +1,3 @@
-"use client";
-
 import { useContext } from "react";
 
 import { I18nContext, type I18nValue } from "./i18n-context";

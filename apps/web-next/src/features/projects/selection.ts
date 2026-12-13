@@ -1,5 +1,3 @@
-"use client";
-
 import type { Project, ProjectFilter } from "./types";
 
 export interface ProjectSelection {

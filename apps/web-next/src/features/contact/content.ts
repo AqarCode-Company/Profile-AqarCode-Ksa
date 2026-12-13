@@ -1,5 +1,3 @@
-"use client";
-
 import { siteConfig } from "@/app/config/site";
 
 export interface ContactChannel {

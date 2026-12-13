@@ -1,5 +1,3 @@
-"use client";
-
 import type { Project } from "./types";
 
 export const PAGE_SIZE = 4;

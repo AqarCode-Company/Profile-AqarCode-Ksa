@@ -1,5 +1,3 @@
-"use client";
-
 import { About } from "@/features/about/About";
 import { ConsentBanner } from "@/features/consent/ConsentBanner";
 import { Contact } from "@/features/contact/Contact";

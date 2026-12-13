@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * Reading-progress bar.
  *

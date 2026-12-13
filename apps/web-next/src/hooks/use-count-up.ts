@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef, useState } from "react";
 import { easeOutExpo, observeOnce, prefersReducedMotion } from "@/lib/motion";
 

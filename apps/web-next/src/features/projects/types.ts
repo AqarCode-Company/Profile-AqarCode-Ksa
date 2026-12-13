@@ -1,5 +1,3 @@
-"use client";
-
 export const projectCategories = ["hospitality", "marketplaces", "services"] as const;
 
 export type ProjectCategory = (typeof projectCategories)[number];

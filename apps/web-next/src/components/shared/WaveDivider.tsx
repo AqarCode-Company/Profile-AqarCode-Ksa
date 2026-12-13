@@ -1,5 +1,3 @@
-"use client";
-
 type WaveDividerProps = {
   /** "top" sits at the section's top edge, "bottom" at its bottom edge. */
   position?: "top" | "bottom";
