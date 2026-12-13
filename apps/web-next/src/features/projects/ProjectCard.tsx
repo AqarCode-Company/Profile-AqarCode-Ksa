@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpLeft, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
 import { SpotlightCard } from "@/components/shared/SpotlightCard";
@@ -22,9 +22,13 @@ export function ProjectCard({
   const { dir, locale, t } = useI18n();
   const copy = t.projects;
   const Arrow = dir === "rtl" ? ArrowLeft : ArrowRight;
+  const External = dir === "rtl" ? ArrowUpLeft : ArrowUpRight;
   const Title = titleLevel;
   const href = localizedProjectPath(locale, projectPath(project.slug));
   const srcSet = coverSrcSet(project.coverImage);
+  // Only http(s) links are treated as a live site; anything else renders nothing.
+  const liveUrl =
+    project.demoUrl && /^https?:\/\//i.test(project.demoUrl) ? project.demoUrl : null;
 
   return (
     <SpotlightCard
@@ -43,6 +47,18 @@ export function ProjectCard({
           width={1400}
           height={826}
         />
+        {project.secondaryImage ? (
+          <img
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100"
+            src={project.secondaryImage}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            width={1400}
+            height={826}
+          />
+        ) : null}
         <ProjectPreview slug={project.slug} />
         <span
           aria-hidden="true"
@@ -75,15 +91,27 @@ export function ProjectCard({
           </ul>
         ) : null}
 
-        <div className="mt-auto pt-8">
+        <div className="mt-auto flex flex-wrap items-center gap-2 pt-8">
           <Link
             href={href}
             aria-label={`${copy.viewDetails}: ${project.title}`}
-            className="focus-visible:ring-accent inline-flex w-fit items-center gap-2 rounded-full border border-foreground/20 px-4 py-2 text-xs font-medium tracking-[0.12em] uppercase transition-colors outline-none hover:border-accent hover:text-accent focus-visible:ring-2 rtl:tracking-normal"
+            className="focus-visible:ring-accent inline-flex min-h-9 w-fit items-center gap-2 rounded-full border border-foreground/20 px-4 py-2 text-xs font-medium tracking-[0.12em] uppercase transition-colors outline-none hover:border-accent hover:text-accent focus-visible:ring-2 rtl:tracking-normal"
           >
             {copy.viewDetails}
             <Arrow className="size-4" aria-hidden="true" />
           </Link>
+          {liveUrl ? (
+            <a
+              href={liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${copy.liveSite}: ${project.title}`}
+              className="focus-visible:ring-accent inline-flex min-h-9 w-fit items-center gap-2 rounded-full border border-transparent px-4 py-2 text-xs font-medium tracking-[0.12em] text-muted-foreground uppercase transition-colors outline-none hover:border-accent hover:text-accent focus-visible:ring-2 rtl:tracking-normal"
+            >
+              {copy.liveSite}
+              <External className="size-4" aria-hidden="true" />
+            </a>
+          ) : null}
         </div>
       </div>
     </SpotlightCard>

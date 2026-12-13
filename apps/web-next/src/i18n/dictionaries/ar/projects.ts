@@ -31,4 +31,12 @@ export const projects: Dictionary["projects"] = {
   backToProjects: "ارجع للمشاريع",
   projectOverview: "عن المشروع",
   technologies: "التقنيات",
+  liveSite: "الموقع المباشر",
+  versionLabel: "الإصدار",
+  components: "اللي بنيناه",
+  relatedProjects: "مشاريع قريبة",
+  factsTitle: "نظرة سريعة",
+  statusLabel: "الحالة",
+  liveNow: "متاح",
+  previewOnly: "معاينة فقط",
 };

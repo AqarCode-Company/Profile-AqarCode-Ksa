@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpLeft, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, type PointerEvent } from "react";
 
@@ -143,8 +143,11 @@ function ShowcasePanel({
 }) {
   const { dir, locale, t } = useI18n();
   const Arrow = dir === "rtl" ? ArrowLeft : ArrowRight;
+  const External = dir === "rtl" ? ArrowUpLeft : ArrowUpRight;
   const copy = t.projects;
   const responsive = coverSrcSet(project.coverImage);
+  const liveUrl =
+    project.demoUrl && /^https?:\/\//i.test(project.demoUrl) ? project.demoUrl : null;
   const number = (value: number) => localizeDigits(String(value).padStart(2, "0"), locale);
 
   return (
@@ -197,7 +200,7 @@ function ShowcasePanel({
             ))}
           </ul>
         ) : null}
-        <div className="mt-5">
+        <div className="mt-5 flex flex-wrap items-center gap-2">
           <span onPointerMove={pullCTA} onPointerLeave={resetCTA} className="inline-flex">
             <Link
               href={localizedProjectPath(locale, projectPath(project.slug))}
@@ -211,6 +214,18 @@ function ShowcasePanel({
               />
             </Link>
           </span>
+          {liveUrl ? (
+            <a
+              href={liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${copy.liveSite}: ${project.title}`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-transparent px-3 py-2 text-sm font-medium text-muted-foreground outline-none transition-colors hover:border-accent hover:text-accent focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              {copy.liveSite}
+              <External className="size-4" aria-hidden="true" />
+            </a>
+          ) : null}
         </div>
       </div>
     </article>
