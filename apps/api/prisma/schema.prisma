@@ -13,9 +13,14 @@ datasource db {
 }
 
 enum ProjectCategory {
+  // Still read by the previous deployment. See the project taxonomy migration.
   HOSPITALITY
   MARKETPLACES
   SERVICES
+  HOTELS
+  TRAVEL
+  REAL_ESTATE
+  ACCESSORIES
 }
 
 enum ProjectStatus {

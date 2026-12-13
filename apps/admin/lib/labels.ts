@@ -1,4 +1,9 @@
-import type { AdminProjectStatus, AdminRole, ContactStatus } from "@ms-realestate/contracts";
+import type {
+  AdminProjectStatus,
+  AdminRole,
+  ContactStatus,
+  ProjectCategorySlug,
+} from "@ms-realestate/contracts";
 
 /** Every word the dashboard shows, in one place, in Arabic. */
 
@@ -19,10 +24,12 @@ export const contactStatusLabel: Record<ContactStatus, string> = {
   ARCHIVED: "مؤرشفة",
 };
 
-export const categoryLabel: Record<string, string> = {
-  hospitality: "ضيافة",
-  marketplaces: "منصات",
+export const categoryLabel: Record<ProjectCategorySlug, string> = {
+  hotels: "هوتيل",
+  travel: "ترفيل",
+  "real-estate": "ريال إستيت",
   services: "خدمات",
+  accessories: "اكسسوارات",
 };
 
 export const entityLabel: Record<string, string> = {

@@ -6,7 +6,7 @@ import { openConsentSettings } from "@/features/consent/consent";
 import { localizeDigits } from "@/i18n/format";
 import { useI18n } from "@/i18n/use-i18n";
 
-export function Footer() {
+export function Footer({ fromHome = true }: { fromHome?: boolean }) {
   const { locale, t } = useI18n();
 
   return (
@@ -29,7 +29,11 @@ export function Footer() {
             className="flex flex-wrap gap-x-8 gap-y-3 text-sm text-muted-foreground"
           >
             {footerNavigation.map((l) => (
-              <a key={l.href} href={l.href} className="transition-colors hover:text-accent">
+              <a
+                key={l.href}
+                href={fromHome ? l.href : `/${locale}${l.href}`}
+                className="transition-colors hover:text-accent"
+              >
                 {t.nav[l.key]}
               </a>
             ))}

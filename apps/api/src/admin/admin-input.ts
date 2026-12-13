@@ -1,10 +1,10 @@
+import { projectCategorySlugs } from "@ms-realestate/contracts";
 import type {
   AdminProjectErrorCode,
   AdminProjectInput,
   AdminProjectStatus,
   AdminRole,
   ContactStatus,
-  ProjectCategorySlug,
 } from "@ms-realestate/contracts";
 
 /** Rules for what the dashboard may write, applied on the server before any query. */
@@ -24,7 +24,6 @@ export const MAX_STACK_ITEM = 40;
 export const MIN_PASSWORD = 10;
 export const MAX_PASSWORD = 200;
 
-const CATEGORIES: readonly ProjectCategorySlug[] = ["hospitality", "marketplaces", "services"];
 const STATUSES: readonly AdminProjectStatus[] = ["DRAFT", "PUBLISHED"];
 const CONTACT_STATUSES: readonly ContactStatus[] = ["NEW", "READ", "REPLIED", "ARCHIVED"];
 const ROLES: readonly AdminRole[] = ["OWNER", "EDITOR"];
@@ -91,7 +90,7 @@ export function parseProjectInput(raw: unknown): Parse<AdminProjectInput, AdminP
     return { ok: false, error: "summary_required" };
   }
 
-  const category = oneOf(body["category"], CATEGORIES);
+  const category = oneOf(body["category"], projectCategorySlugs);
   if (!category) return { ok: false, error: "category_invalid" };
 
   const coverImage = text(body["coverImage"]);
@@ -144,7 +143,7 @@ export function parseProjectPatch(
   };
 
   if ("category" in body) {
-    const category = oneOf(body["category"], CATEGORIES);
+    const category = oneOf(body["category"], projectCategorySlugs);
     if (!category) return { ok: false, error: "category_invalid" };
     patch.category = category;
   }

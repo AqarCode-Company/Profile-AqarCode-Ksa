@@ -1,24 +1,37 @@
-import type { Project, ProjectFilter } from "./types";
+import { projectFilters, type Project, type ProjectCategory, type ProjectFilter } from "./types";
 
-export interface ProjectSelection {
-  readonly current: number;
-  readonly filtered: readonly Project[];
-  readonly pageCount: number;
-  readonly visible: readonly Project[];
+export const LIST_PAGE_SIZE = 4;
+export const SHOWCASE_SIZE = 3;
+
+type SearchValue = string | string[] | undefined;
+
+export function parseProjectFilter(value: SearchValue): ProjectFilter {
+  return projectFilters.find((filter) => filter === value) ?? "all";
 }
 
-/** Pure projection used by both the hook and the unit tests. */
+export function parseProjectPage(value: SearchValue): number {
+  if (typeof value !== "string" || !/^\d+$/.test(value)) return 1;
+  const page = Number(value);
+  return Number.isSafeInteger(page) && page > 0 ? page : 1;
+}
+
+export function selectShowcase(projects: readonly Project[], category: ProjectCategory) {
+  return projects
+    .filter((project) => project.category === category)
+    .sort((a, b) => Number(b.featured) - Number(a.featured))
+    .slice(0, SHOWCASE_SIZE);
+}
+
 export function selectProjects(
   projects: readonly Project[],
   active: ProjectFilter,
   requestedPage: number,
-  pageSize: number,
-): ProjectSelection {
+) {
   const filtered =
     active === "all" ? projects : projects.filter((project) => project.category === active);
-  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const pageCount = Math.max(1, Math.ceil(filtered.length / LIST_PAGE_SIZE));
   const current = Math.min(Math.max(requestedPage, 1), pageCount);
-  const visible = filtered.slice((current - 1) * pageSize, current * pageSize);
+  const visible = filtered.slice((current - 1) * LIST_PAGE_SIZE, current * LIST_PAGE_SIZE);
 
-  return { current, filtered, pageCount, visible };
+  return { current, pageCount, visible };
 }

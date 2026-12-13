@@ -114,7 +114,7 @@ export function ProjectForm({ project }: { readonly project?: AdminProject }) {
           </Field>
 
           <Field label="التصنيف">
-            <Select name="category" defaultValue={project?.category ?? "hospitality"}>
+            <Select name="category" defaultValue={project?.category ?? "hotels"}>
               {Object.entries(categoryLabel).map(([slug, label]) => (
                 <option key={slug} value={slug}>
                   {label}

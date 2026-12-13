@@ -4,6 +4,7 @@
 @import "@fontsource-variable/cairo/wght.css";
 @import "tailwindcss" source(none);
 @source "..";
+@source "../../app";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));

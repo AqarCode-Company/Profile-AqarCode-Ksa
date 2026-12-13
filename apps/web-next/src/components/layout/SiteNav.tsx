@@ -12,8 +12,9 @@ import { ThemeToggle } from "./ThemeToggle";
 import { Tooltip } from "@/components/shared/Tooltip";
 import { BrandLockup } from "@/components/shared/BrandLockup";
 
-export function SiteNav() {
+export function SiteNav({ innerPath = "" }: { innerPath?: string }) {
   const { locale, t } = useI18n();
+  const homeAnchor = (hash: string) => (innerPath ? `/${locale}${hash}` : hash);
   const otherLocale = locale === "en" ? "ar" : "en";
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -45,12 +46,12 @@ export function SiteNav() {
         aria-label={t.nav.main}
         className={cn(
           "mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl px-3 py-2.5 transition-all duration-500 sm:gap-6 sm:rounded-full sm:px-5 sm:py-3 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]",
-          scrolled || open
+          scrolled || open || innerPath
             ? "bg-card/85 shadow-[var(--shadow-soft)] backdrop-blur-xl"
             : "text-onmedia bg-transparent",
         )}
       >
-        <a href="#top" className="flex min-h-11 min-w-0 items-center">
+        <a href={homeAnchor("#top")} className="flex min-h-11 min-w-0 items-center">
           <BrandLockup size="sm" withMark />
         </a>
 
@@ -58,7 +59,7 @@ export function SiteNav() {
           {primaryNavigation.map((l) => (
             <li key={l.href}>
               <a
-                href={l.href}
+                href={homeAnchor(l.href)}
                 className="relative py-1 transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-end after:scale-x-0 after:bg-accent after:transition-transform after:duration-300 hover:opacity-100 hover:after:origin-start hover:after:scale-x-100"
               >
                 {t.nav[l.key]}
@@ -73,7 +74,7 @@ export function SiteNav() {
             side="bottom"
           >
             <Link
-              href={`/${otherLocale}`}
+              href={`/${otherLocale}${innerPath}`}
               aria-label={
                 otherLocale === "ar" ? t.language.switchToArabic : t.language.switchToEnglish
               }
@@ -86,7 +87,7 @@ export function SiteNav() {
             <ThemeToggle />
           </Tooltip>
           <a
-            href="#contact"
+            href={homeAnchor("#contact")}
             className="hidden rounded-full bg-primary px-5 py-2.5 text-sm font-medium whitespace-nowrap text-primary-foreground transition-transform duration-300 hover:-translate-y-0.5 md:inline-flex"
           >
             {t.nav.cta}
@@ -142,7 +143,7 @@ export function SiteNav() {
               style={{ transitionDelay: open ? `${80 + i * 55}ms` : "0ms" }}
             >
               <a
-                href={l.href}
+                href={homeAnchor(l.href)}
                 onClick={() => setOpen(false)}
                 className="block rounded-xl px-4 py-3 text-sm transition-colors hover:bg-muted"
               >
