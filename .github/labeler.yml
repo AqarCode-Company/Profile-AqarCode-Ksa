@@ -1,7 +1,7 @@
 # Applied by .github/workflows/pr-labeler.yml.
 "area: web":
   - changed-files:
-      - any-glob-to-any-file: "apps/web/**"
+      - any-glob-to-any-file: "apps/web-next/**"
 "area: api":
   - changed-files:
       - any-glob-to-any-file: "apps/api/**"

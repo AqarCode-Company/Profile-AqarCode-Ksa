@@ -1,7 +1,6 @@
 # Coding standards
 
-These rules cover `apps/web-next`, `apps/admin` and `apps/api`. `apps/web` is retired: fix
-nothing there beyond what CI needs.
+These rules cover `apps/web-next`, `apps/admin` and `apps/api`.
 
 ## Shared
 

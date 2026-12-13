@@ -4,7 +4,7 @@
 
 ## Scope check
 
-- [ ] `apps/web` is the only workspace with runtime changes, or the change is explicitly about tooling/docs.
+- [ ] The change is scoped to the apps it touches, and each app's own workflow covers it.
 - [ ] Routes remain thin; business logic and content stay in `features` / `app`.
 - [ ] `routeTree.gen.ts` was not hand-edited.
 - [ ] No vendor-specific platform configuration, reporting, or environment references were introduced.
