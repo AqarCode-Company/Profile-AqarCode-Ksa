@@ -4,18 +4,15 @@ import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { localizeDigits } from "@/i18n/format";
 import { getDictionary, type Locale } from "@/i18n";
 
-import { deliveryDays, planIds, startingPricesSar } from "./prices";
+import { CurrencySwitcher } from "./CurrencySwitcher";
+import { PlanPrice } from "./PlanPrice";
+import { deliveryDays, planIds } from "./prices";
 
 export function Pricing({ locale, embedded = false }: { locale: Locale; embedded?: boolean }) {
   const Heading = embedded ? "h2" : "h1";
   const Tier = embedded ? "h3" : "h2";
   const { pricing: copy, pages } = getDictionary(locale).studio;
   const Arrow = locale === "ar" ? ArrowLeft : ArrowRight;
-  const currency = new Intl.NumberFormat(`${locale}-SA`, {
-    style: "currency",
-    currency: "SAR",
-    maximumFractionDigits: 0,
-  });
   return (
     <>
       <p className="text-xs font-medium tracking-[0.18em] text-accent uppercase rtl:tracking-normal">
@@ -25,10 +22,10 @@ export function Pricing({ locale, embedded = false }: { locale: Locale; embedded
         {pages.pricing.title}
       </Heading>
       <p className="mt-4 max-w-xl leading-relaxed text-muted-foreground">{copy.description}</p>
+      <CurrencySwitcher label={copy.currencyLabel} className="mt-6" />
       <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {planIds.map((id) => {
           const plan = copy.plans[id];
-          const amount = startingPricesSar[id];
           const days = deliveryDays[id];
           return (
             <article
@@ -40,18 +37,7 @@ export function Pricing({ locale, embedded = false }: { locale: Locale; embedded
                 {plan.body}
               </p>
               <p className="mt-5 border-y border-border py-4 font-medium">
-                {amount ? (
-                  <>
-                    {id === "custom" ? (
-                      <span className="block text-xs text-muted-foreground">{copy.from}</span>
-                    ) : null}
-                    <bdi className="font-display text-2xl tabular-nums">
-                      {currency.format(amount)}
-                    </bdi>
-                  </>
-                ) : (
-                  copy.quote
-                )}
+                <PlanPrice plan={id} locale={locale} fromLabel={copy.from} />
               </p>
               {days ? (
                 <p className="mt-4 text-sm text-muted-foreground">
@@ -84,6 +70,9 @@ export function Pricing({ locale, embedded = false }: { locale: Locale; embedded
         </p>
       ) : null}
       <p className="mt-7 max-w-2xl text-xs leading-relaxed text-muted-foreground">{copy.note}</p>
+      <p className="mt-3 max-w-2xl text-xs leading-relaxed text-muted-foreground">
+        {copy.currencyNote}
+      </p>
     </>
   );
 }

@@ -52,6 +52,9 @@ export const studio = {
     description:
       "Choose the scope closest to what you need. We agree the deliverables and final price in writing before work starts.",
     from: "From",
+    currencyLabel: "Currency",
+    currencyNote:
+      "Prices are set per market, not converted: Egyptian pounds in Egypt, riyals in Saudi Arabia, dollars elsewhere. Pick the one you think in.",
     delivery: "Estimated delivery",
     days: "business days",
     timelineNote:
