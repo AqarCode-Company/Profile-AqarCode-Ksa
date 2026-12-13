@@ -1,6 +1,6 @@
 import { ConsentBanner } from "@/features/consent/ConsentBanner";
 import { Footer } from "@/features/contact/Footer";
-import { Experience } from "@/features/experience/Experience";
+import { PricingSummary } from "@/features/pricing/PricingSummary";
 import { Services } from "@/features/services/Services";
 import { Testimonials } from "@/features/testimonials/Testimonials";
 import { Hero } from "@/features/hero/Hero";
@@ -45,7 +45,7 @@ export function HomePage({
         <Projects projects={projects} />
         <div className="defer-paint">
           <Services />
-          <Experience />
+          <PricingSummary />
         </div>
         <Testimonials locale={locale} />
       </main>

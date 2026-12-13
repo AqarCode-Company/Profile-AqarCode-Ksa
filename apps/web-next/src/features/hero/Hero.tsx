@@ -163,7 +163,7 @@ export function Hero({
                 </p>
 
                 <a
-                  href="#portfolio"
+                  href={`/${locale}/projects`}
                   className="hero-in group focus-visible:ring-onmedia/70 inline-flex items-center gap-4 rounded-full border border-onmedia/20 bg-scrim/55 py-2 pe-2 ps-6 backdrop-blur-md transition-colors duration-300 outline-none hover:bg-scrim/75 focus-visible:ring-2 focus-visible:ring-offset-0"
                   style={{ "--d": "900ms" } as React.CSSProperties}
                 >

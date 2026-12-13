@@ -80,7 +80,7 @@ export default async function Page({ params }: Props) {
             </Link>
             {key === "faq" ? (
               <Link
-                href={`/${locale}/pricing`}
+                href={`/${locale}#pricing`}
                 className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm hover:border-accent hover:text-accent"
               >
                 {nav.pricing}

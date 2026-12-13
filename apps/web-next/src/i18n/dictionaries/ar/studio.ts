@@ -13,7 +13,8 @@ export const studio: Dictionary["studio"] = {
     },
     pricing: {
       title: "أسعار المشاريع",
-      description: "قارن أربع خطط للمواقع ومنصات الإعلانات والبرمجيات المخصصة.",
+      description:
+        "أربع خطط للمواقع ومنصات الإعلانات والبرمجيات المخصصة. افتح أي خطة لتشوف كل تفاصيلها.",
     },
   },
   services: {
@@ -47,6 +48,9 @@ export const studio: Dictionary["studio"] = {
     eyebrow: "خطط المشاريع",
     description:
       "اختر أقرب خطة لاحتياجك. نتفق كتابيًا على تفاصيل التسليم والسعر النهائي قبل بدء العمل.",
+    details: "اعرض تفاصيل الخطة",
+    backToPricing: "ارجع للأسعار",
+    includes: "الخطة بتشمل إيه",
     from: "يبدأ من",
     currencyLabel: "العملة",
     currencyNote:

@@ -1,9 +1,15 @@
-import { StudioPage, studioMetadata, type StudioPageProps } from "@/features/studio/StudioPage";
+import { notFound, permanentRedirect } from "next/navigation";
 
-export function generateMetadata({ params }: StudioPageProps) {
-  return studioMetadata(params, "pricing");
-}
+import { isLocale } from "@/i18n";
 
-export default function Page({ params }: StudioPageProps) {
-  return <StudioPage params={params} page="pricing" />;
+type PricingRedirectProps = { params: Promise<{ locale: string }> };
+
+/**
+ * The plan list now lives on the home page. Old links keep working by landing on that
+ * section, while every plan still has its own detail page at /pricing/[plan].
+ */
+export default async function PricingRedirect({ params }: PricingRedirectProps) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  permanentRedirect(`/${locale}#pricing`);
 }

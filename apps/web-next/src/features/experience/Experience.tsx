@@ -15,7 +15,10 @@ export function Experience() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section id="experience" className="relative px-4 py-14 sm:py-20">
+    <section
+      id="experience"
+      className="relative mt-16 border-t border-[var(--edge-line)] pt-14 sm:mt-24 sm:pt-20"
+    >
       <span
         aria-hidden="true"
         className="grid-paper pointer-events-none absolute inset-x-0 top-0 h-72 opacity-60"

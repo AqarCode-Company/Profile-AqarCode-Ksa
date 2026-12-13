@@ -2,13 +2,13 @@ import { notFound } from "next/navigation";
 
 import { About } from "@/features/about/About";
 import { Contact } from "@/features/contact/Contact";
-import { Pricing } from "@/features/pricing/Pricing";
+import { Experience } from "@/features/experience/Experience";
 import { projectsMetadata } from "@/features/projects/metadata";
 import { ProjectsShell } from "@/features/projects/ProjectsShell";
 import { ServicesPage } from "@/features/services/ServicesPage";
 import { getDictionary, isLocale } from "@/i18n";
 
-type Page = "about" | "contact" | "pricing" | "services";
+type Page = "about" | "contact" | "services";
 export type StudioPageProps = { params: Promise<{ locale: string }> };
 
 export async function studioMetadata(params: StudioPageProps["params"], page: Page) {
@@ -24,14 +24,15 @@ export async function StudioPage({ params, page }: StudioPageProps & { page: Pag
   return (
     <ProjectsShell innerPath={`/${page}`}>
       {page === "about" ? (
-        <About />
+        <>
+          <About />
+          <Experience />
+        </>
       ) : page === "contact" ? (
         <Contact />
       ) : page === "services" ? (
         <ServicesPage locale={locale} />
-      ) : (
-        <Pricing locale={locale} />
-      )}
+      ) : null}
     </ProjectsShell>
   );
 }

@@ -1,7 +1,7 @@
 import type { Dictionary } from "../en";
 
 export const about: Dictionary["about"] = {
-  index: "04",
+  index: "03",
   eyebrow: "الإنسان الورا البناء",
   title: "بفكر في سير العقار قبل ما أفكر في Framework",
   lede: "إعلان يتقادم، سمسار ما يلاقيش ملاحظة زميله، لوحة متأخرة عشر ثواني عن الموقع. هنا بتبدأ الشغلة الحقيقية.",

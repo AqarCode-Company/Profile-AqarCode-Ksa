@@ -14,7 +14,8 @@ export const studio = {
     },
     pricing: {
       title: "Project pricing",
-      description: "Compare four scopes for websites, listing platforms and custom software.",
+      description:
+        "Four scopes for websites, listing platforms and custom software. Open any plan to see exactly what it includes.",
     },
   },
   services: {
@@ -51,6 +52,9 @@ export const studio = {
     eyebrow: "Project plans",
     description:
       "Choose the scope closest to what you need. We agree the deliverables and final price in writing before work starts.",
+    details: "View plan details",
+    backToPricing: "Back to plans",
+    includes: "What's included",
     from: "From",
     currencyLabel: "Currency",
     currencyNote:

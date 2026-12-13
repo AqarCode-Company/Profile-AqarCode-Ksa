@@ -1,3 +1,4 @@
+import { planIds } from "@/features/pricing/prices";
 import { DEFAULT_LOCALE, locales, type Locale } from "@/i18n";
 
 import { localizedProjectPath } from "./paths";
@@ -8,9 +9,12 @@ export const STATIC_SITEMAP_PATHS = [
   "/projects",
   "/about",
   "/contact",
-  "/pricing",
   "/services",
 ] as const;
+
+export function planSitemapPaths(): string[] {
+  return planIds.map((plan) => `/pricing/${plan}`);
+}
 
 export interface SitemapEntry {
   readonly url: string;
@@ -28,7 +32,11 @@ export function projectSitemapPaths(slugs: readonly string[]): string[] {
  * alternates, so a crawler that finds one language finds the rest.
  */
 export function sitemapEntries(baseUrl: string, slugs: readonly string[]): SitemapEntry[] {
-  const paths: readonly string[] = [...STATIC_SITEMAP_PATHS, ...projectSitemapPaths(slugs)];
+  const paths: readonly string[] = [
+    ...STATIC_SITEMAP_PATHS,
+    ...planSitemapPaths(),
+    ...projectSitemapPaths(slugs),
+  ];
 
   return paths.flatMap((path) => {
     const languages: Record<string, string> = {};

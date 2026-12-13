@@ -4,8 +4,7 @@ import type { Locale } from "@/i18n";
 export const primaryNavigation = [
   { key: "portfolio", href: "#portfolio" },
   { key: "services", href: "/services" },
-  { key: "pricing", href: "/pricing" },
-  { key: "trackRecord", href: "#experience" },
+  { key: "pricing", href: "#pricing" },
   { key: "about", href: "/about" },
 ] as const satisfies readonly NavigationLink[];
 

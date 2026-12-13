@@ -177,7 +177,7 @@ export function Shell({
         </div>
       ) : null}
 
-      <div className="lg:ps-72">
+      <div className="flex min-h-svh flex-col lg:ps-72">
         <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur-xl">
           <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
             <button
@@ -226,11 +226,11 @@ export function Shell({
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
           {children}
         </main>
 
-        <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 pb-8 text-[0.7rem] text-muted-foreground sm:px-6 lg:px-8">
+        <footer className="mx-auto mt-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 pb-8 text-[0.7rem] text-muted-foreground sm:px-6 lg:px-8">
           <span className="flex items-center gap-2">
             <BrandMark className="size-4" />
             عقار كود · لوحة التحكم

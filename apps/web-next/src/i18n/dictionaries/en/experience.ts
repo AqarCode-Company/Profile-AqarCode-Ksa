@@ -1,5 +1,5 @@
 export const experience = {
-  index: "03",
+  index: "04",
   eyebrow: "The road so far",
   title: "From freelance builds to enterprise property platforms",
   lede: "Two chapters, one throughline: make property data move fast without letting one tenant see another's.",
