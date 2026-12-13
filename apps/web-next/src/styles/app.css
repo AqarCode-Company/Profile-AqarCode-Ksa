@@ -1006,3 +1006,34 @@ html {
     animation-name: consent-fade !important;
   }
 }
+
+/* Crossfade between real screenshots. Keep stack and CTA in a stable position. */
+.project-preview-image[data-selected] {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .project-preview-toggle:not(:focus-visible) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .project-preview-card:hover .project-preview-image,
+  .project-preview-card:has(a:focus-visible) .project-preview-image {
+    opacity: 1;
+  }
+  .project-preview-card:hover .project-preview-details,
+  .project-preview-card:focus-within .project-preview-details {
+    border-color: var(--color-accent);
+  }
+  .project-preview-card:hover .project-preview-details a {
+    border-color: var(--color-accent);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .project-preview-image {
+    transition: opacity 320ms ease-out;
+  }
+}
+
+.showcase-panel .project-preview-image {
+  z-index: -15;
+}

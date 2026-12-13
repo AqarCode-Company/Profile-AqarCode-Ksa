@@ -10,6 +10,7 @@ import { useI18n } from "@/i18n/use-i18n";
 import { prefersReducedMotion, supportsFinePointer } from "@/lib/motion";
 
 import { BANNER_GAP, STICKY_STEP, fitsViewport, pinnedTop } from "./deck-layout";
+import { ProjectPreview } from "./ProjectPreview";
 import { localizedProjectPath, projectPath } from "./paths";
 import type { Project } from "./types";
 
@@ -152,7 +153,7 @@ function ShowcasePanel({
   const number = (value: number) => localizeDigits(String(value).padStart(2, "0"), locale);
 
   return (
-    <article className="showcase-panel relative isolate flex min-h-[31rem] flex-col items-start justify-end overflow-hidden rounded-3xl bg-card px-3 pt-40 pb-3 shadow-[var(--shadow-soft)] edge-card [direction:ltr] sm:px-5 sm:pt-52 sm:pb-5 md:min-h-[30rem] md:p-8 lg:p-10">
+    <article className="showcase-panel project-preview-card relative isolate flex min-h-[31rem] flex-col items-start justify-end overflow-hidden rounded-3xl bg-card px-3 pt-40 pb-3 shadow-[var(--shadow-soft)] edge-card [direction:ltr] sm:px-5 sm:pt-52 sm:pb-5 md:min-h-[30rem] md:p-8 lg:p-10">
       <img
         className="absolute inset-0 -z-20 h-full w-full object-cover object-top"
         src={project.coverImage}
@@ -168,13 +169,14 @@ function ShowcasePanel({
         width={1400}
         height={826}
       />
+      <ProjectPreview slug={project.slug} />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-t from-scrim/70 via-transparent to-transparent"
       />
       <div
         dir={dir}
-        className="w-[92%] max-w-[26rem] rounded-2xl bg-card/95 p-4 text-start shadow-[var(--shadow-soft)] backdrop-blur-md edge-panel sm:p-6 lg:p-7"
+        className="project-preview-details w-[92%] max-w-[26rem] rounded-2xl bg-card/95 p-4 text-start shadow-[var(--shadow-soft)] backdrop-blur-md edge-panel sm:p-6 lg:p-7"
       >
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <bdi className="font-display text-xs text-accent tabular-nums">

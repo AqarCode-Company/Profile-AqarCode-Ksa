@@ -1,0 +1,37 @@
+import { notFound } from "next/navigation";
+
+import { About } from "@/features/about/About";
+import { Contact } from "@/features/contact/Contact";
+import { Pricing } from "@/features/pricing/Pricing";
+import { projectsMetadata } from "@/features/projects/metadata";
+import { ProjectsShell } from "@/features/projects/ProjectsShell";
+import { ServicesPage } from "@/features/services/ServicesPage";
+import { getDictionary, isLocale } from "@/i18n";
+
+type Page = "about" | "contact" | "pricing" | "services";
+export type StudioPageProps = { params: Promise<{ locale: string }> };
+
+export async function studioMetadata(params: StudioPageProps["params"], page: Page) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const { title, description } = getDictionary(locale).studio.pages[page];
+  return projectsMetadata(locale, `/${page}`, title, description);
+}
+
+export async function StudioPage({ params, page }: StudioPageProps & { page: Page }) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  return (
+    <ProjectsShell innerPath={`/${page}`}>
+      {page === "about" ? (
+        <About />
+      ) : page === "contact" ? (
+        <Contact />
+      ) : page === "services" ? (
+        <ServicesPage locale={locale} />
+      ) : (
+        <Pricing locale={locale} />
+      )}
+    </ProjectsShell>
+  );
+}

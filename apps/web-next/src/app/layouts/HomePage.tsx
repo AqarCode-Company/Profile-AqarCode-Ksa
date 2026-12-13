@@ -1,9 +1,8 @@
-import { About } from "@/features/about/About";
 import { ConsentBanner } from "@/features/consent/ConsentBanner";
-import { Contact } from "@/features/contact/Contact";
 import { Footer } from "@/features/contact/Footer";
 import { Experience } from "@/features/experience/Experience";
-import { Expertise } from "@/features/expertise/Expertise";
+import { Services } from "@/features/services/Services";
+import { Testimonials } from "@/features/testimonials/Testimonials";
 import { Hero } from "@/features/hero/Hero";
 import { Projects } from "@/features/projects/Projects";
 import { Statistics } from "@/features/statistics/Statistics";
@@ -11,26 +10,33 @@ import { ScrollProgress } from "@/components/layout/ScrollProgress";
 import type { Project } from "@/features/projects/types";
 import { SiteNav } from "@/components/layout/SiteNav";
 
-export function HomePage({ projects }: { projects: readonly Project[] | null }) {
+import type { Locale } from "@/i18n";
+
+export function HomePage({
+  projects,
+  locale,
+}: {
+  projects: readonly Project[] | null;
+  locale: Locale;
+}) {
   return (
-    <main id="top">
+    <div>
       <ScrollProgress />
       <SiteNav />
-      <Hero />
-      <div className="defer-paint">
-        <Statistics />
-      </div>
-      <Projects projects={projects} />
-      <div className="defer-paint">
-        <Expertise />
-        <Experience />
-      </div>
-      <div className="defer-paint">
-        <About />
-        <Contact />
-      </div>
+      <main>
+        <Hero />
+        <div className="defer-paint">
+          <Statistics />
+        </div>
+        <Projects projects={projects} />
+        <div className="defer-paint">
+          <Services />
+          <Experience />
+        </div>
+        <Testimonials locale={locale} />
+      </main>
       <Footer />
       <ConsentBanner />
-    </main>
+    </div>
   );
 }

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-import { mobileNavigation, primaryNavigation } from "@/app/constants/navigation";
+import { navigationHref, mobileNavigation, primaryNavigation } from "@/app/constants/navigation";
 import { useI18n } from "@/i18n/use-i18n";
 import { scheduleFrame } from "@/lib/motion";
 import { cn } from "@/utils/cn";
@@ -14,7 +14,7 @@ import { BrandLockup } from "@/components/shared/BrandLockup";
 
 export function SiteNav({ innerPath = "" }: { innerPath?: string }) {
   const { locale, t } = useI18n();
-  const homeAnchor = (hash: string) => (innerPath ? `/${locale}${hash}` : hash);
+  const hrefFor = (href: string) => navigationHref(locale, href, !innerPath);
   const otherLocale = locale === "en" ? "ar" : "en";
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -29,7 +29,7 @@ export function SiteNav({ innerPath = "" }: { innerPath?: string }) {
 
   useEffect(() => {
     const onResize = () => {
-      if (window.innerWidth >= 768) setOpen(false);
+      if (window.innerWidth >= 1024) setOpen(false);
     };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
@@ -51,15 +51,16 @@ export function SiteNav({ innerPath = "" }: { innerPath?: string }) {
             : "text-onmedia bg-transparent",
         )}
       >
-        <a href={homeAnchor("#top")} className="flex min-h-11 min-w-0 items-center">
+        <a href={hrefFor("#top")} className="flex min-h-11 min-w-0 items-center">
           <BrandLockup size="sm" withMark />
         </a>
 
-        <ul className="hidden items-center justify-center gap-6 text-sm whitespace-nowrap opacity-80 lg:flex xl:gap-8">
+        <ul className="hidden items-center justify-center gap-4 text-sm whitespace-nowrap opacity-80 lg:flex xl:gap-7">
           {primaryNavigation.map((l) => (
             <li key={l.href}>
               <a
-                href={homeAnchor(l.href)}
+                href={hrefFor(l.href)}
+                aria-current={innerPath === l.href ? "page" : undefined}
                 className="relative py-1 transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-end after:scale-x-0 after:bg-accent after:transition-transform after:duration-300 hover:opacity-100 hover:after:origin-start hover:after:scale-x-100"
               >
                 {t.nav[l.key]}
@@ -87,7 +88,7 @@ export function SiteNav({ innerPath = "" }: { innerPath?: string }) {
             <ThemeToggle />
           </Tooltip>
           <a
-            href={homeAnchor("#contact")}
+            href={hrefFor("/contact")}
             className="hidden rounded-full bg-primary px-5 py-2.5 text-sm font-medium whitespace-nowrap text-primary-foreground transition-transform duration-300 hover:-translate-y-0.5 md:inline-flex"
           >
             {t.nav.cta}
@@ -143,7 +144,8 @@ export function SiteNav({ innerPath = "" }: { innerPath?: string }) {
               style={{ transitionDelay: open ? `${80 + i * 55}ms` : "0ms" }}
             >
               <a
-                href={homeAnchor(l.href)}
+                href={hrefFor(l.href)}
+                aria-current={innerPath === l.href ? "page" : undefined}
                 onClick={() => setOpen(false)}
                 className="block rounded-xl px-4 py-3 text-sm transition-colors hover:bg-muted"
               >

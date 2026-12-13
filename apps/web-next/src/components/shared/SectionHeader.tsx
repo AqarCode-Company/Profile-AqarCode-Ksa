@@ -14,6 +14,7 @@ export function SectionHeader({
   aside,
   tone = "light",
   className,
+  headingLevel: Heading = "h2",
 }: {
   index: string;
   eyebrow: string;
@@ -22,6 +23,7 @@ export function SectionHeader({
   aside?: ReactNode;
   tone?: "light" | "dark";
   className?: string;
+  headingLevel?: "h1" | "h2";
 }) {
   const dark = tone === "dark";
   const { locale } = useI18n();
@@ -50,7 +52,9 @@ export function SectionHeader({
       </div>
 
       <div className="max-w-2xl">
-        <h2 className="text-balance text-[2.15rem] leading-[1.05] sm:text-5xl">{title}</h2>
+        <Heading className="text-balance text-[2.15rem] leading-[1.05] sm:text-5xl">
+          {title}
+        </Heading>
         {lede ? (
           <p
             className={cn(

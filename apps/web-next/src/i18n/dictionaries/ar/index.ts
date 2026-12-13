@@ -13,6 +13,7 @@ import { language } from "./language";
 import { meta } from "./meta";
 import { nav } from "./navigation";
 import { projects } from "./projects";
+import { studio } from "./studio";
 import { theme } from "./theme";
 
 /** Every section is checked against English at compile time — no silent drift. */
@@ -26,6 +27,7 @@ export const ar: Dictionary = {
   impact,
   projects,
   expertise,
+  studio,
   experience,
   about,
   contact,
