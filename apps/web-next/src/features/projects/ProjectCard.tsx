@@ -27,8 +27,7 @@ export function ProjectCard({
   const href = localizedProjectPath(locale, projectPath(project.slug));
   const srcSet = coverSrcSet(project.coverImage);
   // Only http(s) links are treated as a live site; anything else renders nothing.
-  const liveUrl =
-    project.demoUrl && /^https?:\/\//i.test(project.demoUrl) ? project.demoUrl : null;
+  const liveUrl = project.demoUrl && /^https?:\/\//i.test(project.demoUrl) ? project.demoUrl : null;
 
   return (
     <SpotlightCard

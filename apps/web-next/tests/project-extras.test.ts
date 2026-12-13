@@ -8,7 +8,7 @@ const componentRows = [
     nameAr: "محرك الحجز",
     descriptionEn: "Room availability and rates per night.",
     descriptionAr: "الغرف المتاحة والأسعار لكل ليلة.",
-    tech: ["Next.js", "Prisma"],
+    tech: "Next.js, Prisma",
   },
   {
     nameEn: "Staff dashboard",
@@ -17,7 +17,7 @@ const componentRows = [
     descriptionAr: "الأسعار والضيوف والحجوزات في مكان واحد.",
     tech: null,
   },
-  { nameEn: "", nameAr: "", descriptionEn: "no name", descriptionAr: "", tech: [] },
+  { nameEn: "", nameAr: "", descriptionEn: "no name", descriptionAr: "", tech: "" },
 ];
 
 const relationRows = [

@@ -146,8 +146,7 @@ function ShowcasePanel({
   const External = dir === "rtl" ? ArrowUpLeft : ArrowUpRight;
   const copy = t.projects;
   const responsive = coverSrcSet(project.coverImage);
-  const liveUrl =
-    project.demoUrl && /^https?:\/\//i.test(project.demoUrl) ? project.demoUrl : null;
+  const liveUrl = project.demoUrl && /^https?:\/\//i.test(project.demoUrl) ? project.demoUrl : null;
   const number = (value: number) => localizeDigits(String(value).padStart(2, "0"), locale);
 
   return (

@@ -37,7 +37,10 @@ function components(value: unknown): ProjectExtras["components"] {
     const tech = Array.isArray(rawTech)
       ? rawTech.filter((part): part is string => typeof part === "string")
       : typeof rawTech === "string"
-        ? rawTech.split(",").map((part) => part.trim()).filter(Boolean)
+        ? rawTech
+            .split(",")
+            .map((part) => part.trim())
+            .filter(Boolean)
         : [];
     if (name && description) out.push({ name, description, tech });
   }

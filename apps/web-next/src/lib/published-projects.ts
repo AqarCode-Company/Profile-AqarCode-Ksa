@@ -9,12 +9,13 @@ import { projectExtras, publishedProjectsOrder, toPublicProject } from "./projec
 type Row = Parameters<typeof toPublicProject>[0];
 
 /** One row of the dashboard's `ProjectComponent` table, as this read returns it. */
+/** One `ProjectComponent` row. `tech` is a single TEXT column, not an array. */
 export type ComponentRow = {
   nameEn: string;
   nameAr: string;
   descriptionEn: string;
   descriptionAr: string;
-  tech: string[] | null;
+  tech: string | null;
 };
 
 /** One joined `ProjectRelation` row: the target project plus that relation's label. */
@@ -37,13 +38,17 @@ const clean = (value: string | null | undefined) => (value && value.trim() ? val
 export function mapComponents(rows: readonly ComponentRow[], locale: Locale): ProjectComponent[] {
   return rows
     .map((row) => {
-      const name = locale === "ar" ? clean(row.nameAr) ?? clean(row.nameEn) : clean(row.nameEn);
+      const name = locale === "ar" ? (clean(row.nameAr) ?? clean(row.nameEn)) : clean(row.nameEn);
       const description =
         locale === "ar"
-          ? clean(row.descriptionAr) ?? clean(row.descriptionEn)
+          ? (clean(row.descriptionAr) ?? clean(row.descriptionEn))
           : clean(row.descriptionEn);
       if (!name || !description) return null;
-      return { name, description, tech: (row.tech ?? []).filter((part) => part.trim().length > 0) };
+      const tech = (clean(row.tech) ?? "")
+        .split(",")
+        .map((part) => part.trim())
+        .filter((part) => part.length > 0);
+      return { name, description, tech };
     })
     .filter(
       (component): component is { name: string; description: string; tech: string[] } =>
@@ -54,12 +59,12 @@ export function mapComponents(rows: readonly ComponentRow[], locale: Locale): Pr
 export function mapRelations(rows: readonly RelationRow[], locale: Locale): RelatedProject[] {
   return rows.map((row) => ({
     slug: row.slug,
-    title: (locale === "ar" ? clean(row.titleAr) ?? row.titleEn : row.titleEn) ?? row.slug,
-    summary: (locale === "ar" ? clean(row.summaryAr) ?? row.summaryEn : row.summaryEn) ?? "",
+    title: (locale === "ar" ? (clean(row.titleAr) ?? row.titleEn) : row.titleEn) ?? row.slug,
+    summary: (locale === "ar" ? (clean(row.summaryAr) ?? row.summaryEn) : row.summaryEn) ?? "",
     coverImage: row.coverImage,
     secondaryImage: clean(row.secondaryImage),
     version: clean(row.version) ?? "v1",
-    label: locale === "ar" ? clean(row.labelAr) ?? clean(row.labelEn) : clean(row.labelEn),
+    label: locale === "ar" ? (clean(row.labelAr) ?? clean(row.labelEn)) : clean(row.labelEn),
   }));
 }
 
@@ -112,6 +117,7 @@ function withExtras(row: Row, locale: Locale, ref: string): Project {
     row,
     locale,
   );
+  const extras = projectExtras(row);
   return {
     slug,
     title,
@@ -122,7 +128,11 @@ function withExtras(row: Row, locale: Locale, ref: string): Project {
     demoUrl,
     featured,
     ref,
-    ...projectExtras(row),
+    ...extras,
+    // The list type requires both fields, and projectExtras always resolves them; stating
+    // them here keeps the spread from widening them back to optional.
+    version: extras.version ?? "v1",
+    secondaryImage: extras.secondaryImage ?? null,
   };
 }
 
