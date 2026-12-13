@@ -1,10 +1,15 @@
 {
   "buildCommand": "cd ../.. && bun install --frozen-lockfile && bun run --cwd packages/contracts build && bun run --cwd apps/api db:generate && bun run --cwd apps/api build",
   "installCommand": "echo skip-install",
-  "rewrites": [{ "source": "/(.*)", "destination": "/api" }],
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api"
+    }
+  ],
   "functions": {
     "api/index.js": {
-      "includeFiles": ["../dist/**", "../prisma/**", "../node_modules/.prisma/**"]
+      "includeFiles": "../dist/**,../prisma/**,../node_modules/.prisma/**"
     }
   }
 }
