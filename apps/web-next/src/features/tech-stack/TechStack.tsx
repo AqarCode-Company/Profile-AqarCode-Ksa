@@ -67,6 +67,25 @@ const iconKeys: Record<string, typeof Server> = {
   workflow: Workflow,
   waypoints: Waypoints,
   sparkles: Sparkles,
+  // Product names, so the dashboard can be typed with the tool the editor has in mind.
+  nodejs: Server,
+  express: Server,
+  nestjs: Server,
+  dotnet: Server,
+  typescript: Code2,
+  react: Sparkles,
+  nextjs: Sparkles,
+  vue: Sparkles,
+  angular: Sparkles,
+  tailwind: Layers,
+  vite: Rocket,
+  postgres: Database,
+  sqlserver: Database,
+  supabase: Database,
+  prisma: Database,
+  firebase: Cloud,
+  vercel: Cloud,
+  cloudflare: Cloud,
 };
 
 function iconFor(key: string | null | undefined): typeof Server | null {

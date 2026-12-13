@@ -75,12 +75,19 @@ export function mapRelations(rows: readonly RelationRow[], locale: Locale): Rela
  */
 async function loadComponents(projectId: string, locale: Locale): Promise<ProjectComponent[]> {
   try {
-    const rows = await prisma.$queryRaw<ComponentRow[]>`
-      SELECT "nameEn", "nameAr", "descriptionEn", "descriptionAr", tech
-      FROM "ProjectComponent"
-      WHERE "projectId" = ${projectId}
-      ORDER BY "sortOrder" ASC, "nameEn" ASC
-    `;
+    // Typed read: the client qualifies the schema, unlike raw SQL, whose result depends on
+    // the pooled connection's search_path.
+    const rows = await prisma.projectComponent.findMany({
+      where: { projectId },
+      select: {
+        nameEn: true,
+        nameAr: true,
+        descriptionEn: true,
+        descriptionAr: true,
+        tech: true,
+      },
+      orderBy: [{ sortOrder: "asc" }, { nameEn: "asc" }],
+    });
     return mapComponents(rows, locale);
   } catch {
     return [];
@@ -89,24 +96,42 @@ async function loadComponents(projectId: string, locale: Locale): Promise<Projec
 
 async function loadRelations(projectId: string, locale: Locale): Promise<RelatedProject[]> {
   try {
-    const rows = await prisma.$queryRaw<RelationRow[]>`
-      SELECT
-        p.slug,
-        p."titleEn",
-        p."titleAr",
-        p."summaryEn",
-        p."summaryAr",
-        p."coverImage",
-        to_jsonb(p) ->> 'secondaryImage' AS "secondaryImage",
-        to_jsonb(p) ->> 'version' AS "version",
-        r."labelEn",
-        r."labelAr"
-      FROM "ProjectRelation" r
-      JOIN "Project" p ON p.id = r."targetId"
-      WHERE r."sourceId" = ${projectId} AND p.status = 'PUBLISHED'
-      ORDER BY p."sortOrder" ASC, p.slug ASC
-    `;
-    return mapRelations(rows, locale);
+    const rows = await prisma.projectRelation.findMany({
+      where: { sourceId: projectId, target: { status: "PUBLISHED" } },
+      select: {
+        labelEn: true,
+        labelAr: true,
+        target: {
+          select: {
+            slug: true,
+            titleEn: true,
+            titleAr: true,
+            summaryEn: true,
+            summaryAr: true,
+            coverImage: true,
+            secondaryImage: true,
+            version: true,
+            sortOrder: true,
+          },
+        },
+      },
+      orderBy: [{ target: { sortOrder: "asc" } }, { target: { slug: "asc" } }],
+    });
+    return mapRelations(
+      rows.map((row) => ({
+        slug: row.target.slug,
+        titleEn: row.target.titleEn,
+        titleAr: row.target.titleAr,
+        summaryEn: row.target.summaryEn,
+        summaryAr: row.target.summaryAr,
+        coverImage: row.target.coverImage,
+        secondaryImage: row.target.secondaryImage,
+        version: row.target.version,
+        labelEn: row.labelEn,
+        labelAr: row.labelAr,
+      })),
+      locale,
+    );
   } catch {
     return [];
   }
