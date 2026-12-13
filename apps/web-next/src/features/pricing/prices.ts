@@ -1,11 +1,26 @@
 export const planIds = ["starter", "mid", "expanded", "custom"] as const;
 export type PlanId = (typeof planIds)[number];
 
-export const startingPricesSar: Readonly<Record<PlanId, number>> = {
-  starter: 8000,
-  mid: 15000,
-  expanded: 30000,
-  custom: 50000,
+export const currencies = ["EGP", "SAR", "USD"] as const;
+export type Currency = (typeof currencies)[number];
+
+export const defaultCurrency: Currency = "EGP";
+
+/**
+ * The price table, set per market rather than converted between currencies: the Egyptian
+ * figure is what the studio charges in Egypt, the Saudi figure what it charges in Saudi
+ * Arabia, and the dollar figure what it charges everywhere else. Changing a price is one
+ * edit in this table and nothing else moves.
+ */
+export const planPrices: Readonly<Record<Currency, Readonly<Record<PlanId, number>>>> = {
+  EGP: { starter: 10000, mid: 20000, expanded: 40000, custom: 75000 },
+  SAR: { starter: 3500, mid: 7500, expanded: 15000, custom: 25000 },
+  USD: { starter: 500, mid: 1000, expanded: 2000, custom: 3500 },
 };
+
+/** What a plan costs in one currency. */
+export function priceIn(plan: PlanId, currency: Currency): number {
+  return planPrices[currency][plan];
+}
 
 export const deliveryDays: Readonly<Partial<Record<PlanId, readonly [number, number]>>> = {};
