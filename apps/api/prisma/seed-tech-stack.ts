@@ -106,8 +106,10 @@ const groups: readonly Group[] = [
  * Pages Functions in beit-el-saad), phrased as what is built rather than what is promised.
  * No uptime numbers, no monitoring claims, and no backups: there is no backup path to point at.
  *
- * These rows are seed-owned: a re-run replaces the whole set, so edit them here rather than
- * only in the dashboard, or a later seed will overwrite the change.
+ * Insert-only. A re-run writes the rows that are missing and leaves every existing row alone,
+ * because everything on the site is meant to be editable from the dashboard: a seed that
+ * replaced or rewrote these would quietly undo his edits the next time anyone ran it. Do not
+ * turn this back into a delete-then-create, and do not re-add a normalising update here.
  */
 interface Practice {
   readonly group: string;
@@ -230,26 +232,25 @@ const practices: readonly Practice[] = [
 ];
 
 /**
- * Writes the practice rows, one set per group, replacing whatever practice rows exist.
- * Safe to run again: the result is the same set in the same order.
+ * Writes the practice rows that are missing, one set per group, and touches nothing else.
+ * Safe to run again: a second run writes nothing and reports zero.
  */
 async function ensurePractices(): Promise<number> {
   const groups = await prisma.techGroup.findMany({ select: { id: true, titleEn: true } });
   if (!groups.length) return 0;
 
-  // A row with no iconKey cannot be a mark, so anything flagged as a practice without a key
-  // is a tool that belongs in the tag wall instead.
-  await prisma.techItem.updateMany({
-    where: { isOther: true, iconKey: null },
-    data: { isOther: false },
+  const existing = await prisma.techItem.findMany({
+    where: { isOther: true },
+    select: { groupId: true, name: true },
   });
-
-  await prisma.techItem.deleteMany({ where: { isOther: true } });
+  const have = new Set(existing.map((item) => `${item.groupId}::${item.name}`));
 
   let written = 0;
-  for (const [index, practice] of practices.entries()) {
+  for (const practice of practices) {
     const group = groups.find((row) => row.titleEn === practice.group);
     if (!group) continue;
+    if (have.has(`${group.id}::${practice.name}`)) continue;
+    const siblings = await prisma.techItem.count({ where: { groupId: group.id, isOther: true } });
     await prisma.techItem.create({
       data: {
         groupId: group.id,
@@ -257,7 +258,7 @@ async function ensurePractices(): Promise<number> {
         nameAr: practice.nameAr,
         iconKey: practice.iconKey,
         isOther: true,
-        sortOrder: 100 + index,
+        sortOrder: 100 + siblings,
       },
     });
     written += 1;
