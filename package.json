@@ -31,7 +31,17 @@
     "check": "bun run lint && bun run typecheck && bun run format:check && bun run test && bun run build && bun run verify:build"
   },
   "overrides": {
-    "rolldown": "1.2.1"
+    "rolldown": "1.2.1",
+    "cross-spawn": "7.1.2",
+    "eslint": {
+      "minimatch": "11.0.12"
+    },
+    "@eslint/config-array": {
+      "minimatch": "11.0.12"
+    },
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "11.0.12"
+    }
   },
   "devDependencies": {
     "prettier": "^3.7.3"
