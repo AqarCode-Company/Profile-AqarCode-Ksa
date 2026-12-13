@@ -1,12 +1,21 @@
 import { describe, expect, test } from "bun:test";
+
 import {
-  MAX_EMAIL, MAX_MESSAGE, MAX_NAME, MAX_PHONE, MAX_SUBJECT, parseContactPayload,
+  MAX_EMAIL,
+  MAX_MESSAGE,
+  MAX_NAME,
+  MAX_PHONE,
+  MAX_SUBJECT,
+  parseContactPayload,
 } from "../src/lib/contact-input";
 
 const good = {
-  name: "Mostafa", email: " Mostafa@AqarCode.dev ",
-  message: "We need a booking site for four hotels.", locale: "ar",
-  phone: "", subject: "New project",
+  name: "Mostafa",
+  email: " Mostafa@AqarCode.dev ",
+  message: "We need a booking site for four hotels.",
+  locale: "ar",
+  phone: "",
+  subject: "New project",
 };
 
 describe("parseContactPayload", () => {
@@ -21,9 +30,18 @@ describe("parseContactPayload", () => {
   });
 
   test("returns stable validation codes for required fields", () => {
-    expect(parseContactPayload({ ...good, name: "  " })).toEqual({ ok: false, error: "name_required" });
-    expect(parseContactPayload({ ...good, email: "mostafa" })).toEqual({ ok: false, error: "email_invalid" });
-    expect(parseContactPayload({ ...good, message: "hi" })).toEqual({ ok: false, error: "message_too_short" });
+    expect(parseContactPayload({ ...good, name: "  " })).toEqual({
+      ok: false,
+      error: "name_required",
+    });
+    expect(parseContactPayload({ ...good, email: "mostafa" })).toEqual({
+      ok: false,
+      error: "email_invalid",
+    });
+    expect(parseContactPayload({ ...good, message: "hi" })).toEqual({
+      ok: false,
+      error: "message_too_short",
+    });
   });
 
   test("rejects over-limit values instead of silently truncating them", () => {
@@ -35,6 +53,7 @@ describe("parseContactPayload", () => {
       [{ ...good, message: "m".repeat(MAX_MESSAGE + 1) }, "message_too_long"],
       [{ ...good, sourcePage: "/".repeat(301) }, "source_page_too_long"],
     ] as const;
+
     for (const [payload, error] of cases) {
       expect(parseContactPayload(payload)).toEqual({ ok: false, error });
     }
@@ -42,9 +61,11 @@ describe("parseContactPayload", () => {
 
   test("accepts values exactly at their documented limits", () => {
     const parsed = parseContactPayload({
-      ...good, name: "n".repeat(MAX_NAME),
+      ...good,
+      name: "n".repeat(MAX_NAME),
       email: "a".repeat(MAX_EMAIL - 5) + "@x.io",
-      phone: "1".repeat(MAX_PHONE), subject: "s".repeat(MAX_SUBJECT),
+      phone: "1".repeat(MAX_PHONE),
+      subject: "s".repeat(MAX_SUBJECT),
       message: "m".repeat(MAX_MESSAGE),
     });
     expect(parsed.ok).toBe(true);
