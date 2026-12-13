@@ -2,8 +2,34 @@
   "name": "@ms-realestate/api",
   "version": "0.1.0",
   "private": true,
-  "type": "module",
-  "description": "Documentation-only placeholder for the future ASP.NET Core API.",
-  "scripts": {},
-  "exports": {}
+  "type": "commonjs",
+  "description": "The AqarCode API: projects, contact and admin, on NestJS with Prisma.",
+  "scripts": {
+    "dev": "nest start --watch",
+    "build": "nest build",
+    "start": "node dist/main.js",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "prisma generate --schema ../web-next/prisma/schema.prisma",
+    "db:migrate": "prisma migrate deploy --schema ../web-next/prisma/schema.prisma",
+    "db:seed": "bun ../web-next/prisma/seed.ts",
+    "db:seed:admin": "bun ../web-next/prisma/seed-admin.ts",
+    "postinstall": "prisma generate --schema ../web-next/prisma/schema.prisma"
+  },
+  "dependencies": {
+    "@ms-realestate/contracts": "workspace:*",
+    "@nestjs/common": "^11.1.6",
+    "@nestjs/core": "^11.1.6",
+    "@nestjs/platform-express": "^11.1.6",
+    "@node-rs/argon2": "^2.0.2",
+    "@prisma/client": "^6.19.3",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^11.0.10",
+    "@types/express": "^5.0.3",
+    "@types/node": "^22.16.5",
+    "prisma": "^6.19.3",
+    "typescript": "^5.8.3"
+  }
 }
