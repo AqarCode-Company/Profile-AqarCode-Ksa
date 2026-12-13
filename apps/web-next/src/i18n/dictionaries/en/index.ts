@@ -12,6 +12,7 @@ import { meta } from "./meta";
 import { nav } from "./navigation";
 import { projects } from "./projects";
 import { studio } from "./studio";
+import { techStack } from "./tech-stack";
 import { theme } from "./theme";
 
 /**
@@ -30,6 +31,7 @@ export const en = {
   projects,
   expertise,
   studio,
+  techStack,
   experience,
   about,
   contact,
