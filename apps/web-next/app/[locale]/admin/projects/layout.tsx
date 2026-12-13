@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -30,6 +31,20 @@ export default async function AdminProjectsLayout({
             <p className="truncate text-sm text-foreground">
               {admin.name} · {admin.role.toLowerCase()}
             </p>
+            <nav className="mt-1 flex gap-4 text-xs text-muted-foreground">
+              <Link
+                className="transition-colors hover:text-accent"
+                href={`/${locale}/admin/projects`}
+              >
+                Projects
+              </Link>
+              <Link
+                className="transition-colors hover:text-accent"
+                href={`/${locale}/admin/messages`}
+              >
+                Messages
+              </Link>
+            </nav>
           </div>
           <form
             action={async () => {
