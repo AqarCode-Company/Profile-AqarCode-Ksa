@@ -8,6 +8,18 @@ export const contact: Dictionary["contact"] = {
   primaryCta: "ابعمل موجز",
   secondaryCta: "كلّمني",
   whatsapp: "واتساب",
+  form: {
+    title: "ابعت رسالة",
+    name: "اسمك",
+    email: "الإيميل",
+    phone: "الموبايل (اختياري)",
+    subject: "الموضوع (اختياري)",
+    message: "محتاج نبني إيه؟",
+    submit: "إرسال",
+    sending: "جاري الإرسال…",
+    success: "وصلت، شكرًا. هيرد عليك على الإيميل.",
+    error: "الإرسال متمّ. جرّب على الإيميل بدل كده.",
+  },
   replyNote: "برد خلال يوم شغل واحد",
   engagements: [
     {

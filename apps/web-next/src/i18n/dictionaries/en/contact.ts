@@ -6,6 +6,18 @@ export const contact = {
   primaryCta: "Send the brief",
   secondaryCta: "Call me",
   whatsapp: "WhatsApp",
+  form: {
+    title: "Send a message",
+    name: "Your name",
+    email: "Email",
+    phone: "Phone (optional)",
+    subject: "Subject (optional)",
+    message: "What do you need built?",
+    submit: "Send",
+    sending: "Sending…",
+    success: "Thanks, it is in. You will hear back by email.",
+    error: "That did not send. Please email instead.",
+  },
   replyNote: "I reply within one working day",
   engagements: [
     {
