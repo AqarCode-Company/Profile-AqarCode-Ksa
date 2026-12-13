@@ -1,6 +1,12 @@
 # QA Strategy
 
+> **Note:** the early entries below record decisions about `apps/web`, the retired Vite
+> site. They are kept as history. The live site is `apps/web-next`.
+
 ## Quality gates
+
+> **Note:** the early entries below record decisions about `apps/web`, the retired Vite
+> site. They are kept as history. The live site is `apps/web-next`.
 
 Every change to `apps/web` or root tooling must pass from the repository root:
 
