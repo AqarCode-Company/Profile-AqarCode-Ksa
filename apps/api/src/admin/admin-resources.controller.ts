@@ -1,0 +1,483 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Headers,
+  HttpCode,
+  Param,
+  Patch,
+  Post,
+  Query,
+  Res,
+} from "@nestjs/common";
+import type { AdminOverview, AdminUserRow } from "@ms-realestate/contracts";
+import type { AdminUser, Prisma } from "@prisma/client";
+import type { Response } from "express";
+
+import { PrismaService } from "../prisma/prisma.service";
+import {
+  parseAdminUserInput,
+  parseAdminUserPatch,
+  parseContactStatus,
+  parseProjectInput,
+  parseProjectPatch,
+} from "./admin-input";
+import { categoryFromSlug, toAdminMessage, toAdminProject, toAdminUserRow } from "./admin-shapes";
+import { AuthService, hashPassword } from "./auth.service";
+import { bearer } from "./bearer";
+import { can, type Permission } from "./permissions";
+
+type Failure = { readonly ok: false; readonly error: string };
+
+/**
+ * Everything the dashboard reads and writes beyond the session itself. Every method
+ * resolves the bearer token first and checks the role second: hiding a button in the
+ * dashboard is not authorization.
+ */
+@Controller("admin")
+export class AdminResourcesController {
+  constructor(
+    private readonly auth: AuthService,
+    private readonly prisma: PrismaService,
+  ) {}
+
+  /** The signed-in admin, or the failure that answers the request. */
+  private async actor(
+    header: string | undefined,
+    res: Response,
+    permission?: Permission,
+  ): Promise<AdminUser | Failure> {
+    const admin = await this.auth.resolveSession(bearer(header));
+    if (!admin) {
+      res.status(401);
+      return { ok: false, error: "not_signed_in" };
+    }
+    if (permission && !can(admin.role, permission)) {
+      res.status(403);
+      return { ok: false, error: "forbidden" };
+    }
+    return admin;
+  }
+
+  private static isFailure(value: AdminUser | Failure): value is Failure {
+    return (value as Failure).ok === false;
+  }
+
+  /* ---------- counters ---------- */
+
+  @Get("overview")
+  async overview(
+    @Headers("authorization") header: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ ok: true; overview: AdminOverview } | Failure> {
+    const actor = await this.actor(header, res);
+    if (AdminResourcesController.isFailure(actor)) return actor;
+
+    const [total, published, featured, messages, unread, admins] = await Promise.all([
+      this.prisma.project.count(),
+      this.prisma.project.count({ where: { status: "PUBLISHED" } }),
+      this.prisma.project.count({ where: { featured: true } }),
+      this.prisma.contactMessage.count(),
+      this.prisma.contactMessage.count({ where: { status: "NEW" } }),
+      this.prisma.adminUser.count(),
+    ]);
+
+    return {
+      ok: true,
+      overview: {
+        projects: { total, published, drafts: total - published, featured },
+        messages: { total: messages, unread },
+        admins,
+      },
+    };
+  }
+
+  /* ---------- projects ---------- */
+
+  @Get("projects")
+  async listProjects(
+    @Headers("authorization") header: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ ok: true; projects: readonly unknown[] } | Failure> {
+    const actor = await this.actor(header, res);
+    if (AdminResourcesController.isFailure(actor)) return actor;
+
+    const rows = await this.prisma.project.findMany({
+      orderBy: [{ sortOrder: "asc" }, { slug: "asc" }],
+    });
+    return { ok: true, projects: rows.map(toAdminProject) };
+  }
+
+  @Get("projects/:slug")
+  async oneProject(
+    @Headers("authorization") header: string | undefined,
+    @Param("slug") slug: string,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ ok: true; project: unknown } | Failure> {
+    const actor = await this.actor(header, res);
+    if (AdminResourcesController.isFailure(actor)) return actor;
+
+    const row = await this.prisma.project.findUnique({ where: { slug } });
+    if (!row) {
+      res.status(404);
+      return { ok: false, error: "not_found" };
+    }
+    return { ok: true, project: toAdminProject(row) };
+  }
+
+  @Post("projects")
+  @HttpCode(201)
+  async createProject(
+    @Headers("authorization") header: string | undefined,
+    @Body() body: unknown,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ ok: true; project: unknown } | Failure> {
+    const actor = await this.actor(header, res, "project:update");
+    if (AdminResourcesController.isFailure(actor)) return actor;
+
+    const parsed = parseProjectInput(body);
+    if (!parsed.ok) {
+      res.status(400);
+      return { ok: false, error: parsed.error };
+    }
+
+    const input = parsed.value;
+    const existing = await this.prisma.project.findUnique({ where: { slug: input.slug } });
+    if (existing) {
+      res.status(409);
+      return { ok: false, error: "slug_taken" };
+    }
+
+    const row = await this.prisma.project.create({
+      data: {
+        slug: input.slug,
+        titleEn: input.titleEn,
+        titleAr: input.titleAr,
+        summaryEn: input.summaryEn,
+        summaryAr: input.summaryAr,
+        descriptionEn: input.descriptionEn,
+        descriptionAr: input.descriptionAr,
+        category: categoryFromSlug[input.category],
+        stack: [...input.stack],
+        coverImage: input.coverImage,
+        demoUrl: input.demoUrl,
+        repoUrl: input.repoUrl,
+        featured: input.featured,
+        sortOrder: input.sortOrder,
+        status: input.status,
+      },
+    });
+
+    await this.auth.recordAudit({
+      adminUserId: actor.id,
+      action: "project.create",
+      entity: "Project",
+      entityId: row.slug,
+      detail: { status: row.status },
+    });
+
+    return { ok: true, project: toAdminProject(row) };
+  }
+
+  @Patch("projects/:slug")
+  async updateProject(
+    @Headers("authorization") header: string | undefined,
+    @Param("slug") slug: string,
+    @Body() body: unknown,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ ok: true; project: unknown } | Failure> {
+    const actor = await this.actor(header, res, "project:update");
+    if (AdminResourcesController.isFailure(actor)) return actor;
+
+    const parsed = parseProjectPatch(body);
+    if (!parsed.ok) {
+      res.status(400);
+      return { ok: false, error: parsed.error };
+    }
+
+    const existing = await this.prisma.project.findUnique({ where: { slug } });
+    if (!existing) {
+      res.status(404);
+      return { ok: false, error: "not_found" };
+    }
+
+    const patch = parsed.value;
+    const data: Prisma.ProjectUpdateInput = {};
+    if (patch.titleEn !== undefined) data.titleEn = patch.titleEn;
+    if (patch.titleAr !== undefined) data.titleAr = patch.titleAr;
+    if (patch.summaryEn !== undefined) data.summaryEn = patch.summaryEn;
+    if (patch.summaryAr !== undefined) data.summaryAr = patch.summaryAr;
+    if (patch.descriptionEn !== undefined) data.descriptionEn = patch.descriptionEn;
+    if (patch.descriptionAr !== undefined) data.descriptionAr = patch.descriptionAr;
+    if (patch.category !== undefined) data.category = categoryFromSlug[patch.category];
+    if (patch.stack !== undefined) data.stack = [...patch.stack];
+    if (patch.coverImage !== undefined) data.coverImage = patch.coverImage;
+    if (patch.demoUrl !== undefined) data.demoUrl = patch.demoUrl;
+    if (patch.repoUrl !== undefined) data.repoUrl = patch.repoUrl;
+    if (patch.featured !== undefined) data.featured = patch.featured;
+    if (patch.sortOrder !== undefined) data.sortOrder = patch.sortOrder;
+    if (patch.status !== undefined) data.status = patch.status;
+
+    const row = await this.prisma.project.update({ where: { slug }, data });
+
+    await this.auth.recordAudit({
+      adminUserId: actor.id,
+      action: patch.status !== undefined ? "project.status" : "project.update",
+      entity: "Project",
+      entityId: row.slug,
+      detail: patch.status !== undefined ? { status: row.status } : { fields: Object.keys(patch) },
+    });
+
+    return { ok: true, project: toAdminProject(row) };
+  }
+
+  @Delete("projects/:slug")
+  async deleteProject(
+    @Headers("authorization") header: string | undefined,
+    @Param("slug") slug: string,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ ok: true } | Failure> {
+    const actor = await this.actor(header, res, "project:delete");
+    if (AdminResourcesController.isFailure(actor)) return actor;
+
+    const existing = await this.prisma.project.findUnique({ where: { slug } });
+    if (!existing) {
+      res.status(404);
+      return { ok: false, error: "not_found" };
+    }
+
+    await this.prisma.project.delete({ where: { slug } });
+    await this.auth.recordAudit({
+      adminUserId: actor.id,
+      action: "project.delete",
+      entity: "Project",
+      entityId: slug,
+    });
+
+    return { ok: true };
+  }
+
+  /* ---------- contact messages ---------- */
+
+  @Get("messages")
+  async listMessages(
+    @Headers("authorization") header: string | undefined,
+    @Query("status") statusRaw: string | undefined,
+    @Query("limit") limitRaw: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ ok: true; messages: readonly unknown[] } | Failure> {
+    const actor = await this.actor(header, res);
+    if (AdminResourcesController.isFailure(actor)) return actor;
+
+    const status = statusRaw ? parseContactStatus(statusRaw) : null;
+    const parsedLimit = Number(limitRaw ?? 100);
+    const take = Number.isFinite(parsedLimit)
+      ? Math.min(Math.max(Math.trunc(parsedLimit), 1), 200)
+      : 100;
+
+    const rows = await this.prisma.contactMessage.findMany({
+      where: status ? { status } : {},
+      orderBy: [{ createdAt: "desc" }],
+      take,
+    });
+
+    return { ok: true, messages: rows.map(toAdminMessage) };
+  }
+
+  @Patch("messages/:id")
+  async updateMessage(
+    @Headers("authorization") header: string | undefined,
+    @Param("id") id: string,
+    @Body() body: unknown,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ ok: true; message: unknown } | Failure> {
+    const actor = await this.actor(header, res, "message:update");
+    if (AdminResourcesController.isFailure(actor)) return actor;
+
+    const raw = (body ?? {}) as Record<string, unknown>;
+    const status = parseContactStatus(raw["status"]);
+    if (!status) {
+      res.status(400);
+      return { ok: false, error: "status_invalid" };
+    }
+
+    const existing = await this.prisma.contactMessage.findUnique({ where: { id } });
+    if (!existing) {
+      res.status(404);
+      return { ok: false, error: "not_found" };
+    }
+
+    const row = await this.prisma.contactMessage.update({
+      where: { id },
+      data: {
+        status,
+        // The first time anyone opens it, the timestamp is set and never moved again.
+        ...(existing.readAt === null && status !== "NEW" ? { readAt: new Date() } : {}),
+      },
+    });
+
+    await this.auth.recordAudit({
+      adminUserId: actor.id,
+      action: "message.status",
+      entity: "ContactMessage",
+      entityId: id,
+      detail: { from: existing.status, to: status },
+    });
+
+    return { ok: true, message: toAdminMessage(row) };
+  }
+
+  /* ---------- admin users ---------- */
+
+  @Get("users")
+  async listUsers(
+    @Headers("authorization") header: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ ok: true; users: readonly AdminUserRow[] } | Failure> {
+    const actor = await this.actor(header, res);
+    if (AdminResourcesController.isFailure(actor)) return actor;
+
+    const rows = await this.prisma.adminUser.findMany({ orderBy: [{ createdAt: "asc" }] });
+    return { ok: true, users: rows.map(toAdminUserRow) };
+  }
+
+  @Post("users")
+  @HttpCode(201)
+  async createUser(
+    @Headers("authorization") header: string | undefined,
+    @Body() body: unknown,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ ok: true; user: AdminUserRow } | Failure> {
+    const actor = await this.actor(header, res, "admin:manage");
+    if (AdminResourcesController.isFailure(actor)) return actor;
+
+    const parsed = parseAdminUserInput(body);
+    if (!parsed.ok) {
+      res.status(400);
+      return { ok: false, error: parsed.error };
+    }
+
+    const input = parsed.value;
+    const existing = await this.prisma.adminUser.findUnique({ where: { email: input.email } });
+    if (existing) {
+      res.status(409);
+      return { ok: false, error: "email_taken" };
+    }
+
+    const row = await this.prisma.adminUser.create({
+      data: {
+        email: input.email,
+        name: input.name,
+        role: input.role,
+        passwordHash: await hashPassword(input.password),
+      },
+    });
+
+    await this.auth.recordAudit({
+      adminUserId: actor.id,
+      action: "admin.create",
+      entity: "AdminUser",
+      entityId: row.id,
+      detail: { email: row.email, role: row.role },
+    });
+
+    return { ok: true, user: toAdminUserRow(row) };
+  }
+
+  @Patch("users/:id")
+  async updateUser(
+    @Headers("authorization") header: string | undefined,
+    @Param("id") id: string,
+    @Body() body: unknown,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ ok: true; user: AdminUserRow } | Failure> {
+    const actor = await this.actor(header, res, "admin:manage");
+    if (AdminResourcesController.isFailure(actor)) return actor;
+
+    const parsed = parseAdminUserPatch(body);
+    if (!parsed.ok) {
+      res.status(400);
+      return { ok: false, error: parsed.error };
+    }
+
+    const existing = await this.prisma.adminUser.findUnique({ where: { id } });
+    if (!existing) {
+      res.status(404);
+      return { ok: false, error: "not_found" };
+    }
+
+    const patch = parsed.value;
+    if (patch.role !== undefined && patch.role !== "OWNER" && existing.role === "OWNER") {
+      if (id === actor.id) {
+        res.status(409);
+        return { ok: false, error: "self_demote" };
+      }
+      const owners = await this.prisma.adminUser.count({ where: { role: "OWNER" } });
+      if (owners <= 1) {
+        res.status(409);
+        return { ok: false, error: "last_owner" };
+      }
+    }
+
+    const data: Prisma.AdminUserUpdateInput = {};
+    if (patch.name !== undefined) data.name = patch.name;
+    if (patch.role !== undefined) data.role = patch.role;
+    if (patch.password !== undefined) data.passwordHash = await hashPassword(patch.password);
+
+    const row = await this.prisma.adminUser.update({ where: { id }, data });
+
+    await this.auth.recordAudit({
+      adminUserId: actor.id,
+      action: patch.password !== undefined ? "admin.password" : "admin.update",
+      entity: "AdminUser",
+      entityId: id,
+      detail: {
+        ...(patch.name !== undefined ? { name: row.name } : {}),
+        ...(patch.role !== undefined ? { role: row.role } : {}),
+      },
+    });
+
+    return { ok: true, user: toAdminUserRow(row) };
+  }
+
+  @Delete("users/:id")
+  async deleteUser(
+    @Headers("authorization") header: string | undefined,
+    @Param("id") id: string,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ ok: true } | Failure> {
+    const actor = await this.actor(header, res, "admin:manage");
+    if (AdminResourcesController.isFailure(actor)) return actor;
+
+    if (id === actor.id) {
+      res.status(409);
+      return { ok: false, error: "self_delete" };
+    }
+
+    const existing = await this.prisma.adminUser.findUnique({ where: { id } });
+    if (!existing) {
+      res.status(404);
+      return { ok: false, error: "not_found" };
+    }
+
+    if (existing.role === "OWNER") {
+      const owners = await this.prisma.adminUser.count({ where: { role: "OWNER" } });
+      if (owners <= 1) {
+        res.status(409);
+        return { ok: false, error: "last_owner" };
+      }
+    }
+
+    await this.prisma.adminUser.delete({ where: { id } });
+    await this.auth.recordAudit({
+      adminUserId: actor.id,
+      action: "admin.delete",
+      entity: "AdminUser",
+      entityId: id,
+      detail: { email: existing.email },
+    });
+
+    return { ok: true };
+  }
+}

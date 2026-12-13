@@ -4,18 +4,13 @@ import type { AdminUser } from "@prisma/client";
 import type { Request, Response } from "express";
 
 import { PrismaService } from "../prisma/prisma.service";
+import { toAuditEntry } from "./admin-shapes";
 import { AuthService, verifyPassword } from "./auth.service";
+import { bearer } from "./bearer";
 
 /** Never leak the password hash, whatever the row holds. */
 export function toIdentity(user: AdminUser): AdminIdentity {
   return { id: user.id, email: user.email, name: user.name, role: user.role };
-}
-
-function bearer(header: string | undefined): string | null {
-  if (!header) return null;
-  const [scheme, token] = header.split(" ");
-  if (!scheme || scheme.toLowerCase() !== "bearer" || !token) return null;
-  return token;
 }
 
 @Controller("admin")
@@ -146,9 +141,10 @@ export class AdminController {
         entityId: true,
         createdAt: true,
         adminUserId: true,
+        adminUser: { select: { name: true } },
       },
     });
 
-    return { ok: true, entries };
+    return { ok: true, entries: entries.map(toAuditEntry) };
   }
 }
