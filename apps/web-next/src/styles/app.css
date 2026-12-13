@@ -683,6 +683,42 @@ html {
   background-size: 112px 112px;
 }
 
+/* Tech stack selector: the panel swaps with a short lift, the items follow it in. */
+@keyframes stack-panel-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes stack-panel-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(-6px); }
+}
+@keyframes stack-item-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@utility stack-panel-in {
+  animation: stack-panel-in 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@utility stack-panel-out {
+  animation: stack-panel-out 200ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+/* The stagger is one variable per item, so the order follows the DOM in either direction. */
+@utility stack-item {
+  animation: stack-item-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--stack-i, 0) * 22ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stack-panel-in,
+  .stack-panel-out,
+  .stack-item {
+    animation: none !important;
+  }
+}
+
 /* Section wave dividers: slow horizontal drift, disabled for reduced motion */
 @keyframes wave-drift {
   from {
