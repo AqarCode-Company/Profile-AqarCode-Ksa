@@ -1,5 +1,6 @@
 import { Building2, Compass, Layers, Quote } from "lucide-react";
 
+import { sectionIndex } from "@/app/config/sections";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { getDictionary, type Locale } from "@/i18n";
 
@@ -49,7 +50,7 @@ export function Testimonials({ locale }: { locale: Locale }) {
     <section id="testimonials" className="border-t border-border bg-muted/35 px-4 py-16 sm:py-24">
       <div className="mx-auto max-w-6xl">
         <SectionHeader
-          index="04"
+          index={sectionIndex("testimonials")}
           eyebrow={copy.eyebrow}
           title={copy.title}
           lede={copy.disclaimer}

@@ -1,5 +1,4 @@
 export const techStack = {
-  index: "03",
   eyebrow: "Tech stack",
   titleLead: "The tools behind ",
   titleEmphasis: "the work",

@@ -2,7 +2,6 @@ import type { Dictionary } from "../en";
 
 export const projects: Dictionary["projects"] = {
   stripLabel: "مشاريع سلّمناها",
-  index: "01",
   eyebrow: "شغل مختار",
   titleLead: "اتفرّج على ",
   titleEmphasis: "مشاريعنا",

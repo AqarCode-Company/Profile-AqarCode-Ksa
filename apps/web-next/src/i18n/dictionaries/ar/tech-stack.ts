@@ -1,7 +1,6 @@
 import type { Dictionary } from "../en";
 
 export const techStack: Dictionary["techStack"] = {
-  index: "03",
   eyebrow: "التقنيات",
   titleLead: "الأدوات اللي ",
   titleEmphasis: "بيتبني بيها الشغل",

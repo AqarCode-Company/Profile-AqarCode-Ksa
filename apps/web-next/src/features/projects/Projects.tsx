@@ -1,5 +1,6 @@
 "use client";
 
+import { sectionIndex } from "@/app/config/sections";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -27,7 +28,7 @@ export function Projects({ projects }: { projects: readonly Project[] | null }) 
     <section id="portfolio" className="scroll-mt-24 px-4 py-14 sm:py-20">
       <div className="mx-auto max-w-6xl">
         <SectionHeader
-          index={copy.index}
+          index={sectionIndex("projects")}
           eyebrow={copy.eyebrow}
           title={
             <>

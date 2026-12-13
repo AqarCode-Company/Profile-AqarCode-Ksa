@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useState } from "react";
 
+import { sectionIndex } from "@/app/config/sections";
 import { Band } from "@/components/shared/Band";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { localizeDigits } from "@/i18n/format";
@@ -32,7 +33,7 @@ export function PricingSummary() {
       <div>
         <SectionHeader
           tone="dark"
-          index="03"
+          index={sectionIndex("pricing")}
           eyebrow={copy.eyebrow}
           title={pages.pricing.title}
           lede={pages.pricing.description}

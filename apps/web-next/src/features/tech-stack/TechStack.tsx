@@ -1,5 +1,6 @@
 "use client";
 
+import { sectionIndex } from "@/app/config/sections";
 import {
   Boxes,
   ChartLine,
@@ -238,7 +239,7 @@ export function TechStack({ model }: { model: TechStackModel }) {
     <section id="stack" className="relative scroll-mt-24 px-4 py-16 sm:py-24">
       <div className="mx-auto max-w-6xl">
         <SectionHeader
-          index={copy.index}
+          index={sectionIndex("stack")}
           eyebrow={copy.eyebrow}
           title={
             <>

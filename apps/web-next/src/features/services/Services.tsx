@@ -10,6 +10,7 @@ import {
   Workflow,
 } from "lucide-react";
 
+import { sectionIndex } from "@/app/config/sections";
 import { Band } from "@/components/shared/Band";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { SpotlightCard } from "@/components/shared/SpotlightCard";
@@ -37,7 +38,7 @@ export function Services() {
       <div id="expertise" className="scroll-mt-24">
         <SectionHeader
           tone="dark"
-          index="02"
+          index={sectionIndex("services")}
           eyebrow={copy.eyebrow}
           title={copy.title}
           lede={copy.description}

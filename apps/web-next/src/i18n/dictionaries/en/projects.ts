@@ -2,7 +2,6 @@ import type { ProjectCategorySlug } from "@ms-realestate/contracts";
 
 export const projects = {
   stripLabel: "Projects we have shipped",
-  index: "01",
   eyebrow: "Selected work",
   titleLead: "Explore our ",
   titleEmphasis: "projects",
