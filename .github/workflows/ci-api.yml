@@ -25,6 +25,9 @@ jobs:
       - name: Install dependencies
         run: bun install
 
+      - name: Build the contracts package
+        run: bun run --cwd packages/contracts build
+
       - name: Generate the Prisma client
         run: bun run --cwd apps/api db:generate
 
