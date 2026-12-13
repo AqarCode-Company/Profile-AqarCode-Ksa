@@ -1,5 +1,8 @@
 # Architecture decisions
 
+> **Note:** the early entries below record decisions about `apps/web`, the retired Vite
+> site. They are kept as history. The live site is `apps/web-next`.
+
 These are the decisions made during the monorepo migration, recorded so future changes can be
 reviewed against their reasoning. New cross-cutting decisions should be appended here in the
 same format.
