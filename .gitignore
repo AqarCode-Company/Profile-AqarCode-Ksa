@@ -36,3 +36,6 @@ dist-ssr
 apps/web-next/.next/
 apps/web-next/next-env.d.ts
 apps/web-next/tsconfig.tsbuildinfo
+apps/admin/.next/
+apps/admin/next-env.d.ts
+apps/admin/tsconfig.tsbuildinfo
