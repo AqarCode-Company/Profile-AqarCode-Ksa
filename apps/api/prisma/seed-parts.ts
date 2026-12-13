@@ -1,14 +1,17 @@
 /**
- * Fills the parts of each project: what it is made of, and which catalogue entries it
+ * The parts of every catalogue entry: what each project is made of, and which entries it
  * pairs with.
  *
- * Every row here was read from the project's own repository - the package.json
- * workspaces, the README's structure table, or both - never inferred from the catalogue
- * copy. Projects whose repository could not be read are absent on purpose and keep an
- * empty parts list rather than a guessed one.
+ * Every component was read from the project's own repository - the package.json
+ * workspaces, the README's structure table, the .csproj, or the migration folder - and
+ * never inferred from the catalogue copy. Italia Hotel Cairo is the one exception: its
+ * repository is private and did not resolve through the tool this agent reads with, so its
+ * rows come from the reading done by the agent that could open it.
  *
- * Run after the migration: `bun prisma/seed-parts.ts`. It is safe to run twice: a project
- * that already has components is left alone, so an edit made in the dashboard wins.
+ * Safe to run again: a project that already has components is skipped, so an edit made in
+ * the dashboard always wins, and the relations are upserted.
+ *
+ * Run with `bun prisma/seed-parts.ts` after the migration.
  */
 import { PrismaClient } from "@prisma/client";
 
@@ -100,6 +103,26 @@ const components: Record<string, readonly ComponentSeed[]> = {
       tech: "Angular",
     },
   ],
+  "vingo-roll": [
+    {
+      nameAr: "المتجر",
+      nameEn: "Storefront",
+      descriptionAr:
+        "متجر Next.js بالسلة وخطوات الدفع التلاتة وحسابات العملاء والمفضلة والتقييمات.",
+      descriptionEn:
+        "The Next.js storefront: cart, the three-step checkout, customer accounts, wishlists and reviews.",
+      tech: "Next.js",
+    },
+    {
+      nameAr: "الـAPI",
+      nameEn: "API",
+      descriptionAr:
+        "خدمة ASP.NET Core بمعمارية نظيفة على EF Core وPostgreSQL، وفيها لوحة الإدارة وراها بنفس الـAPI.",
+      descriptionEn:
+        "ASP.NET Core Clean Architecture API over EF Core and PostgreSQL, with the admin desk behind the same API.",
+      tech: "ASP.NET Core",
+    },
+  ],
   "new-cetris": [
     {
       nameAr: "الموقع",
@@ -129,50 +152,49 @@ const components: Record<string, readonly ComponentSeed[]> = {
       tech: "Angular",
     },
   ],
-  "vingo-roll": [
+  "italia-hotel-cairo": [
     {
-      nameAr: "المتجر",
-      nameEn: "Storefront",
+      nameAr: "الموقع العام",
+      nameEn: "Public site",
       descriptionAr:
-        "متجر Next.js بالسلة وخطوات الدفع التلاتة وحسابات العملاء والمفضلة والتقييمات.",
+        "الموقع بالعربي والإنجليزي: الغرف وتفاصيل كل غرفة والحجز والحساب وحجوزاتي بالرقم والتقييمات والمرافق والموقع والأسئلة والسياسات.",
       descriptionEn:
-        "The Next.js storefront: cart, the three-step checkout, customer accounts, wishlists and reviews.",
+        "The bilingual site: home, rooms and room detail, booking, an account with bookings by reference, reviews, amenities, location, FAQ and policies.",
+      tech: "TanStack Start",
+    },
+    {
+      nameAr: "كونسول الإدارة",
+      nameEn: "Dashboard",
+      descriptionAr: "كونسول Next.js منفصل على نفس مشروع Supabase.",
+      descriptionEn: "A separate Next.js console on the same Supabase project.",
       tech: "Next.js",
     },
     {
-      nameAr: "الـAPI",
-      nameEn: "API",
+      nameAr: "قاعدة البيانات والهوية",
+      nameEn: "Data and auth",
       descriptionAr:
-        "خدمة ASP.NET Core بمعمارية نظيفة على EF Core وPostgreSQL، وفيها لوحة الإدارة وراها بنفس الـAPI.",
+        "Supabase هي طبقة البيانات والهوية كلها: ست migrations فيها الجداول وسياسات RLS ودالة submit_inquiry والمشغلات والـrealtime والغرف والتوفر والفهارس، ودخول برابط سحري.",
       descriptionEn:
-        "ASP.NET Core Clean Architecture API over EF Core and PostgreSQL, with the admin desk behind the same API.",
-      tech: "ASP.NET Core",
+        "Supabase carries the whole data and auth layer: six migrations for the core schema, RLS policies, the submit_inquiry RPC, triggers and realtime, rooms and availability, and indexes, with magic-link sign-in.",
+      tech: "Supabase",
     },
-  ],
-  gammbaz: [
     {
-      nameAr: "الواجهة",
-      nameEn: "Front end",
+      nameAr: "خدمة الباك إند",
+      nameEn: "Backend service",
       descriptionAr:
-        "واجهة React بتعرض الكتالوج والسلة والقصص، من غير دفع ولا أوردرات في النسخة دي.",
+        "مفيش خدمة باك إند في النسخة دي: مجلد backend فيه README بس، وبيقول إن خدمة Node/Express/Drizzle على الاستعداد لأن Supabase كفاية للهوية والصلاحيات والدوال اللحظية والتخزين.",
       descriptionEn:
-        "The React storefront: catalogue, cart state and story pages. This preview takes no orders and no payment.",
-      tech: "React",
+        "There is no backend service in this build: backend/ holds a README only, saying the Node/Express/Drizzle service is on standby because Supabase covers auth, RLS, RPC, realtime and storage.",
+      tech: null,
     },
     {
-      nameAr: "الـAPI",
-      nameEn: "API",
-      descriptionAr: "خدمة Express للقراءة بس، بتخدّم الواجهة المبنية على نفس الأصل.",
-      descriptionEn: "A read-only Express API serving the built storefront on the same origin.",
-      tech: "Express",
-    },
-    {
-      nameAr: "طبقة البيانات",
-      nameEn: "Data layer",
-      descriptionAr: "إعداد Firebase للكتالوج، من غير أي موارد منشورة في النسخة دي.",
+      nameAr: "الدفع",
+      nameEn: "Payment",
+      descriptionAr:
+        "غير مكتمل: الموقع بيعرض Paymob وكاش وInstaPay، بس مفيش كود بوابة دفع، فالحجز طلب مش حجز مدفوع.",
       descriptionEn:
-        "Firebase wired for the catalogue, with no resources deployed in this preview.",
-      tech: "Firebase",
+        "Incomplete: the site shows Paymob, cash and InstaPay, but there is no gateway code, so a booking is a request rather than a paid reservation.",
+      tech: null,
     },
   ],
   "al-goroob-tourism": [
@@ -286,6 +308,32 @@ const components: Record<string, readonly ComponentSeed[]> = {
       tech: ".NET",
     },
   ],
+  gammbaz: [
+    {
+      nameAr: "الواجهة",
+      nameEn: "Front end",
+      descriptionAr:
+        "واجهة React بتعرض الكتالوج والسلة والقصص، من غير دفع ولا أوردرات في النسخة دي.",
+      descriptionEn:
+        "The React storefront: catalogue, cart state and story pages. This preview takes no orders and no payment.",
+      tech: "React",
+    },
+    {
+      nameAr: "الـAPI",
+      nameEn: "API",
+      descriptionAr: "خدمة Express للقراءة بس، بتخدّم الواجهة المبنية على نفس الأصل.",
+      descriptionEn: "A read-only Express API serving the built storefront on the same origin.",
+      tech: "Express",
+    },
+    {
+      nameAr: "طبقة البيانات",
+      nameEn: "Data layer",
+      descriptionAr: "إعداد Firebase للكتالوج، من غير أي موارد منشورة في النسخة دي.",
+      descriptionEn:
+        "Firebase wired for the catalogue, with no resources deployed in this preview.",
+      tech: "Firebase",
+    },
+  ],
   "beit-el-saad": [
     {
       nameAr: "المتجر",
@@ -376,8 +424,8 @@ interface RelationSeed {
 
 /**
  * Only pairs where both sides were read in their own repository. The site-and-dashboard
- * pairs are not here because those live inside one repository, so they are components of
- * one entry rather than two entries to link.
+ * pairs are not here because those apps live inside one repository, so they are components
+ * of one entry rather than two entries to link.
  */
 const relations: readonly RelationSeed[] = [
   {
