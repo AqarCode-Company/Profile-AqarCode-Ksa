@@ -30,15 +30,27 @@ function items(raw: unknown): AdminTechGroupInput["items"] | null {
   if (!Array.isArray(list)) return null;
   if (list.length > MAX_TECH_ITEMS) return null;
 
-  const parsed: { name: string; iconKey: string | null; isOther: boolean }[] = [];
+  const parsed: {
+    name: string;
+    nameAr: string | null;
+    iconKey: string | null;
+    isOther: boolean;
+  }[] = [];
   for (const item of list) {
     if (!item || typeof item !== "object") return null;
     const entry = item as Record<string, unknown>;
     const name = text(entry["name"]);
+    const nameAr = text(entry["nameAr"]);
     const iconKey = text(entry["iconKey"]);
     if (!name || name.length > MAX_TECH_ITEM_NAME) return null;
+    if (nameAr.length > MAX_TECH_ITEM_NAME) return null;
     if (iconKey.length > MAX_TECH_ICON) return null;
-    parsed.push({ name, iconKey: iconKey || null, isOther: entry["isOther"] === true });
+    parsed.push({
+      name,
+      nameAr: nameAr || null,
+      iconKey: iconKey || null,
+      isOther: entry["isOther"] === true,
+    });
   }
   return parsed;
 }

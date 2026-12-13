@@ -9,6 +9,6 @@ export const techStack: Dictionary["techStack"] = {
   whatIDo: "اللي بعمله",
   tools: "مهارات البرمجة",
   toolsNote: "التقنيات بتتختار حسب الشغل مش حسب الترند: أقل مجموعة تفضل سريعة وتفضل قابلة للصيانة.",
-  otherSkills: "مهارات تانية",
+  otherSkills: "اللي بتضمنه",
   emptyGroup: "لسه مفيش حاجات في المجموعة دي.",
 };

@@ -8,11 +8,12 @@ import { Input } from "@/components/ui/field";
 
 export interface TechItemDraft {
   readonly name: string;
+  readonly nameAr: string;
   readonly iconKey: string;
   readonly isOther: boolean;
 }
 
-const empty: TechItemDraft = { name: "", iconKey: "", isOther: false };
+const empty: TechItemDraft = { name: "", nameAr: "", iconKey: "", isOther: false };
 
 /**
  * The technologies inside one group, in the order the home page reads them.
@@ -61,6 +62,14 @@ export function TechItemsEditor({ initial }: { readonly initial: readonly TechIt
               placeholder="اسم التقنية، مثال: Next.js"
               maxLength={60}
               aria-label="اسم التقنية"
+              className="mt-0 h-9 w-full flex-1 sm:w-auto"
+            />
+            <Input
+              value={item.nameAr}
+              onChange={(event) => update(index, { nameAr: event.target.value })}
+              placeholder="الاسم بالعربي (اختياري)"
+              maxLength={60}
+              aria-label="الاسم بالعربي"
               className="mt-0 h-9 w-full flex-1 sm:w-auto"
             />
             <Input

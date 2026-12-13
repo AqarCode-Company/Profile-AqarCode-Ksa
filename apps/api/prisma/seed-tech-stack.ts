@@ -100,47 +100,161 @@ const groups: readonly Group[] = [
 ];
 
 /**
- * The guarantees the work rests on, drawn from what the sixteen projects actually do. They
- * are items with isOther true, so they render as marks rather than tags, and each iconKey
- * is one the section's map resolves.
+ * The second row of each group: what the work guarantees, one set per group so no panel is a
+ * bare tag wall. Each line is something the sixteen projects actually do (a shared contracts
+ * package, admin consoles behind auth, Prisma migrations, indexes in the schema, Cloudflare
+ * Pages Functions in beit-el-saad), phrased as what is built rather than what is promised.
+ * No uptime numbers, no monitoring claims, and no backups: there is no backup path to point at.
+ *
+ * These rows are seed-owned: a re-run replaces the whole set, so edit them here rather than
+ * only in the dashboard, or a later seed will overwrite the change.
  */
-const practices: readonly { readonly name: string; readonly iconKey: string }[] = [
-  { name: "Arabic-first RTL", iconKey: "languages" },
-  { name: "Roles and permissions", iconKey: "shield" },
-  { name: "Schema migrations", iconKey: "git" },
-  { name: "Search and filters", iconKey: "search" },
-  { name: "Real-time updates", iconKey: "workflow" },
-  { name: "Admin dashboards", iconKey: "dashboard" },
-  { name: "Safe deployment", iconKey: "deploy" },
+interface Practice {
+  readonly group: string;
+  readonly name: string;
+  readonly nameAr: string;
+  readonly iconKey: string;
+}
+
+const practices: readonly Practice[] = [
+  // Backend engineering
+  {
+    group: "Backend engineering",
+    name: "APIs behind every site",
+    nameAr: "واجهات برمجية خلف كل موقع",
+    iconKey: "server",
+  },
+  {
+    group: "Backend engineering",
+    name: "Shared typed contracts",
+    nameAr: "عقود أنواع مشتركة",
+    iconKey: "code",
+  },
+  {
+    group: "Backend engineering",
+    name: "Session-based sign-in",
+    nameAr: "دخول بجلسات",
+    iconKey: "lock",
+  },
+  {
+    group: "Backend engineering",
+    name: "Admin consoles behind auth",
+    nameAr: "لوحات إدارة محمية بالدخول",
+    iconKey: "users",
+  },
+
+  // Frontend development
+  {
+    group: "Frontend development",
+    name: "Arabic-first RTL",
+    nameAr: "عربي أولاً بـRTL",
+    iconKey: "languages",
+  },
+  {
+    group: "Frontend development",
+    name: "Bilingual copy",
+    nameAr: "محتوى بلغتين",
+    iconKey: "globe",
+  },
+  {
+    group: "Frontend development",
+    name: "Booking and enquiry flows",
+    nameAr: "مسارات حجز واستفسار",
+    iconKey: "workflow",
+  },
+  {
+    group: "Frontend development",
+    name: "Operations dashboards",
+    nameAr: "لوحات تشغيل",
+    iconKey: "dashboard",
+  },
+  {
+    group: "Frontend development",
+    name: "Responsive layouts",
+    nameAr: "تصميم متجاوب",
+    iconKey: "layers",
+  },
+
+  // Data and performance
+  {
+    group: "Data and performance",
+    name: "Schema migrations",
+    nameAr: "ترحيلات قاعدة البيانات",
+    iconKey: "git",
+  },
+  {
+    group: "Data and performance",
+    name: "Indexed queries",
+    nameAr: "استعلامات مفهرسة",
+    iconKey: "database",
+  },
+  {
+    group: "Data and performance",
+    name: "Search and filters",
+    nameAr: "بحث وفلاتر",
+    iconKey: "search",
+  },
+  {
+    group: "Data and performance",
+    name: "Cached reads",
+    nameAr: "قراءات مخزّنة",
+    iconKey: "chart",
+  },
+
+  // DevOps and security
+  {
+    group: "DevOps and security",
+    name: "Roles and permissions",
+    nameAr: "أدوار وصلاحيات",
+    iconKey: "shield",
+  },
+  { group: "DevOps and security", name: "Safe deployment", nameAr: "نشر آمن", iconKey: "deploy" },
+  {
+    group: "DevOps and security",
+    name: "Secrets in the host",
+    nameAr: "أسرار في الاستضافة",
+    iconKey: "lock",
+  },
+  {
+    group: "DevOps and security",
+    name: "Environment separation",
+    nameAr: "فصل البيئات",
+    iconKey: "branch",
+  },
+  {
+    group: "DevOps and security",
+    name: "Edge functions",
+    nameAr: "دوال على الحافة",
+    iconKey: "cloud",
+  },
 ];
 
-/** Adds any missing practice row to the group that carries them; safe to run again. */
+/**
+ * Writes the practice rows, one set per group, replacing whatever practice rows exist.
+ * Safe to run again: the result is the same set in the same order.
+ */
 async function ensurePractices(): Promise<number> {
-  const group =
-    (await prisma.techGroup.findFirst({ where: { titleEn: "DevOps and security" } })) ??
-    (await prisma.techGroup.findFirst({ orderBy: { sortOrder: "desc" } }));
-  if (!group) return 0;
+  const groups = await prisma.techGroup.findMany({ select: { id: true, titleEn: true } });
+  if (!groups.length) return 0;
 
-  // A row with no iconKey cannot be a mark, so anything flagged as a practice without a
-  // key is a tool that belongs in the tag wall instead.
+  // A row with no iconKey cannot be a mark, so anything flagged as a practice without a key
+  // is a tool that belongs in the tag wall instead.
   await prisma.techItem.updateMany({
     where: { isOther: true, iconKey: null },
     data: { isOther: false },
   });
 
-  const existing = await prisma.techItem.findMany({
-    where: { groupId: group.id, isOther: true },
-    select: { name: true },
-  });
-  const have = new Set(existing.map((item) => item.name));
+  await prisma.techItem.deleteMany({ where: { isOther: true } });
 
   let written = 0;
   for (const [index, practice] of practices.entries()) {
-    if (have.has(practice.name)) continue;
+    const group = groups.find((row) => row.titleEn === practice.group);
+    if (!group) continue;
     await prisma.techItem.create({
       data: {
         groupId: group.id,
         name: practice.name,
+        nameAr: practice.nameAr,
         iconKey: practice.iconKey,
         isOther: true,
         sortOrder: 100 + index,

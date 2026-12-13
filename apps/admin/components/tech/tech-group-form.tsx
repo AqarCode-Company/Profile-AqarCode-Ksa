@@ -96,6 +96,7 @@ export function TechGroupForm({ group }: { readonly group?: AdminTechGroup }) {
           <TechItemsEditor
             initial={(group?.items ?? []).map((item) => ({
               name: item.name,
+              nameAr: item.nameAr ?? "",
               iconKey: item.iconKey ?? "",
               isOther: item.isOther,
             }))}

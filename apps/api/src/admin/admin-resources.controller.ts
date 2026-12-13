@@ -520,6 +520,7 @@ export class AdminResourcesController {
         items: {
           create: input.items.map((item, index) => ({
             name: item.name,
+            nameAr: item.nameAr,
             iconKey: item.iconKey,
             isOther: item.isOther,
             sortOrder: index,
@@ -579,6 +580,7 @@ export class AdminResourcesController {
             data: patch.items.map((item, index) => ({
               groupId: id,
               name: item.name,
+              nameAr: item.nameAr,
               iconKey: item.iconKey,
               isOther: item.isOther,
               sortOrder: index,

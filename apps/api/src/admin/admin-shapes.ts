@@ -148,6 +148,7 @@ export function toAdminTechGroup(
     items: row.items.map((item) => ({
       id: item.id,
       name: item.name,
+      nameAr: item.nameAr,
       iconKey: item.iconKey,
       isOther: item.isOther,
     })),

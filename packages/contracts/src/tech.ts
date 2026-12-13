@@ -18,6 +18,8 @@ export interface TechGroupView {
 export interface AdminTechItem {
   readonly id: string;
   readonly name: string;
+  /** The Arabic name; the marks and the tag wall fall back to `name` when it is empty. */
+  readonly nameAr: string | null;
   readonly iconKey: string | null;
   readonly isOther: boolean;
 }
@@ -40,6 +42,7 @@ export interface AdminTechGroupInput {
   readonly sortOrder: number;
   readonly items: readonly {
     readonly name: string;
+    readonly nameAr: string | null;
     readonly iconKey: string | null;
     readonly isOther: boolean;
   }[];

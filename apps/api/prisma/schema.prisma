@@ -216,6 +216,7 @@ model TechItem {
   groupId   String
   group     TechGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
   name      String
+  nameAr    String?
   iconKey   String?
   isOther   Boolean   @default(false)
   sortOrder Int       @default(0)

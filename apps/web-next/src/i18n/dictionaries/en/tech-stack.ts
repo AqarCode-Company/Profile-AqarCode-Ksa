@@ -8,6 +8,6 @@ export const techStack = {
   tools: "Software skills",
   toolsNote:
     "The stack a project gets is chosen for its job, not for a trend: the smallest set that stays fast and stays maintainable.",
-  otherSkills: "Other skills",
+  otherSkills: "What you get",
   emptyGroup: "Nothing is listed in this group yet.",
 };

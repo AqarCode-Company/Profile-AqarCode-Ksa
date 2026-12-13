@@ -56,17 +56,10 @@ function fromTaxonomy(
   return { groups, source };
 }
 
-type GroupRow = {
-  id: string;
-  titleEn: string | null;
-  titleAr: string | null;
-  descriptionEn: string | null;
-  descriptionAr: string | null;
-};
-
 type ItemRow = {
   groupId: string;
   name: string | null;
+  nameAr: string | null;
   iconKey: string | null;
   isOther: boolean | null;
 };
@@ -77,18 +70,25 @@ type ItemRow = {
  * (isOther true), both in sortOrder. A missing table is an expected state, not an error.
  */
 async function fromDashboard(locale: Locale): Promise<TechStackModel | null> {
-  const groups = await prisma.$queryRaw<GroupRow[]>`
-    SELECT id, "titleEn", "titleAr", "descriptionEn", "descriptionAr"
-    FROM "TechGroup"
-    ORDER BY "sortOrder" ASC
-  `;
+  // Typed reads, not raw SQL: the client qualifies the schema, while a raw query depends on
+  // the connection's search_path, which a pooled Postgres does not always honour (it then
+  // fails with 42P01 and the section silently falls back to the projects' own stacks).
+  const groups = await prisma.techGroup.findMany({
+    select: {
+      id: true,
+      titleEn: true,
+      titleAr: true,
+      descriptionEn: true,
+      descriptionAr: true,
+    },
+    orderBy: { sortOrder: "asc" },
+  });
   if (!groups.length) return null;
 
-  const items = await prisma.$queryRaw<ItemRow[]>`
-    SELECT "groupId", name, "iconKey", "isOther"
-    FROM "TechItem"
-    ORDER BY "sortOrder" ASC
-  `;
+  const items = await prisma.techItem.findMany({
+    select: { groupId: true, name: true, nameAr: true, iconKey: true, isOther: true },
+    orderBy: { sortOrder: "asc" },
+  });
 
   const model: TechGroupModel[] = groups
     .map((group) => {
@@ -98,16 +98,20 @@ async function fromDashboard(locale: Locale): Promise<TechStackModel | null> {
       return {
         id: group.id,
         title:
-          (locale === "ar" ? clean(group.titleAr) ?? clean(group.titleEn) : clean(group.titleEn)) ??
-          "",
+          (locale === "ar"
+            ? (clean(group.titleAr) ?? clean(group.titleEn))
+            : clean(group.titleEn)) ?? "",
         detail:
           (locale === "ar"
-            ? clean(group.descriptionAr) ?? clean(group.descriptionEn)
+            ? (clean(group.descriptionAr) ?? clean(group.descriptionEn))
             : clean(group.descriptionEn)) ?? "",
         tools: names(own.filter((item) => !item.isOther)),
         practices: own
           .filter((item) => item.isOther)
-          .map((item) => ({ name: clean(item.name), iconKey: clean(item.iconKey) }))
+          .map((item) => ({
+            name: locale === "ar" ? (clean(item.nameAr) ?? clean(item.name)) : clean(item.name),
+            iconKey: clean(item.iconKey),
+          }))
           .filter((practice): practice is PracticeModel => practice.name !== null),
       };
     })
