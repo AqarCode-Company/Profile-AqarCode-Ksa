@@ -2,6 +2,8 @@ export const nav = {
   main: "Primary",
   name: "AqarCode",
   role: "Websites & software for real estate",
+  services: "Services",
+  pricing: "Pricing",
   portfolio: "Work",
   expertise: "Approach",
   trackRecord: "Journey",

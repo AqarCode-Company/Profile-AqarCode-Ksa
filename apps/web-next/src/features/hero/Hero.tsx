@@ -71,7 +71,7 @@ export function Hero() {
                 style={{ "--d": "340ms" } as React.CSSProperties}
               >
                 <a
-                  href="#contact"
+                  href={`/${locale}/contact`}
                   className="group focus-visible:ring-onmedia/70 inline-flex items-center gap-4 rounded-full border border-onmedia/25 bg-scrim/55 py-2 pe-2 ps-6 text-[0.7rem] font-medium tracking-[0.18em] uppercase text-onmedia backdrop-blur-md transition-colors duration-300 outline-none hover:bg-scrim/75 focus-visible:ring-2 focus-visible:ring-offset-0"
                 >
                   {t.nav.cta}

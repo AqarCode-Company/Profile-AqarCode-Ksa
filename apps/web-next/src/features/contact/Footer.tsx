@@ -1,7 +1,7 @@
 "use client";
 
 import { BrandLockup } from "@/components/shared/BrandLockup";
-import { footerNavigation } from "@/app/constants/navigation";
+import { footerNavigation, navigationHref } from "@/app/constants/navigation";
 import { openConsentSettings } from "@/features/consent/consent";
 import { localizeDigits } from "@/i18n/format";
 import { useI18n } from "@/i18n/use-i18n";
@@ -31,7 +31,7 @@ export function Footer({ fromHome = true }: { fromHome?: boolean }) {
             {footerNavigation.map((l) => (
               <a
                 key={l.href}
-                href={fromHome ? l.href : `/${locale}${l.href}`}
+                href={navigationHref(locale, l.href, fromHome)}
                 className="transition-colors hover:text-accent"
               >
                 {t.nav[l.key]}

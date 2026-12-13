@@ -15,5 +15,5 @@ export default async function LocaleHome({ params }: { params: Promise<{ locale:
     return null;
   });
 
-  return <HomePage projects={projects} />;
+  return <HomePage projects={projects} locale={locale} />;
 }

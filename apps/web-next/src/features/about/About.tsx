@@ -10,9 +10,10 @@ export function About() {
   const copy = t.about;
 
   return (
-    <section id="about" className="overflow-x-clip px-4 py-14 sm:py-20">
+    <section id="about" className="overflow-x-clip pb-4">
       <div className="mx-auto max-w-6xl">
         <SectionHeader
+          headingLevel="h1"
           index={copy.index}
           eyebrow={copy.eyebrow}
           title={copy.title}

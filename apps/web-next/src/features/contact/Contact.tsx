@@ -12,10 +12,10 @@ export function Contact() {
   const copy = t.contact;
 
   return (
-    <section id="contact" className="px-4 pb-14 sm:pb-20">
+    <section id="contact">
       <div className="mx-auto max-w-6xl">
         <Reveal variant="reveal-blur">
-          <div className="relative overflow-hidden rounded-4xl bg-primary px-8 py-16 text-primary-foreground sm:px-16">
+          <div className="relative overflow-hidden rounded-4xl bg-primary px-5 py-10 text-primary-foreground sm:px-16 sm:py-16">
             <span
               aria-hidden="true"
               className="grid-paper-lg pointer-events-none absolute inset-0 opacity-50"
@@ -36,7 +36,7 @@ export function Contact() {
                     {copy.availability}
                   </span>
                 </div>
-                <h2 className="mt-5 text-balance text-4xl sm:text-5xl">{copy.title}</h2>
+                <h1 className="mt-5 text-balance text-4xl sm:text-5xl">{copy.title}</h1>
                 <p className="mt-5 leading-relaxed text-primary-foreground/70">{copy.body}</p>
                 <div className="mt-9 flex flex-wrap items-stretch gap-4">
                   <a
@@ -75,7 +75,7 @@ export function Contact() {
                 ))}
               </Reveal>
 
-              <div className="lg:mt-6">
+              <div className="min-w-0 lg:col-span-2 lg:mt-2">
                 <ContactForm />
               </div>
             </div>

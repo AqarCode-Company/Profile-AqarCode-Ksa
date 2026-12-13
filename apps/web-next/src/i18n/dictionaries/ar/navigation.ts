@@ -4,6 +4,8 @@ export const nav: Dictionary["nav"] = {
   main: "القائمة الرئيسية",
   name: "عقار كود",
   role: "مواقع وبرمجيات للعقارات",
+  services: "الخدمات",
+  pricing: "الأسعار",
   portfolio: "الأعمال",
   expertise: "طريقة شغلي",
   trackRecord: "مسيرتي",

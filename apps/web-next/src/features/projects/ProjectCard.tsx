@@ -7,6 +7,7 @@ import { SpotlightCard } from "@/components/shared/SpotlightCard";
 import { localizeDigits } from "@/i18n/format";
 import { useI18n } from "@/i18n/use-i18n";
 
+import { ProjectPreview } from "./ProjectPreview";
 import { localizedProjectPath, projectPath } from "./paths";
 import type { Project } from "./types";
 
@@ -26,7 +27,7 @@ export function ProjectCard({
   return (
     <SpotlightCard
       as="article"
-      className="lift group flex h-full flex-col overflow-hidden rounded-4xl bg-card edge-card"
+      className="project-preview-card lift group flex h-full flex-col overflow-hidden rounded-4xl bg-card edge-card"
     >
       <div className="relative aspect-[1400/826] overflow-hidden bg-card">
         <img
@@ -58,6 +59,7 @@ export function ProjectCard({
           width={1400}
           height={826}
         />
+        <ProjectPreview slug={project.slug} />
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-scrim/70 via-scrim/5 to-transparent opacity-80"
@@ -72,7 +74,7 @@ export function ProjectCard({
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col p-7 sm:p-8">
+      <div className="project-preview-details flex flex-1 flex-col p-7 sm:p-8">
         <Title className="text-2xl leading-tight">{project.title}</Title>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{project.summary}</p>
 

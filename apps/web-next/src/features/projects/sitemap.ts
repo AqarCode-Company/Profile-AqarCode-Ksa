@@ -2,8 +2,15 @@ import { DEFAULT_LOCALE, locales, type Locale } from "@/i18n";
 
 import { localizedProjectPath } from "./paths";
 
-/** Both locale roots and the archive. Every project page is added from the database. */
-export const STATIC_SITEMAP_PATHS = ["", "/projects"] as const;
+/** Both locale roots and standalone public pages. Every project page is added from the database. */
+export const STATIC_SITEMAP_PATHS = [
+  "",
+  "/projects",
+  "/about",
+  "/contact",
+  "/pricing",
+  "/services",
+] as const;
 
 export interface SitemapEntry {
   readonly url: string;

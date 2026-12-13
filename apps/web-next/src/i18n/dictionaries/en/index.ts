@@ -11,6 +11,7 @@ import { language } from "./language";
 import { meta } from "./meta";
 import { nav } from "./navigation";
 import { projects } from "./projects";
+import { studio } from "./studio";
 import { theme } from "./theme";
 
 /**
@@ -28,6 +29,7 @@ export const en = {
   impact,
   projects,
   expertise,
+  studio,
   experience,
   about,
   contact,
