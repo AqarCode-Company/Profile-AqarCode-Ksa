@@ -1,5 +1,5 @@
 {
-  "buildCommand": "cd ../.. && bun install --frozen-lockfile && bun run --cwd packages/contracts build && bun run --cwd apps/api db:generate && bun run --cwd apps/api build",
+  "buildCommand": "cd ../.. && bun install --frozen-lockfile && bun run --cwd packages/contracts build && bun run --cwd apps/api db:generate && if [ \"$VERCEL_ENV\" = \"production\" ]; then bun run --cwd apps/api db:migrate; fi && bun run --cwd apps/api build",
   "installCommand": "echo skip-install",
   "rewrites": [
     {
