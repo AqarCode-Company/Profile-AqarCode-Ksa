@@ -13,7 +13,8 @@
     "db:migrate": "prisma migrate deploy --schema ../web-next/prisma/schema.prisma",
     "db:seed": "bun ../web-next/prisma/seed.ts",
     "db:seed:admin": "bun ../web-next/prisma/seed-admin.ts",
-    "postinstall": "prisma generate --schema ../web-next/prisma/schema.prisma"
+    "postinstall": "prisma generate --schema ../web-next/prisma/schema.prisma",
+    "test": "bun test"
   },
   "dependencies": {
     "@ms-realestate/contracts": "workspace:*",
