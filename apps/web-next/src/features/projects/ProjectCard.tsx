@@ -8,6 +8,7 @@ import { localizeDigits } from "@/i18n/format";
 import { useI18n } from "@/i18n/use-i18n";
 
 import { ProjectPreview } from "./ProjectPreview";
+import { coverSrcSet } from "./covers";
 import { localizedProjectPath, projectPath } from "./paths";
 import type { Project } from "./types";
 
@@ -23,6 +24,7 @@ export function ProjectCard({
   const Arrow = dir === "rtl" ? ArrowLeft : ArrowRight;
   const Title = titleLevel;
   const href = localizedProjectPath(locale, projectPath(project.slug));
+  const srcSet = coverSrcSet(project.coverImage);
 
   return (
     <SpotlightCard
@@ -33,26 +35,8 @@ export function ProjectCard({
         <img
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]"
           src={project.coverImage}
-          srcSet={
-            [
-              "/images/duset-hotels.webp",
-              "/images/stayro.webp",
-              "/images/dahab-hostel.webp",
-              "/images/vingo-roll.webp",
-            ].includes(project.coverImage)
-              ? `${project.coverImage.replace(".webp", "-700.webp")} 700w, ${project.coverImage} 1400w`
-              : undefined
-          }
-          sizes={
-            [
-              "/images/duset-hotels.webp",
-              "/images/stayro.webp",
-              "/images/dahab-hostel.webp",
-              "/images/vingo-roll.webp",
-            ].includes(project.coverImage)
-              ? "(max-width: 768px) 100vw, 540px"
-              : undefined
-          }
+          srcSet={srcSet}
+          sizes={srcSet ? "(max-width: 768px) 100vw, 540px" : undefined}
           alt={`${project.title} ${copy.imageAltSuffix}`}
           loading="lazy"
           decoding="async"
