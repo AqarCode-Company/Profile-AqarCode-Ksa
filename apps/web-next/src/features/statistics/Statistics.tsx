@@ -2,11 +2,15 @@
 
 import { Figure } from "@/components/shared/Figure";
 import { Reveal } from "@/components/shared/Reveal";
+import { ProjectMarquee } from "@/features/projects/ProjectMarquee";
 import { useI18n } from "@/i18n/use-i18n";
 
-export function Statistics() {
+export function Statistics({
+  projects,
+}: {
+  projects: readonly { readonly slug: string; readonly title: string }[];
+}) {
   const { t } = useI18n();
-  const marquee = [...t.impact.marquee, ...t.impact.marquee];
 
   const verticalSeam = (i: number) =>
     i === 0 ? "hidden" : i === 2 ? "hidden lg:block" : "hidden sm:block";
@@ -53,22 +57,7 @@ export function Statistics() {
         </Reveal>
       </div>
 
-      <div className="mt-10 border-t border-[var(--edge-line)] sm:mt-12 py-6">
-        <div className="mask-fade-x overflow-hidden">
-          <div className="marquee-track flex w-max gap-12 pe-12">
-            {marquee.map((item, i) => (
-              <span
-                key={`${item}-${i}`}
-                aria-hidden={i >= t.impact.marquee.length}
-                className="flex items-center gap-4 text-xs tracking-[0.2em] whitespace-nowrap text-muted-foreground uppercase"
-              >
-                {item}
-                <span aria-hidden="true" className="size-1 rounded-full bg-accent/60" />
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
+      <ProjectMarquee projects={projects} />
     </section>
   );
 }
