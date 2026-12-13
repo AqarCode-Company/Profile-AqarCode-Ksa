@@ -3,11 +3,13 @@
 import { BrandLockup } from "@/components/shared/BrandLockup";
 import { footerNavigation, navigationHref } from "@/app/constants/navigation";
 import { openConsentSettings } from "@/features/consent/consent";
+import { helpCopy, helpPages } from "@/features/help/content";
 import { localizeDigits } from "@/i18n/format";
 import { useI18n } from "@/i18n/use-i18n";
 
 export function Footer({ fromHome = true }: { fromHome?: boolean }) {
   const { locale, t } = useI18n();
+  const help = helpCopy[locale];
 
   return (
     <footer className="border-t border-[var(--edge-line)] px-4 py-10 sm:py-12">
@@ -48,7 +50,23 @@ export function Footer({ fromHome = true }: { fromHome?: boolean }) {
           </a>
         </div>
 
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--edge-line)] pt-6 text-xs uppercase tracking-[0.16em] text-muted-foreground">
+        <nav aria-label={help.label} className="mt-8 border-t border-[var(--edge-line)] pt-5">
+          <p className="mb-2 text-xs font-medium text-muted-foreground">{help.label}</p>
+          <ul className="flex flex-wrap gap-x-6 gap-y-2">
+            {helpPages.map((id) => (
+              <li key={id}>
+                <a
+                  href={`/${locale}/help/${id}`}
+                  className="inline-flex min-h-11 items-center rounded-sm text-sm text-muted-foreground outline-accent transition-colors hover:text-accent"
+                >
+                  {help.pages[id].title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--edge-line)] pt-6 text-xs uppercase tracking-[0.16em] text-muted-foreground">
           <p>{t.footer.location}</p>
           <button
             type="button"
