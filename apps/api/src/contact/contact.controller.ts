@@ -16,7 +16,7 @@ export class ContactController {
   async submit(
     @Body() body: unknown,
     @Res({ passthrough: true }) res: Response,
-  ): Promise{ ok: true; id: string } | { ok: false; error: string }> {
+  ): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
     if (JSON.stringify(body ?? {}).length > MAX_BODY_BYTES) {
       res.status(413);
       return { ok: false, error: "payload_too_large" };
