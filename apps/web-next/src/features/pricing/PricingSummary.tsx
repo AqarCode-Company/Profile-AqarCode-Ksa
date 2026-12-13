@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useState } from "react";
 
+import { Band } from "@/components/shared/Band";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { localizeDigits } from "@/i18n/format";
 import { useI18n } from "@/i18n/use-i18n";
@@ -27,14 +28,15 @@ export function PricingSummary() {
   const toggle = (id: PlanId) => setOpenPlan((current) => (current === id ? null : id));
 
   return (
-    <section id="pricing" className="scroll-mt-24 px-4 py-16 sm:py-24">
-      <div className="mx-auto max-w-6xl">
+    <Band id="pricing">
+      <div>
         <SectionHeader
+          tone="dark"
           index="03"
           eyebrow={copy.eyebrow}
           title={pages.pricing.title}
           lede={pages.pricing.description}
-          aside={<CurrencySwitcher label={copy.currencyLabel} />}
+          aside={<CurrencySwitcher label={copy.currencyLabel} tone="dark" />}
         />
 
         <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -45,7 +47,7 @@ export function PricingSummary() {
             return (
               <li key={id} className="flip-card">
                 <div
-                  className="flip-inner relative h-full rounded-3xl bg-card edge-card"
+                  className="flip-inner relative h-full rounded-3xl border border-primary-foreground/15 bg-primary-foreground/[0.07]"
                   data-flipped={flipped}
                 >
                   {/* Face: what the plan is, and how long it takes. */}
@@ -67,13 +69,13 @@ export function PricingSummary() {
                     className="flip-face flex h-full cursor-pointer flex-col rounded-3xl p-6 outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <h3 className="text-xl leading-snug">{plan.title}</h3>
-                    <p className="mt-2 min-h-[3.25rem] text-sm leading-relaxed text-muted-foreground">
+                    <p className="mt-2 min-h-[3.25rem] text-sm leading-relaxed text-primary-foreground/70">
                       {plan.body}
                     </p>
                     {days ? (
-                      <p className="mt-4 text-sm text-muted-foreground">
+                      <p className="mt-4 text-sm text-primary-foreground/70">
                         {copy.delivery}:{" "}
-                        <bdi className="font-medium text-foreground">
+                        <bdi className="font-medium text-primary-foreground">
                           {localizeDigits(days.join("–"), locale)}
                         </bdi>{" "}
                         {copy.days}
@@ -83,14 +85,14 @@ export function PricingSummary() {
                       <button
                         type="button"
                         onClick={() => toggle(id)}
-                        className="text-sm font-medium text-accent underline-offset-4 hover:underline focus-visible:underline"
+                        className="text-sm font-medium text-primary-foreground underline underline-offset-4"
                       >
                         {copy.showPrice}
                       </button>
                       <Link
                         href={`/${locale}/pricing/${id}`}
                         aria-label={`${copy.details}: ${plan.title}`}
-                        className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-accent"
+                        className="inline-flex items-center gap-2 text-sm font-medium text-primary-foreground/70 transition-colors hover:text-primary-foreground"
                       >
                         {copy.details}
                         <Arrow className="size-4 shrink-0" aria-hidden="true" />
@@ -99,25 +101,25 @@ export function PricingSummary() {
                   </div>
 
                   {/* Back: the price, and what the fee does and does not cover. */}
-                  <div className="flip-face flip-back absolute inset-0 flex flex-col rounded-3xl bg-card p-6">
-                    <h3 className="text-sm text-muted-foreground">{plan.title}</h3>
+                  <div className="flip-face flip-back absolute inset-0 flex flex-col rounded-3xl border border-primary-foreground/15 bg-primary-foreground/[0.07] p-6">
+                    <h3 className="text-sm text-primary-foreground/70">{plan.title}</h3>
                     <p className="mt-2 font-display text-2xl leading-tight">
                       <PlanPrice plan={id} locale={locale} fromLabel={copy.from} />
                     </p>
-                    <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                    <p className="mt-3 text-xs leading-relaxed text-primary-foreground/70">
                       {copy.cardNote}
                     </p>
                     <div className="mt-auto flex items-center justify-between gap-2 pt-4">
                       <button
                         type="button"
                         onClick={() => setOpenPlan(null)}
-                        className="text-sm font-medium text-accent underline-offset-4 hover:underline focus-visible:underline"
+                        className="text-sm font-medium text-primary-foreground underline underline-offset-4"
                       >
                         {copy.hidePrice}
                       </button>
                       <Link
                         href={`/${locale}/pricing/${id}`}
-                        className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-accent"
+                        className="inline-flex items-center gap-2 text-sm font-medium text-primary-foreground/70 transition-colors hover:text-primary-foreground"
                       >
                         {copy.details}
                         <Arrow className="size-4 shrink-0" aria-hidden="true" />
@@ -130,6 +132,6 @@ export function PricingSummary() {
           })}
         </ul>
       </div>
-    </section>
+    </Band>
   );
 }

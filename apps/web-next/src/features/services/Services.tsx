@@ -10,9 +10,9 @@ import {
   Workflow,
 } from "lucide-react";
 
+import { Band } from "@/components/shared/Band";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { SpotlightCard } from "@/components/shared/SpotlightCard";
-import { WaveDivider } from "@/components/shared/WaveDivider";
 import { localizeDigits } from "@/i18n/format";
 import { useI18n } from "@/i18n/use-i18n";
 
@@ -33,21 +33,8 @@ export function Services() {
   const copy = t.studio.services;
   const Arrow = dir === "rtl" ? ArrowUpLeft : ArrowUpRight;
   return (
-    <section
-      id="services"
-      className="relative scroll-mt-24 overflow-hidden bg-primary px-4 pt-24 pb-20 text-primary-foreground sm:pt-32 sm:pb-28"
-    >
-      <WaveDivider position="top" className="text-background" />
-      <span
-        aria-hidden="true"
-        className="grid-paper-lg pointer-events-none absolute inset-0 opacity-[0.5]"
-      />
-      <span
-        aria-hidden="true"
-        className="float-soft pointer-events-none absolute -top-24 start-[33%] size-[26rem] rounded-full bg-accent/12 blur-3xl"
-      />
-
-      <div id="expertise" className="relative mx-auto max-w-6xl scroll-mt-24">
+    <Band id="services">
+      <div id="expertise" className="scroll-mt-24">
         <SectionHeader
           tone="dark"
           index="02"
@@ -81,8 +68,6 @@ export function Services() {
           <Arrow className="size-4" aria-hidden="true" />
         </Link>
       </div>
-
-      <WaveDivider position="bottom" className="text-background" />
-    </section>
+    </Band>
   );
 }
