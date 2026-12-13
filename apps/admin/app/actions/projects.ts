@@ -34,6 +34,10 @@ function payload(formData: FormData): Record<string, unknown> {
     sortOrder: text(formData, "sortOrder") || "0",
     featured: formData.get("featured") === "on",
     status: text(formData, "status"),
+    version: text(formData, "version") || "v1",
+    secondaryImage: text(formData, "secondaryImage"),
+    components: text(formData, "components") || "[]",
+    related: text(formData, "related") || "[]",
   };
 }
 

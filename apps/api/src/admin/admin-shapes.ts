@@ -6,7 +6,15 @@ import type {
   AuditEntry,
   ContactStatus,
 } from "@ms-realestate/contracts";
-import type { AdminUser, ContactMessage, Project, ProjectCategory } from "@prisma/client";
+import type {
+  AdminUser,
+  ContactMessage,
+  Prisma,
+  Project,
+  ProjectCategory,
+  ProjectComponent,
+  ProjectRelation,
+} from "@prisma/client";
 import { resolveStoredProjectCategory, type ProjectCategorySlug } from "@ms-realestate/contracts";
 
 /** The database enum and the vocabulary the site and the dashboard share. */
@@ -18,12 +26,23 @@ export const categoryFromSlug: Record<ProjectCategorySlug, ProjectCategory> = {
   accessories: "ACCESSORIES",
 };
 
+/** A project row with the parts the dashboard edits attached. */
+export type ProjectWithParts = Prisma.ProjectGetPayload<{
+  include: {
+    components: true;
+    relationsOut: { include: { target: true } };
+  };
+}> & {
+  readonly components: readonly ProjectComponent[];
+  readonly relationsOut: readonly (ProjectRelation & { readonly target: Project })[];
+};
+
 /** Dates travel as ISO strings: JSON has no date type and the client formats locally. */
 function iso(value: Date): string {
   return value.toISOString();
 }
 
-export function toAdminProject(row: Project): AdminProject {
+export function toAdminProject(row: ProjectWithParts): AdminProject {
   return {
     id: row.id,
     slug: row.slug,
@@ -41,6 +60,21 @@ export function toAdminProject(row: Project): AdminProject {
     featured: row.featured,
     sortOrder: row.sortOrder,
     status: row.status as AdminProjectStatus,
+    version: row.version,
+    secondaryImage: row.secondaryImage,
+    components: row.components.map((component) => ({
+      nameAr: component.nameAr,
+      nameEn: component.nameEn,
+      descriptionAr: component.descriptionAr,
+      descriptionEn: component.descriptionEn,
+      tech: component.tech,
+    })),
+    related: row.relationsOut.map((relation) => ({
+      slug: relation.target.slug,
+      title: relation.target.titleAr,
+      labelAr: relation.labelAr,
+      labelEn: relation.labelEn,
+    })),
     createdAt: iso(row.createdAt),
     updatedAt: iso(row.updatedAt),
   };

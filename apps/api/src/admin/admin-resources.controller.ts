@@ -64,6 +64,59 @@ export class AdminResourcesController {
     return (value as Failure).ok === false;
   }
 
+  /**
+   * Turns the submitted related slugs into relation rows, refusing a link to itself and a
+   * slug that is not in the catalogue. Runs before any write, so a bad link changes nothing.
+   */
+  private async targetsFor(
+    related: readonly {
+      readonly slug: string;
+      readonly labelAr: string | null;
+      readonly labelEn: string | null;
+    }[],
+    ownSlug: string,
+  ): Promise<
+    | {
+        readonly ok: true;
+        readonly rows: readonly {
+          targetId: string;
+          labelAr: string | null;
+          labelEn: string | null;
+        }[];
+      }
+    | Failure
+  > {
+    if (related.length === 0) return { ok: true, rows: [] };
+    if (related.some((entry) => entry.slug === ownSlug)) {
+      return { ok: false, error: "relation_self" };
+    }
+
+    const found = await this.prisma.project.findMany({
+      where: { slug: { in: related.map((entry) => entry.slug) } },
+      select: { id: true, slug: true },
+    });
+
+    const bySlug = new Map(found.map((row) => [row.slug, row.id]));
+    const rows: { targetId: string; labelAr: string | null; labelEn: string | null }[] = [];
+    for (const entry of related) {
+      const targetId = bySlug.get(entry.slug);
+      if (!targetId) return { ok: false, error: "relation_missing" };
+      rows.push({ targetId, labelAr: entry.labelAr, labelEn: entry.labelEn });
+    }
+    return { ok: true, rows };
+  }
+
+  /** Reads one project back with its parts attached, the shape the dashboard edits. */
+  private async fullProject(id: string) {
+    return this.prisma.project.findUniqueOrThrow({
+      where: { id },
+      include: {
+        components: { orderBy: { sortOrder: "asc" } },
+        relationsOut: { include: { target: true }, orderBy: { sortOrder: "asc" } },
+      },
+    });
+  }
+
   /* ---------- counters ---------- */
 
   @Get("overview")
@@ -105,6 +158,10 @@ export class AdminResourcesController {
 
     const rows = await this.prisma.project.findMany({
       orderBy: [{ sortOrder: "asc" }, { slug: "asc" }],
+      include: {
+        components: { orderBy: { sortOrder: "asc" } },
+        relationsOut: { include: { target: true }, orderBy: { sortOrder: "asc" } },
+      },
     });
     return { ok: true, projects: rows.map(toAdminProject) };
   }
@@ -118,7 +175,13 @@ export class AdminResourcesController {
     const actor = await this.actor(header, res);
     if (AdminResourcesController.isFailure(actor)) return actor;
 
-    const row = await this.prisma.project.findUnique({ where: { slug } });
+    const row = await this.prisma.project.findUnique({
+      where: { slug },
+      include: {
+        components: { orderBy: { sortOrder: "asc" } },
+        relationsOut: { include: { target: true }, orderBy: { sortOrder: "asc" } },
+      },
+    });
     if (!row) {
       res.status(404);
       return { ok: false, error: "not_found" };
@@ -149,7 +212,13 @@ export class AdminResourcesController {
       return { ok: false, error: "slug_taken" };
     }
 
-    const row = await this.prisma.project.create({
+    const targets = await this.targetsFor(input.related, input.slug);
+    if (!targets.ok) {
+      res.status(400);
+      return targets;
+    }
+
+    const created = await this.prisma.project.create({
       data: {
         slug: input.slug,
         titleEn: input.titleEn,
@@ -166,8 +235,30 @@ export class AdminResourcesController {
         featured: input.featured,
         sortOrder: input.sortOrder,
         status: input.status,
+        version: input.version,
+        secondaryImage: input.secondaryImage,
+        components: {
+          create: input.components.map((component, index) => ({
+            nameAr: component.nameAr,
+            nameEn: component.nameEn,
+            descriptionAr: component.descriptionAr,
+            descriptionEn: component.descriptionEn,
+            tech: component.tech,
+            sortOrder: index,
+          })),
+        },
+        relationsOut: {
+          create: targets.rows.map((row, index) => ({
+            targetId: row.targetId,
+            labelAr: row.labelAr,
+            labelEn: row.labelEn,
+            sortOrder: index,
+          })),
+        },
       },
     });
+
+    const row = await this.fullProject(created.id);
 
     await this.auth.recordAudit({
       adminUserId: actor.id,
@@ -203,6 +294,13 @@ export class AdminResourcesController {
     }
 
     const patch = parsed.value;
+    const targets =
+      patch.related === undefined ? null : await this.targetsFor(patch.related, existing.slug);
+    if (targets && !targets.ok) {
+      res.status(400);
+      return targets;
+    }
+
     const data: Prisma.ProjectUpdateInput = {};
     if (patch.titleEn !== undefined) data.titleEn = patch.titleEn;
     if (patch.titleAr !== undefined) data.titleAr = patch.titleAr;
@@ -218,8 +316,49 @@ export class AdminResourcesController {
     if (patch.featured !== undefined) data.featured = patch.featured;
     if (patch.sortOrder !== undefined) data.sortOrder = patch.sortOrder;
     if (patch.status !== undefined) data.status = patch.status;
+    if (patch.version !== undefined) data.version = patch.version;
+    if (patch.secondaryImage !== undefined) data.secondaryImage = patch.secondaryImage;
 
-    const row = await this.prisma.project.update({ where: { slug }, data });
+    const updated = await this.prisma.project.update({ where: { slug }, data });
+
+    // The two lists are replaced wholesale when they are sent: an edit is the new truth.
+    if (patch.components !== undefined || targets) {
+      await this.prisma.$transaction(async (tx) => {
+        if (patch.components !== undefined) {
+          await tx.projectComponent.deleteMany({ where: { projectId: updated.id } });
+          if (patch.components.length > 0) {
+            await tx.projectComponent.createMany({
+              data: patch.components.map((component, index) => ({
+                projectId: updated.id,
+                nameAr: component.nameAr,
+                nameEn: component.nameEn,
+                descriptionAr: component.descriptionAr,
+                descriptionEn: component.descriptionEn,
+                tech: component.tech,
+                sortOrder: index,
+              })),
+            });
+          }
+        }
+
+        if (targets && targets.ok) {
+          await tx.projectRelation.deleteMany({ where: { sourceId: updated.id } });
+          if (targets.rows.length > 0) {
+            await tx.projectRelation.createMany({
+              data: targets.rows.map((row, index) => ({
+                sourceId: updated.id,
+                targetId: row.targetId,
+                labelAr: row.labelAr,
+                labelEn: row.labelEn,
+                sortOrder: index,
+              })),
+            });
+          }
+        }
+      });
+    }
+
+    const row = await this.fullProject(updated.id);
 
     await this.auth.recordAudit({
       adminUserId: actor.id,

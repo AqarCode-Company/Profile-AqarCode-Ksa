@@ -1,6 +1,10 @@
 import { Injectable } from "@nestjs/common";
 import type { Project as ProjectRow } from "@prisma/client";
-import { resolveStoredProjectCategory, type PublicProject } from "@ms-realestate/contracts";
+import {
+  resolveStoredProjectCategory,
+  type PublicProject,
+  type PublicProjectDetail,
+} from "@ms-realestate/contracts";
 
 import { PrismaService } from "../prisma/prisma.service";
 
@@ -18,6 +22,8 @@ function toPublicProject(row: ProjectRow, locale: string): PublicProject {
     coverImage: row.coverImage,
     demoUrl: row.demoUrl,
     featured: row.featured,
+    version: row.version,
+    secondaryImage: row.secondaryImage,
   };
 }
 
@@ -33,5 +39,42 @@ export class ProjectsService {
       orderBy: [...order],
     });
     return rows.map((row) => toPublicProject(row, resolved));
+  }
+
+  /**
+   * One published project with what it is made of and what it pairs with. Drafts are
+   * invisible here, and a related entry that is still a draft is left out rather than
+   * leaking a page the site does not serve.
+   */
+  async detail(slug: string, locale: string | undefined): Promise<PublicProjectDetail | null> {
+    const resolved = locale === "ar" ? "ar" : "en";
+    const row = await this.prisma.project.findFirst({
+      where: { slug, status: "PUBLISHED" },
+      include: {
+        components: { orderBy: { sortOrder: "asc" } },
+        relationsOut: { include: { target: true }, orderBy: { sortOrder: "asc" } },
+      },
+    });
+    if (!row) return null;
+
+    return {
+      ...toPublicProject(row, resolved),
+      components: row.components.map((component) => ({
+        name: resolved === "ar" ? component.nameAr : component.nameEn,
+        description: resolved === "ar" ? component.descriptionAr : component.descriptionEn,
+        tech: component.tech,
+      })),
+      related: row.relationsOut
+        .filter((relation) => relation.target.status === "PUBLISHED")
+        .map((relation) => ({
+          slug: relation.target.slug,
+          title: resolved === "ar" ? relation.target.titleAr : relation.target.titleEn,
+          summary: resolved === "ar" ? relation.target.summaryAr : relation.target.summaryEn,
+          coverImage: relation.target.coverImage,
+          secondaryImage: relation.target.secondaryImage,
+          version: relation.target.version,
+          label: resolved === "ar" ? relation.labelAr : relation.labelEn,
+        })),
+    };
   }
 }

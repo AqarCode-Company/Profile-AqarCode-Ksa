@@ -22,6 +22,23 @@ export const adminProjectStatuses = ["DRAFT", "PUBLISHED"] as const;
 export type AdminProjectStatus = (typeof adminProjectStatuses)[number];
 
 /** One project as the dashboard sees it: every locale, the ordering, the publish state. */
+/** One part of a project, as the dashboard edits it: the copy in both locales. */
+export interface AdminProjectComponent {
+  readonly nameAr: string;
+  readonly nameEn: string;
+  readonly descriptionAr: string;
+  readonly descriptionEn: string;
+  readonly tech: string | null;
+}
+
+/** One link from this project to another catalogue entry. */
+export interface AdminProjectRelation {
+  readonly slug: string;
+  readonly title: string;
+  readonly labelAr: string | null;
+  readonly labelEn: string | null;
+}
+
 export interface AdminProject {
   readonly id: string;
   readonly slug: string;
@@ -39,6 +56,10 @@ export interface AdminProject {
   readonly featured: boolean;
   readonly sortOrder: number;
   readonly status: AdminProjectStatus;
+  readonly version: string;
+  readonly secondaryImage: string | null;
+  readonly components: readonly AdminProjectComponent[];
+  readonly related: readonly AdminProjectRelation[];
   readonly createdAt: string;
   readonly updatedAt: string;
 }
@@ -60,6 +81,14 @@ export interface AdminProjectInput {
   readonly featured: boolean;
   readonly sortOrder: number;
   readonly status: AdminProjectStatus;
+  readonly version: string;
+  readonly secondaryImage: string | null;
+  readonly components: readonly AdminProjectComponent[];
+  readonly related: readonly {
+    readonly slug: string;
+    readonly labelAr: string | null;
+    readonly labelEn: string | null;
+  }[];
 }
 
 /** Why the API refused a project: one code, rendered by the form in the reader's language. */
@@ -72,6 +101,11 @@ export type AdminProjectErrorCode =
   | "category_invalid"
   | "cover_required"
   | "sort_order_invalid"
+  | "version_invalid"
+  | "component_invalid"
+  | "relation_invalid"
+  | "relation_self"
+  | "relation_missing"
   | "not_found";
 
 export const contactStatuses = ["NEW", "READ", "REPLIED", "ARCHIVED"] as const;

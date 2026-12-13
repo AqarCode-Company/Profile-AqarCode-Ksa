@@ -31,26 +31,68 @@ enum ProjectStatus {
 /// One product shown in the "Selected work" section. Copy is stored per locale so the
 /// dashboard edits English and Arabic side by side without a second table.
 model Project {
-  id            String          @id @default(cuid())
-  slug          String          @unique
-  titleEn       String
-  titleAr       String
-  summaryEn     String
-  summaryAr     String
-  descriptionEn String
-  descriptionAr String
-  category      ProjectCategory
-  stack         String[]
-  coverImage    String
-  demoUrl       String?
-  repoUrl       String?
-  featured      Boolean         @default(false)
-  sortOrder     Int             @default(0)
-  status        ProjectStatus   @default(DRAFT)
-  createdAt     DateTime        @default(now())
-  updatedAt     DateTime        @updatedAt
+  id             String          @id @default(cuid())
+  slug           String          @unique
+  titleEn        String
+  titleAr        String
+  summaryEn      String
+  summaryAr      String
+  descriptionEn  String
+  descriptionAr  String
+  category       ProjectCategory
+  stack          String[]
+  coverImage     String
+  demoUrl        String?
+  repoUrl        String?
+  featured       Boolean         @default(false)
+  sortOrder      Int             @default(0)
+  status         ProjectStatus   @default(DRAFT)
+  /// Shown above the project's logo on hover. Additive column: every existing row is v1.
+  version        String          @default("v1")
+  /// The image the home cards swap to on hover. Null means the card keeps coverImage.
+  secondaryImage String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  components   ProjectComponent[]
+  relationsOut ProjectRelation[]  @relation("ProjectRelationSource")
+  relationsIn  ProjectRelation[]  @relation("ProjectRelationTarget")
 
   @@index([status, sortOrder])
+}
+
+/// What a project is made of, in the order the detail page reads them.
+model ProjectComponent {
+  id            String   @id @default(cuid())
+  projectId     String
+  project       Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  nameEn        String
+  nameAr        String
+  descriptionEn String
+  descriptionAr String
+  tech          String?
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([projectId, sortOrder])
+}
+
+/// One catalogue entry pointing at another: a site and its dashboard, two apps of one
+/// product, or the same client's next build. Directed, with a label for each side.
+model ProjectRelation {
+  id        String   @id @default(cuid())
+  sourceId  String
+  targetId  String
+  labelAr   String?
+  labelEn   String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  source    Project  @relation("ProjectRelationSource", fields: [sourceId], references: [id], onDelete: Cascade)
+  target    Project  @relation("ProjectRelationTarget", fields: [targetId], references: [id], onDelete: Cascade)
+
+  @@unique([sourceId, targetId])
+  @@index([targetId])
 }
 
 enum ContactStatus {

@@ -4,13 +4,7 @@ import { DEFAULT_LOCALE, locales, type Locale } from "@/i18n";
 import { localizedProjectPath } from "./paths";
 
 /** Both locale roots and standalone public pages. Every project page is added from the database. */
-export const STATIC_SITEMAP_PATHS = [
-  "",
-  "/projects",
-  "/about",
-  "/contact",
-  "/services",
-] as const;
+export const STATIC_SITEMAP_PATHS = ["", "/projects", "/about", "/contact", "/services"] as const;
 
 export function planSitemapPaths(): string[] {
   return planIds.map((plan) => `/pricing/${plan}`);

@@ -26,6 +26,8 @@ export function toPublicProject(row: ProjectRow, locale: Locale): PublicProject 
     coverImage: row.coverImage,
     demoUrl: row.demoUrl,
     featured: row.featured,
+    version: row.version,
+    secondaryImage: row.secondaryImage,
   };
 }
 

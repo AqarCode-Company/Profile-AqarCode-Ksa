@@ -21,6 +21,13 @@ export const MAX_DESCRIPTION = 8000;
 export const MAX_URL = 500;
 export const MAX_STACK = 24;
 export const MAX_STACK_ITEM = 40;
+export const MAX_VERSION = 20;
+export const MAX_COMPONENTS = 20;
+export const MAX_COMPONENT_NAME = 120;
+export const MAX_COMPONENT_DESCRIPTION = 600;
+export const MAX_COMPONENT_TECH = 80;
+export const MAX_RELATED = 10;
+export const MAX_RELATION_LABEL = 60;
 export const MIN_PASSWORD = 10;
 export const MAX_PASSWORD = 200;
 
@@ -68,6 +75,86 @@ function optionalUrl(raw: unknown, max: number): string | null {
   return value.length > max ? null : value;
 }
 
+/** Components arrive as a list or as one JSON string from a hidden field; both mean the same. */
+export function parseComponents(raw: unknown): AdminProjectInput["components"] | null {
+  if (raw === undefined) return [];
+  const list = typeof raw === "string" ? safeJson(raw) : raw;
+  if (!Array.isArray(list)) return null;
+
+  const parsed: {
+    nameAr: string;
+    nameEn: string;
+    descriptionAr: string;
+    descriptionEn: string;
+    tech: string | null;
+  }[] = [];
+  for (const item of list) {
+    if (!item || typeof item !== "object") return null;
+    const entry = item as Record<string, unknown>;
+    const nameAr = text(entry["nameAr"]);
+    const nameEn = text(entry["nameEn"]);
+    const descriptionAr = text(entry["descriptionAr"]);
+    const descriptionEn = text(entry["descriptionEn"]);
+    const tech = text(entry["tech"]);
+    if (!nameAr || !nameEn) return null;
+    if (nameAr.length > MAX_COMPONENT_NAME || nameEn.length > MAX_COMPONENT_NAME) return null;
+    if (!descriptionAr || !descriptionEn) return null;
+    if (
+      descriptionAr.length > MAX_COMPONENT_DESCRIPTION ||
+      descriptionEn.length > MAX_COMPONENT_DESCRIPTION
+    ) {
+      return null;
+    }
+    if (tech.length > MAX_COMPONENT_TECH) return null;
+    parsed.push({ nameAr, nameEn, descriptionAr, descriptionEn, tech: tech || null });
+    if (parsed.length > MAX_COMPONENTS) return null;
+  }
+  return parsed;
+}
+
+/** Related entries arrive as a list of slugs (with an optional label) or as JSON. */
+export function parseRelated(raw: unknown):
+  | readonly {
+      readonly slug: string;
+      readonly labelAr: string | null;
+      readonly labelEn: string | null;
+    }[]
+  | null {
+  if (raw === undefined) return [];
+  const list = typeof raw === "string" ? safeJson(raw) : raw;
+  if (!Array.isArray(list)) return null;
+
+  const parsed: { slug: string; labelAr: string | null; labelEn: string | null }[] = [];
+  for (const item of list) {
+    const entry =
+      typeof item === "string"
+        ? { slug: item, labelAr: "", labelEn: "" }
+        : item && typeof item === "object"
+          ? (item as Record<string, unknown>)
+          : null;
+    if (!entry) return null;
+    const slug = text(entry["slug"]).toLowerCase();
+    const labelAr = text(entry["labelAr"]);
+    const labelEn = text(entry["labelEn"]);
+    if (!slug || slug.length > MAX_SLUG || !SLUG_SHAPE.test(slug)) return null;
+    if (labelAr.length > MAX_RELATION_LABEL || labelEn.length > MAX_RELATION_LABEL) return null;
+    if (parsed.some((existing) => existing.slug === slug)) continue;
+    parsed.push({ slug, labelAr: labelAr || null, labelEn: labelEn || null });
+    if (parsed.length > MAX_RELATED) return null;
+  }
+  return parsed;
+}
+
+function safeJson(raw: string): unknown {
+  const trimmed = raw.trim();
+  if (!trimmed) return [];
+  try {
+    return JSON.parse(trimmed);
+  } catch {
+    return null;
+  }
+}
+
 /** A whole project, as the create form and the edit form both submit it. */
 export function parseProjectInput(raw: unknown): Parse<AdminProjectInput, AdminProjectErrorCode> {
   const body = (raw ?? {}) as Record<string, unknown>;
@@ -103,6 +190,15 @@ export function parseProjectInput(raw: unknown): Parse<AdminProjectInput, AdminP
     return { ok: false, error: "sort_order_invalid" };
   }
 
+  const version = text(body["version"]) || "v1";
+  if (version.length > MAX_VERSION) return { ok: false, error: "version_invalid" };
+
+  const components = parseComponents(body["components"]);
+  if (components === null) return { ok: false, error: "component_invalid" };
+
+  const related = parseRelated(body["related"]);
+  if (related === null) return { ok: false, error: "relation_invalid" };
+
   return {
     ok: true,
     value: {
@@ -121,6 +217,10 @@ export function parseProjectInput(raw: unknown): Parse<AdminProjectInput, AdminP
       featured: body["featured"] === true || body["featured"] === "on",
       sortOrder: Math.trunc(sortOrder),
       status: oneOf(body["status"], STATUSES) ?? "DRAFT",
+      version,
+      secondaryImage: optionalUrl(body["secondaryImage"], MAX_URL),
+      components,
+      related,
     },
   };
 }
@@ -166,6 +266,28 @@ export function parseProjectPatch(
       return { ok: false, error: "sort_order_invalid" };
     }
     patch.sortOrder = Math.trunc(parsed);
+  }
+
+  if ("version" in body) {
+    const version = text(body["version"]) || "v1";
+    if (version.length > MAX_VERSION) return { ok: false, error: "version_invalid" };
+    patch.version = version;
+  }
+
+  if ("secondaryImage" in body) {
+    patch.secondaryImage = optionalUrl(body["secondaryImage"], MAX_URL);
+  }
+
+  if ("components" in body) {
+    const components = parseComponents(body["components"]);
+    if (components === null) return { ok: false, error: "component_invalid" };
+    patch.components = components;
+  }
+
+  if ("related" in body) {
+    const related = parseRelated(body["related"]);
+    if (related === null) return { ok: false, error: "relation_invalid" };
+    patch.related = related;
   }
 
   if ("stack" in body) patch.stack = parseStack(body["stack"]);

@@ -45,6 +45,43 @@ export interface PublicProject {
   readonly coverImage: string;
   readonly demoUrl: string | null;
   readonly featured: boolean;
+  /** Shown above the project's logo on hover. Optional so older readers still typecheck. */
+  readonly version?: string;
+  /** The image the home cards swap to on hover; null or absent means the cover stays. */
+  readonly secondaryImage?: string | null;
+}
+
+/** One thing a project is made of, in the order the detail page reads them. */
+export interface ProjectComponentView {
+  readonly name: string;
+  readonly description: string;
+  readonly tech: string | null;
+}
+
+/** What the dashboard reads and writes for one part, both locales at once. */
+export interface ProjectComponentInput {
+  readonly nameAr: string;
+  readonly nameEn: string;
+  readonly descriptionAr: string;
+  readonly descriptionEn: string;
+  readonly tech: string | null;
+}
+
+/** A catalogue entry this one points at, already resolved for one locale. */
+export interface RelatedProjectView {
+  readonly slug: string;
+  readonly title: string;
+  readonly summary: string;
+  readonly coverImage: string;
+  readonly secondaryImage: string | null;
+  readonly version: string;
+  readonly label: string | null;
+}
+
+/** `GET /projects/:slug` answers this: the card plus what it is made of and what it pairs with. */
+export interface PublicProjectDetail extends PublicProject {
+  readonly components: readonly ProjectComponentView[];
+  readonly related: readonly RelatedProjectView[];
 }
 
 /** `GET /api/projects` uses this array as its `projects` field. */

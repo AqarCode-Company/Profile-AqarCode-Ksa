@@ -16,13 +16,22 @@ import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { categoryLabel } from "@/lib/labels";
 
+import { ComponentsEditor } from "./components-editor";
+import { RelatedPicker, type CatalogueEntry } from "./related-picker";
+
 const initialState: ProjectFormState = {};
 
 /**
  * One form for both creating and editing: the fields are the same, and so are the rules
  * the API applies to them. Arabic sits first because it is the site's first language.
  */
-export function ProjectForm({ project }: { readonly project?: AdminProject }) {
+export function ProjectForm({
+  project,
+  catalogue,
+}: {
+  readonly project?: AdminProject;
+  readonly catalogue: readonly CatalogueEntry[];
+}) {
   const action = project ? updateProjectAction.bind(null, project.slug) : createProjectAction;
   const [state, formAction] = useActionState(action, initialState);
 
@@ -191,8 +200,68 @@ export function ProjectForm({ project }: { readonly project?: AdminProject }) {
             />
             <span className="text-foreground">مشروع مميّز</span>
           </label>
+
+          <Field label="الإصدار" hint="بيظهر فوق لوجو المشروع عند المرور عليه. الافتراضي v1.">
+            <Input
+              name="version"
+              defaultValue={project?.version ?? "v1"}
+              dir="ltr"
+              maxLength={20}
+            />
+          </Field>
+
+          <Field
+            label="الصورة الثانية"
+            hint="بتتبدّل مكان صورة الغلاف على كروت الرئيسية عند المرور. فاضية يعني الغلاف يفضل زي ما هو."
+            className="sm:col-span-2"
+          >
+            <Input
+              name="secondaryImage"
+              defaultValue={project?.secondaryImage ?? ""}
+              dir="ltr"
+              maxLength={500}
+              placeholder="/images/name-hover.webp"
+            />
+          </Field>
         </div>
       </Card>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card>
+          <CardHeader
+            title="مكوّنات المشروع"
+            description="اللي المشروع متكوّن منه، بالترتيب اللي هيظهر بيه في صفحة المشروع."
+          />
+          <div className="p-4 sm:p-5">
+            <ComponentsEditor
+              initial={(project?.components ?? []).map((component) => ({
+                nameAr: component.nameAr,
+                nameEn: component.nameEn,
+                descriptionAr: component.descriptionAr,
+                descriptionEn: component.descriptionEn,
+                tech: component.tech ?? "",
+              }))}
+            />
+          </div>
+        </Card>
+
+        <Card>
+          <CardHeader
+            title="مشاريع مرتبطة"
+            description="موقع ولوحة تحكم بتاعته، أو تطبيقين لنفس المنتج."
+          />
+          <div className="p-4 sm:p-5">
+            <RelatedPicker
+              initial={(project?.related ?? []).map((relation) => ({
+                slug: relation.slug,
+                labelAr: relation.labelAr ?? "",
+                labelEn: relation.labelEn ?? "",
+              }))}
+              catalogue={catalogue}
+            />
+          </div>
+        </Card>
+      </div>
 
       <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card/95 px-4 py-3 shadow-[var(--shadow-soft)] backdrop-blur-xl">
         <div className="min-w-0 text-xs">

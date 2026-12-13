@@ -24,10 +24,20 @@ export default async function EditProjectPage({
   const { slug } = await params;
   const token = await sessionToken();
 
-  const result = await apiFetch<{ ok: boolean; project: AdminProject }>(
-    `/admin/projects/${encodeURIComponent(slug)}`,
-    { token },
-  );
+  const [result, list] = await Promise.all([
+    apiFetch<{ ok: boolean; project: AdminProject }>(
+      `/admin/projects/${encodeURIComponent(slug)}`,
+      {
+        token,
+      },
+    ),
+    apiFetch<{ ok: boolean; projects: readonly AdminProject[] }>("/admin/projects", { token }),
+  ]);
+
+  // Everything else in the catalogue is a candidate for a link, this project is not.
+  const catalogue = (list.data?.projects ?? [])
+    .filter((candidate) => candidate.slug !== slug)
+    .map((candidate) => ({ slug: candidate.slug, title: candidate.titleAr }));
 
   if (!result.data?.project) {
     return (
@@ -64,6 +74,7 @@ export default async function EditProjectPage({
         description={`${project.slug} · ${categoryLabel[project.category] ?? project.category} · آخر تحديث ${formatDateTime(project.updatedAt)}`}
         actions={
           <>
+            <Badge tone="neutral">{project.version}</Badge>
             <Badge tone={project.status === "PUBLISHED" ? "primary" : "neutral"}>
               {projectStatusLabel[project.status]}
             </Badge>
@@ -74,7 +85,7 @@ export default async function EditProjectPage({
           </>
         }
       />
-      <ProjectForm project={project} />
+      <ProjectForm project={project} catalogue={catalogue} />
     </div>
   );
 }

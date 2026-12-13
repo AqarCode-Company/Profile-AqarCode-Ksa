@@ -15,6 +15,8 @@ const row: Project = {
   category: "HOTELS",
   stack: ["Vue"],
   coverImage: "/images/duset-hotels.webp",
+  version: "v1",
+  secondaryImage: null,
   demoUrl: "https://duset-hotels.vercel.app/",
   repoUrl: null,
   featured: true,
