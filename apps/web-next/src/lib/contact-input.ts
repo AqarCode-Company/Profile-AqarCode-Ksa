@@ -31,8 +31,14 @@ export type ContactErrorCode =
   | "source_page_too_long";
 
 export type ContactParse =
-  | { ok: true; value: ContactInput }
-  | { ok: false; error: ContactErrorCode };
+  | {
+      ok: true;
+      value: ContactInput;
+    }
+  | {
+      ok: false;
+      error: ContactErrorCode;
+    };
 
 function text(raw: unknown): string {
   return typeof raw === "string" ? raw.trim() : "";
