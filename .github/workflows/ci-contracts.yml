@@ -24,7 +24,7 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Typecheck the contracts package
-        run: bun run --cwd packages/contracts typecheck
+        run: bunx --yes typescript@5.8.3 tsc --noEmit -p packages/contracts/tsconfig.json
 
       - name: Check formatting
         run: bunx prettier --config packages/config/prettier.config.mjs --check packages/contracts
