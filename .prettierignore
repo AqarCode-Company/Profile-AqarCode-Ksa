@@ -15,3 +15,5 @@ apps/web-next/tsconfig.tsbuildinfo
 apps/admin/.next
 apps/admin/next-env.d.ts
 apps/admin/tsconfig.tsbuildinfo
+apps/api/Dockerfile
+apps/api/.dockerignore
