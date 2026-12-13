@@ -8,6 +8,8 @@ The AqarCode API, on NestJS, with Prisma as the single schema owner.
 
 Scripts: `dev`, `build` (tsc), `start`, `typecheck`, `db:generate`, `db:migrate`, `db:seed`, `db:seed:admin`.
 
-The Prisma schema lives in `apps/web-next/prisma` until the site stops reading the database directly; the scripts point there on purpose, and it moves into this app in the web-next cleanup PR.
+The Prisma schema and migrations live in `apps/api/prisma`. The public web app also uses this schema.
 
 `packages/contracts` compiles to `dist` before the api typechecks, so `bun run --cwd packages/contracts build` is part of the api CI job.
+
+Run `bun run --cwd apps/api db:migrate` before allowing new taxonomy writes in the dashboard. This migration only adds enum values and does not update existing rows. New readers show the new categories even for legacy rows. Do not reseed production to change categories. Do not publish projects stored with a new enum value while an older public web or API deployment still reads this database. After all readers are upgraded, a separate migration can backfill the rows and remove the unused enum values.

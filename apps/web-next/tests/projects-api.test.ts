@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { Project } from "@prisma/client";
 
-import { categorySlug, resolveLocale, toPublicProject } from "../src/lib/projects-api";
+import { resolveLocale, toPublicProject } from "../src/lib/projects-api";
 
 const row: Project = {
   id: "p1",
@@ -12,7 +12,7 @@ const row: Project = {
   summaryAr: "واجهة Vue لحجز فنادق في السعودية.",
   descriptionEn: "Long English description.",
   descriptionAr: "وصف عربي طويل.",
-  category: "HOSPITALITY",
+  category: "HOTELS",
   stack: ["Vue"],
   coverImage: "/images/duset-hotels.webp",
   demoUrl: "https://duset-hotels.vercel.app/",
@@ -39,7 +39,7 @@ describe("toPublicProject", () => {
   test("returns English copy for en", () => {
     const project = toPublicProject(row, "en");
     expect(project.title).toBe("Duset Hotels");
-    expect(project.category).toBe("hospitality");
+    expect(project.category).toBe("hotels");
   });
 
   test("returns Arabic copy for ar", () => {
@@ -53,7 +53,17 @@ describe("toPublicProject", () => {
     expect(project["status"]).toBeUndefined();
   });
 
-  test("covers every category with a site slug", () => {
-    expect(Object.values(categorySlug).sort()).toEqual(["hospitality", "marketplaces", "services"]);
+  test("maps legacy rows and accepts the new categories", () => {
+    expect(toPublicProject({ ...row, category: "HOSPITALITY" }, "en").category).toBe("hotels");
+    expect(
+      toPublicProject({ ...row, slug: "almarsa-yacht", category: "HOSPITALITY" }, "ar").category,
+    ).toBe("travel");
+    expect(toPublicProject({ ...row, category: "MARKETPLACES" }, "en").category).toBe(
+      "accessories",
+    );
+    expect(toPublicProject({ ...row, category: "SERVICES" }, "en").category).toBe("services");
+    expect(toPublicProject({ ...row, category: "ACCESSORIES" }, "en").category).toBe("accessories");
+    expect(toPublicProject({ ...row, category: "REAL_ESTATE" }, "en").category).toBe("real-estate");
+    expect(toPublicProject({ ...row, category: "TRAVEL" }, "en").category).toBe("travel");
   });
 });

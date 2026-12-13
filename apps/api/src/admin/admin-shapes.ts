@@ -7,19 +7,15 @@ import type {
   ContactStatus,
 } from "@ms-realestate/contracts";
 import type { AdminUser, ContactMessage, Project, ProjectCategory } from "@prisma/client";
-import type { ProjectCategorySlug } from "@ms-realestate/contracts";
+import { resolveStoredProjectCategory, type ProjectCategorySlug } from "@ms-realestate/contracts";
 
 /** The database enum and the vocabulary the site and the dashboard share. */
-export const categorySlug: Record<ProjectCategory, ProjectCategorySlug> = {
-  HOSPITALITY: "hospitality",
-  MARKETPLACES: "marketplaces",
-  SERVICES: "services",
-};
-
 export const categoryFromSlug: Record<ProjectCategorySlug, ProjectCategory> = {
-  hospitality: "HOSPITALITY",
-  marketplaces: "MARKETPLACES",
+  hotels: "HOTELS",
+  travel: "TRAVEL",
+  "real-estate": "REAL_ESTATE",
   services: "SERVICES",
+  accessories: "ACCESSORIES",
 };
 
 /** Dates travel as ISO strings: JSON has no date type and the client formats locally. */
@@ -37,7 +33,7 @@ export function toAdminProject(row: Project): AdminProject {
     summaryAr: row.summaryAr,
     descriptionEn: row.descriptionEn,
     descriptionAr: row.descriptionAr,
-    category: categorySlug[row.category],
+    category: resolveStoredProjectCategory(row.category, row.slug),
     stack: row.stack,
     coverImage: row.coverImage,
     demoUrl: row.demoUrl,

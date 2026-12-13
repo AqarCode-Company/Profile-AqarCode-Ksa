@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { planSeed, type SeedProject } from "../src/lib/seed-plan";
+import { planSeed, type SeedProject } from "../../api/prisma/seed-plan";
 
 function row(slug: string, titleEn: string, sortOrder: number): SeedProject {
   return {
@@ -11,7 +11,7 @@ function row(slug: string, titleEn: string, sortOrder: number): SeedProject {
     summaryAr: "summary",
     descriptionEn: "description",
     descriptionAr: "description",
-    category: "HOSPITALITY",
+    category: "HOTELS",
     stack: ["Vue"],
     coverImage: "/images/placeholder.webp",
     demoUrl: "https://example.test/",

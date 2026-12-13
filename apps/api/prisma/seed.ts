@@ -6,20 +6,14 @@
  * The seed only creates rows. Projects that already exist are left untouched, so
  * rerunning it during a deploy never overwrites what an admin edited.
  */
-import { PrismaClient, type ProjectCategory } from "@prisma/client";
+import { PrismaClient } from "@prisma/client";
 
-import { projects as projectRows } from "../src/features/projects/content";
-import { planSeed, type SeedProject } from "../src/lib/seed-plan";
-import { ar } from "../src/i18n/dictionaries/ar";
-import { en } from "../src/i18n/dictionaries/en";
+import { projects as projectRows } from "./seed-projects";
+import { planSeed, type SeedProject } from "./seed-plan";
+import { seedCopy as ar } from "./seed-copy-ar";
+import { seedCopy as en } from "./seed-copy-en";
 
 const prisma = new PrismaClient();
-
-const categoryMap: Record<string, ProjectCategory> = {
-  hospitality: "HOSPITALITY",
-  marketplaces: "MARKETPLACES",
-  services: "SERVICES",
-};
 
 async function main() {
   let order = 0;
@@ -27,16 +21,11 @@ async function main() {
 
   for (const project of projectRows) {
     order += 1;
-    const english = en.projects.items[project.id];
-    const arabic = ar.projects.items[project.id];
+    const english = en[project.id];
+    const arabic = ar[project.id];
 
     if (!english || !arabic) {
       throw new Error(`Missing dictionary copy for project ${project.id}`);
-    }
-
-    const category = categoryMap[project.category];
-    if (!category) {
-      throw new Error(`Unknown category ${project.category} on ${project.id}`);
     }
 
     const data: Omit<SeedProject, "slug"> = {
@@ -46,7 +35,7 @@ async function main() {
       summaryAr: arabic.summary,
       descriptionEn: english.summary,
       descriptionAr: arabic.summary,
-      category,
+      category: project.category,
       stack: [...project.stack],
       coverImage: project.image,
       demoUrl: project.demoUrl,

@@ -1,0 +1,80 @@
+import { notFound } from "next/navigation";
+
+import { projectsMetadata } from "@/features/projects/metadata";
+import { localizedProjectPath, projectsPath } from "@/features/projects/paths";
+import { ProjectCard } from "@/features/projects/ProjectCard";
+import { ProjectFilters } from "@/features/projects/ProjectFilters";
+import { ProjectPagination } from "@/features/projects/ProjectPagination";
+import { ProjectsNotice } from "@/features/projects/ProjectsNotice";
+import { ProjectsShell } from "@/features/projects/ProjectsShell";
+import {
+  parseProjectFilter,
+  parseProjectPage,
+  selectProjects,
+} from "@/features/projects/selection";
+import { projectFilters } from "@/features/projects/types";
+import { getDictionary, isLocale } from "@/i18n";
+import { listPublishedProjects } from "@/lib/published-projects";
+
+export const dynamic = "force-dynamic";
+
+type ProjectsPageProps = {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export async function generateMetadata({ params }: ProjectsPageProps) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const copy = getDictionary(locale).projects;
+  return projectsMetadata(locale, projectsPath(), copy.listTitle, copy.listDescription);
+}
+
+export default async function ProjectsPage({ params, searchParams }: ProjectsPageProps) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+
+  const copy = getDictionary(locale).projects;
+  const query = await searchParams;
+  const active = parseProjectFilter(query["category"]);
+  const projects = await listPublishedProjects(locale);
+  const { current, pageCount, visible } = selectProjects(
+    projects,
+    active,
+    parseProjectPage(query["page"]),
+  );
+
+  return (
+    <ProjectsShell innerPath={projectsPath(active, current)}>
+      <h1 className="text-balance text-[2.65rem] leading-[1.05] sm:text-6xl">{copy.listTitle}</h1>
+      <p className="mt-4 max-w-xl text-muted-foreground">{copy.listDescription}</p>
+      <div className="mt-8">
+        <ProjectFilters
+          active={active}
+          copy={copy}
+          filters={projectFilters}
+          hrefFor={(filter) => localizedProjectPath(locale, projectsPath(filter))}
+        />
+      </div>
+      {visible.length > 0 ? (
+        <div className="mt-8 grid gap-8 sm:grid-cols-2">
+          {visible.map((project) => (
+            <ProjectCard key={project.slug} project={project} titleLevel="h2" />
+          ))}
+        </div>
+      ) : (
+        <div className="mt-8">
+          <ProjectsNotice>{copy.empty}</ProjectsNotice>
+        </div>
+      )}
+      {pageCount > 1 ? (
+        <ProjectPagination
+          current={current}
+          pageCount={pageCount}
+          active={active}
+          locale={locale}
+        />
+      ) : null}
+    </ProjectsShell>
+  );
+}
