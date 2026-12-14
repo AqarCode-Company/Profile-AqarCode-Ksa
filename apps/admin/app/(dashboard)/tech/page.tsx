@@ -7,11 +7,13 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty";
 import { PageHeader } from "@/components/ui/page-header";
 import { apiFetch, sessionToken } from "@/lib/api";
+import { requireAdmin } from "@/lib/session";
 
 export const metadata: Metadata = { title: "التقنيات" };
 export const dynamic = "force-dynamic";
 
 export default async function TechPage() {
+  const admin = await requireAdmin();
   const token = await sessionToken();
   const result = await apiFetch<{ ok: boolean; groups: readonly AdminTechGroup[] }>(
     "/admin/tech-groups",
@@ -47,7 +49,7 @@ export default async function TechPage() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         {groups.map((group) => (
-          <TechGroupForm key={group.id} group={group} />
+          <TechGroupForm key={group.id} group={group} canDelete={admin.role === "OWNER"} />
         ))}
         <TechGroupForm />
       </div>
