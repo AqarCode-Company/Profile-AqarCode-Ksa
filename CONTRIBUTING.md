@@ -53,9 +53,13 @@ were reconciled and how.
 - Auth, sessions, CORS or anything that changes what a browser can make the API do: read
   [`docs/security/THREAT-MODEL.md`](docs/security/THREAT-MODEL.md) and
   [`docs/security/CSRF-CORS-REVIEW.md`](docs/security/CSRF-CORS-REVIEW.md) first.
-- The dashboard's CSRF protection comes from `SameSite=Lax` on the session cookie and Next's
-  Server Action origin check. Do not add a `serverActions.allowedOrigins` entry without a reason
-  written down here.
+- The dashboard's CSRF protection comes from three things: `SameSite=Lax` on the session cookie,
+  Next's Server Action origin check, and `apps/admin/lib/origin.ts`, which `signIn` and
+  `signOutAction` call first. Do not add a `serverActions.allowedOrigins` entry, and do not drop
+  the origin check from a new action, without a reason written down here.
+- The session cookie is `__Host-aq_admin_token`: always `Secure`, `Path=/`, no `Domain`, and its
+  life comes from `ADMIN_SESSION_TTL_DAYS` in the contracts package, which the API's session row
+  reads too. Set it through `sessionCookieOptions()`, never with hand-written flags.
 
 ## Tests and docs
 

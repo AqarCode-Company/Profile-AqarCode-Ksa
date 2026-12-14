@@ -1,5 +1,11 @@
 import type { ProjectCategorySlug } from "./projects";
 
+/**
+ * How long an admin session lasts, in days. The dashboard's cookie and the API's session row
+ * both read this one value, so the browser session and the token behind it cannot drift apart.
+ */
+export const ADMIN_SESSION_TTL_DAYS = 7;
+
 /** Roles the dashboard can act as, mirroring the database enum. */
 export const adminRoles = ["OWNER", "EDITOR"] as const;
 

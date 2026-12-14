@@ -1,6 +1,8 @@
 import { cookies } from "next/headers";
 
-export const SESSION_COOKIE = "aq_admin_token";
+import { SESSION_COOKIE } from "./session-cookie";
+
+export { SESSION_COOKIE };
 
 /** Where the API lives. The dashboard never talks to the database. */
 export function apiBase(): string {
