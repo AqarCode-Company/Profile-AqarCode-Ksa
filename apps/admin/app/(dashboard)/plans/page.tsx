@@ -10,7 +10,6 @@ import { createContentPreviewHref } from "@/lib/content-preview";
 export const metadata: Metadata = { title: "الخطط" };
 export const dynamic = "force-dynamic";
 
-
 const label: Record<string, string> = {
   starter: "Starter",
   mid: "Mid",
