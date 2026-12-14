@@ -759,7 +759,7 @@ export class AdminResourcesController {
     @Param("id") id: string,
     @Res({ passthrough: true }) res: Response,
   ): Promise<{ ok: true } | Failure> {
-    const actor = await this.actor(header, res, "project:update");
+    const actor = await this.actor(header, res, "project:delete");
     if (AdminResourcesController.isFailure(actor)) return actor;
 
     const existing = await this.prisma.techGroup.findUnique({ where: { id } });
@@ -836,7 +836,7 @@ export class AdminResourcesController {
     @Param("id") id: string,
     @Res({ passthrough: true }) res: Response,
   ): Promise<{ ok: true } | Failure> {
-    const actor = await this.actor(header, res, "project:update");
+    const actor = await this.actor(header, res, "project:delete");
     if (AdminResourcesController.isFailure(actor)) return actor;
 
     const result = await this.chapters.remove(actor, id);
