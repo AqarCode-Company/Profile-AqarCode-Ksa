@@ -347,7 +347,8 @@ html[lang="ar"] {
 }
 
 /* Mirrors composited motion so the page never reads as "reversed" English. */
-[dir="rtl"] .wave-drift {
+[dir="rtl"] .wave-drift,
+[dir="rtl"] .wave-drift-slow {
   animation-direction: reverse;
 }
 
@@ -515,68 +516,58 @@ html[lang="ar"] .hero-wordmark {
   }
 }
 
-/* ---------- 404: a calm "lost compass" scene ---------- */
+@utility hero-hint {
+  animation: hero-hint 2.4s ease-in-out infinite;
+}
 
-@keyframes notfound-float {
+/* ---------- 404: interactive off-market listing card ---------- */
+
+@keyframes notfound-digit-in {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translate3d(0, 18px, 0) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+.notfound-digit {
+  animation: notfound-digit-in 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes notfound-ring-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  70%,
+  100% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+}
+
+.notfound-ring-pulse {
+  animation: notfound-ring-pulse 2.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes notfound-compass-sway {
   0%,
   100% {
-    transform: translate3d(0, 0, 0) rotate(-1.5deg);
+    transform: rotate(-14deg);
   }
-
   50% {
-    transform: translate3d(0, -14px, 0) rotate(1.5deg);
+    transform: rotate(18deg);
   }
 }
 
-@utility notfound-digits {
-  display: inline-block;
-  animation: notfound-float 6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-  text-shadow: 0 30px 70px -30px oklch(0.34 0.055 152 / 0.5);
-}
-
-@keyframes notfound-spin {
-  to {
-    transform: rotate(1turn);
-  }
-}
-
-@utility notfound-orbit {
-  position: absolute;
-  inset: -24% -16%;
-  border: 1px dashed var(--edge-line);
-  border-radius: 999px;
-  animation: notfound-spin 28s linear infinite;
-}
-
-@utility notfound-orbit-inner {
-  position: absolute;
-  inset: -10% -6%;
-  border: 1px solid color-mix(in oklab, var(--color-primary) 22%, transparent);
-  border-radius: 999px;
-  animation: notfound-spin 18s linear infinite reverse;
-}
-
-@utility notfound-ring {
-  position: absolute;
-  inset: 4% 8%;
-  border-radius: 999px;
-  background: radial-gradient(
-    circle,
-    color-mix(in oklab, var(--color-accent) 22%, transparent),
-    transparent 70%
-  );
-  filter: blur(26px);
-  animation: float-soft 7s ease-in-out infinite;
-}
-
-@utility notfound-marker {
-  position: absolute;
-  top: -8%;
-  inset-inline-end: -6%;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-width: 1px;
-  animation: hero-hint 2.4s ease-in-out infinite;
+.notfound-compass-spin {
+  animation: notfound-compass-sway 5.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
 @keyframes notfound-scan-pass {
@@ -584,10 +575,12 @@ html[lang="ar"] .hero-wordmark {
     transform: translate3d(0, -100%, 0);
     opacity: 0;
   }
+
   20%,
   80% {
     opacity: 1;
   }
+
   100% {
     transform: translate3d(0, 320%, 0);
     opacity: 0;
@@ -598,8 +591,8 @@ html[lang="ar"] .hero-wordmark {
   background: linear-gradient(
     to bottom,
     transparent,
-    color-mix(in oklab, var(--color-primary) 12%, transparent) 55%,
-    color-mix(in oklab, var(--color-primary) 35%, transparent) 98%,
+    color-mix(in oklab, var(--color-primary) 10%, transparent) 55%,
+    color-mix(in oklab, var(--color-primary) 28%, transparent) 98%,
     transparent
   );
   animation: notfound-scan-pass 5.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
@@ -811,6 +804,17 @@ html {
   animation: wave-drift 26s linear infinite;
 }
 
+@utility wave-drift-slow {
+  animation: wave-drift 34s linear infinite;
+}
+
+/* Soft vertical feather so the wave's top fades instead of cutting hard.
+   The bottom stays opaque so it meets the adjacent section cleanly. */
+@utility wave-mask {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 38%, black);
+  mask-image: linear-gradient(to bottom, transparent, black 38%, black);
+}
+
 /* Diagonal light pass on primary CTAs */
 @keyframes sheen-pass {
   from {
@@ -956,6 +960,28 @@ html {
   transform: scaleX(0);
 }
 
+@keyframes parallax-drift {
+  from {
+    transform: translate3d(0, -4%, 0) scale(1.1);
+  }
+
+  to {
+    transform: translate3d(0, 4%, 0) scale(1.1);
+  }
+}
+
+@keyframes fade-in-view {
+  entry 0% {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+  }
+
+  entry 100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @keyframes consent-enter {
   from {
     opacity: 0;
@@ -1088,22 +1114,23 @@ html {
   .hero-media,
   .hero-word,
   .hero-in,
-  .notfound-digits,
-  .notfound-orbit,
-  .notfound-orbit-inner,
-  .notfound-ring,
-  .notfound-marker,
+  .notfound-digit,
+  .notfound-ring-pulse,
+  .notfound-compass-spin,
   .notfound-scan {
     animation: none !important;
     opacity: 1 !important;
+    filter: none !important;
     transform: none !important;
   }
 
+  .notfound-ring-pulse,
   .notfound-scan {
     display: none;
   }
 
-  .wave-drift {
+  .wave-drift,
+  .wave-drift-slow {
     animation: none;
   }
 

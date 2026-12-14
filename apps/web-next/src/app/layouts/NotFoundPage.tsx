@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpLeft, ArrowUpRight, Compass } from "lucide-react";
+import { ArrowUpLeft, ArrowUpRight, Compass, MapPinOff } from "lucide-react";
 import Link from "next/link";
 import type { PointerEvent } from "react";
 
@@ -16,13 +16,17 @@ import { useI18n } from "@/i18n/use-i18n";
 /**
  * A dead URL is still a first impression. This page borrows the site's nav,
  * footer, blueprint grid, pointer tilt and reveal rhythm, turning the 404
- * into an interactive architectural radar stage.
+ * into an interactive off-market architectural listing card.
  */
 export function NotFoundPage() {
   const { dir, locale, t } = useI18n();
   const copy = t.errors;
   const Arrow = dir === "rtl" ? ArrowUpLeft : ArrowUpRight;
-  const tilt = usePointerTilt<HTMLDivElement>(7);
+  const tilt = usePointerTilt<HTMLDivElement>(6);
+
+  const digits = localizeDigits(copy.notFoundCode, locale);
+  const firstDigit = digits[0] ?? "4";
+  const lastDigit = digits[2] ?? "4";
 
   const onStageMove = (event: PointerEvent<HTMLDivElement>) => {
     tilt.onPointerMove(event);
@@ -60,7 +64,7 @@ export function NotFoundPage() {
 
         <div className="relative mx-auto flex w-full max-w-4xl flex-col items-center text-center">
           <div
-            className="hero-in inline-flex items-center gap-2 rounded-full border border-[var(--edge-line)] bg-card/80 px-3.5 py-1.5 backdrop-blur-md edge-panel"
+            className="hero-in inline-flex items-center gap-2 rounded-full border border-[var(--edge-line)] bg-card/85 px-3.5 py-1.5 backdrop-blur-md edge-panel"
             style={{ "--d": "60ms" } as React.CSSProperties}
           >
             <span className="relative flex size-2" aria-hidden="true">
@@ -72,57 +76,81 @@ export function NotFoundPage() {
             </span>
           </div>
 
-          {/* Interactive 3D tilt & spotlight radar stage */}
+          {/* Interactive 3D architectural listing stage */}
           <div
             ref={tilt.ref}
             onPointerMove={onStageMove}
             onPointerLeave={tilt.onPointerLeave}
             aria-hidden="true"
-            className="storyboard-tilt hero-in relative mt-7 flex w-full max-w-[26rem] items-center justify-center overflow-hidden rounded-4xl bg-card/85 px-8 py-12 backdrop-blur-xl edge-card sm:max-w-[30rem] sm:py-14"
-            style={{ "--d": "160ms" } as React.CSSProperties}
+            className="storyboard-tilt hero-in relative mt-7 w-full max-w-[26rem] overflow-hidden rounded-4xl bg-card/90 backdrop-blur-xl edge-card sm:max-w-[32rem]"
+            style={{ "--d": "140ms" } as React.CSSProperties}
           >
             <span className="grid-paper pointer-events-none absolute inset-0 opacity-45" />
             <span className="notfound-spotlight pointer-events-none absolute inset-0" />
             <span className="notfound-scan pointer-events-none absolute inset-x-0 top-0 h-20" />
 
-            <span className="pointer-events-none absolute inset-x-4 top-3.5 flex justify-between font-mono text-[0.6rem] text-muted-foreground/45">
-              <span>+</span>
-              <span>+</span>
-            </span>
-            <span className="pointer-events-none absolute inset-x-4 bottom-3.5 flex justify-between font-mono text-[0.6rem] text-muted-foreground/45">
-              <span>+</span>
-              <span>+</span>
-            </span>
+            {/* Card header bar */}
+            <div className="relative flex items-center justify-between border-b border-border/70 px-5 py-3 font-mono text-[0.65rem] tracking-[0.14em] uppercase text-muted-foreground">
+              <span className="inline-flex items-center gap-2">
+                <MapPinOff className="size-3.5 text-accent" />
+                <span>HTTP {digits}</span>
+              </span>
+              <span className="text-primary/80">AQARCODE · MAP</span>
+            </div>
 
-            <div className="relative flex items-center justify-center">
-              <span className="notfound-orbit" />
-              <span className="notfound-orbit-inner" />
-              <span className="notfound-ring" />
-              <p className="notfound-digits relative font-display text-[clamp(5.5rem,20vw,10.5rem)] leading-[0.82] font-semibold tracking-tight text-primary select-none">
-                {localizeDigits(copy.notFoundCode, locale)}
-              </p>
-              <span className="notfound-marker edge-card grid place-items-center rounded-full bg-card text-accent shadow-[var(--shadow-soft)]">
-                <Compass className="size-5" />
+            {/* Kinetic split-digit 4 [compass] 4 */}
+            <div className="relative flex items-center justify-center gap-3 px-6 py-11 sm:gap-5 sm:py-14">
+              <span
+                className="notfound-digit font-display text-[clamp(4.75rem,17vw,8.5rem)] leading-none font-semibold tracking-tight text-foreground transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] select-none hover:-translate-y-1.5 hover:text-primary"
+                style={{ "--d": "200ms" } as React.CSSProperties}
+              >
+                {firstDigit}
+              </span>
+
+              <div
+                className="notfound-digit relative grid size-[clamp(4.75rem,16vw,7.75rem)] place-items-center rounded-full border border-primary/35 bg-secondary/60 shadow-[inset_0_1px_0_var(--edge-highlight),0_18px_40px_-18px_var(--color-primary)] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-105"
+                style={{ "--d": "290ms" } as React.CSSProperties}
+              >
+                <span className="notfound-ring-pulse pointer-events-none absolute inset-0 rounded-full border border-primary/30" />
+                <span className="notfound-compass-spin flex items-center justify-center">
+                  <Compass className="size-9 text-primary sm:size-11" strokeWidth={1.5} />
+                </span>
+              </div>
+
+              <span
+                className="notfound-digit font-display text-[clamp(4.75rem,17vw,8.5rem)] leading-none font-semibold tracking-tight text-foreground transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] select-none hover:-translate-y-1.5 hover:text-primary"
+                style={{ "--d": "380ms" } as React.CSSProperties}
+              >
+                {lastDigit}
+              </span>
+            </div>
+
+            {/* Card footer telemetry */}
+            <div className="relative flex items-center justify-between border-t border-border/70 px-5 py-2.5 font-mono text-[0.62rem] text-muted-foreground/80">
+              <span>+ 24.7136° N, 46.6753° E</span>
+              <span className="inline-flex items-center gap-1.5 text-accent">
+                <span className="size-1.5 rounded-full bg-accent" />
+                UNLISTED
               </span>
             </div>
           </div>
 
           <h1
             className="hero-in mt-8 text-balance text-3xl leading-tight sm:text-5xl"
-            style={{ "--d": "360ms" } as React.CSSProperties}
+            style={{ "--d": "420ms" } as React.CSSProperties}
           >
             {copy.notFoundTitle}
           </h1>
           <p
             className="hero-in mt-4 max-w-xl leading-relaxed text-muted-foreground"
-            style={{ "--d": "480ms" } as React.CSSProperties}
+            style={{ "--d": "520ms" } as React.CSSProperties}
           >
             {copy.notFoundBody}
           </p>
 
           <div
             className="hero-in mt-9 flex flex-wrap justify-center gap-3"
-            style={{ "--d": "600ms" } as React.CSSProperties}
+            style={{ "--d": "620ms" } as React.CSSProperties}
           >
             <Button
               asChild
