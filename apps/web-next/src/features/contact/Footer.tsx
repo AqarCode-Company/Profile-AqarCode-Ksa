@@ -34,7 +34,7 @@ export function Footer({ fromHome = true }: { fromHome?: boolean }) {
               <a
                 key={l.href}
                 href={navigationHref(locale, l.href, fromHome)}
-                className="transition-colors hover:text-accent"
+                className="inline-flex min-h-6 items-center transition-colors hover:text-accent"
               >
                 {t.nav[l.key]}
               </a>

@@ -61,7 +61,7 @@ export function SiteNav({ innerPath = "" }: { innerPath?: string }) {
               <a
                 href={hrefFor(l.href)}
                 aria-current={innerPath === l.href ? "page" : undefined}
-                className="relative py-1 transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-end after:scale-x-0 after:bg-accent after:transition-transform after:duration-300 hover:opacity-100 hover:after:origin-start hover:after:scale-x-100"
+                className="relative inline-flex min-h-6 items-center py-1 transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-end after:scale-x-0 after:bg-accent after:transition-transform after:duration-300 hover:opacity-100 hover:after:origin-start hover:after:scale-x-100"
               >
                 {t.nav[l.key]}
               </a>
