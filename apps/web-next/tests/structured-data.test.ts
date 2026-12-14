@@ -3,8 +3,10 @@ import { describe, expect, test } from "bun:test";
 import {
   breadcrumbJsonLd,
   organizationJsonLd,
+  projectJsonLd,
   serializeJsonLd,
   websiteJsonLd,
+  type JsonLdNode,
 } from "@/lib/structured-data";
 
 describe("structured data", () => {
@@ -40,5 +42,75 @@ describe("structured data", () => {
     const serialized = serializeJsonLd({ "@type": "Thing", name: "</script><script>alert(1)" });
     expect(serialized).not.toContain("</script>");
     expect(JSON.parse(serialized).name).toBe("</script><script>alert(1)");
+  });
+});
+
+/** Every url in a node must be absolute, and no field may be empty. */
+function assertComplete(node: JsonLdNode, path = "@"): void {
+  for (const [key, value] of Object.entries(node)) {
+    if (key === "@context") continue;
+    const here = `${path}.${key}`;
+    if (value === null || value === undefined || value === "") {
+      throw new Error(`${here} is empty`);
+    }
+    if (
+      typeof value === "string" &&
+      (key === "url" || key === "item" || key === "image" || key === "logo")
+    ) {
+      if (!value.startsWith("https://")) throw new Error(`${here} is not absolute: ${value}`);
+    }
+    if (Array.isArray(value))
+      value.forEach(
+        (entry) => typeof entry === "object" && entry && assertComplete(entry as JsonLdNode, here),
+      );
+    else if (typeof value === "object") assertComplete(value as JsonLdNode, here);
+  }
+}
+
+describe("structured data completeness", () => {
+  test("organisation, website and breadcrumb nodes carry no empty field and only absolute urls", () => {
+    for (const node of [
+      organizationJsonLd("en"),
+      organizationJsonLd("ar"),
+      websiteJsonLd("en"),
+      websiteJsonLd("ar"),
+      breadcrumbJsonLd("ar", [
+        { name: "AqarCode", path: "" },
+        { name: "الأعمال", path: "/projects" },
+        { name: "دوست هوتيلز", path: "/projects/duset-hotels" },
+      ]),
+    ]) {
+      assertComplete(node);
+    }
+  });
+
+  test("a project is a CreativeWork with its own url, image and language", () => {
+    const node = projectJsonLd("ar", {
+      slug: "duset-hotels",
+      title: "دوست هوتيلز",
+      summary: "حجوزات فندقية",
+      coverImage: "/images/duset-hotels.webp",
+      demoUrl: "https://duset-hotels.vercel.app",
+    });
+
+    assertComplete(node);
+    expect(node["@type"]).toBe("CreativeWork");
+    expect(node["url"]).toBe("https://aqarcode.vercel.app/ar/projects/duset-hotels");
+    expect(node["image"]).toBe("https://aqarcode.vercel.app/images/duset-hotels.webp");
+    expect(node["inLanguage"]).toBe("ar-EG");
+    expect(node["sameAs"]).toBe("https://duset-hotels.vercel.app");
+    expect(node["isPartOf"]).toEqual({ "@id": "https://aqarcode.vercel.app/ar#website" });
+  });
+
+  test("a project without a live demo omits sameAs rather than emitting null", () => {
+    const node = projectJsonLd("en", {
+      slug: "new-cetris",
+      title: "New Cetris",
+      summary: "summary",
+      coverImage: "/images/new-cetris.webp",
+      demoUrl: null,
+    });
+    expect("sameAs" in node).toBe(false);
+    assertComplete(node);
   });
 });

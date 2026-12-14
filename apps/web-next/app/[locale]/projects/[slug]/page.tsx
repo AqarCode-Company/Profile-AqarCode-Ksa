@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+
+import { JsonLd } from "@/components/shared/JsonLd";
 import { ArrowLeft, ArrowRight, ArrowUpLeft, ArrowUpRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { projectsMetadata } from "@/features/projects/metadata";
 import { localizedProjectPath, projectPath, projectsPath } from "@/features/projects/paths";
 import { ProjectsShell } from "@/features/projects/ProjectsShell";
+import { breadcrumbJsonLd, projectJsonLd } from "@/lib/structured-data";
 import { getDictionary, isLocale } from "@/i18n";
 import { findPublishedProject } from "@/lib/published-projects";
 
@@ -18,7 +21,13 @@ export async function generateMetadata({ params }: ProjectPageProps) {
   if (!isLocale(locale)) notFound();
   const project = await findPublishedProject(locale, slug);
   if (!project) notFound();
-  return projectsMetadata(locale, projectPath(slug), project.title, project.summary);
+  return projectsMetadata(
+    locale,
+    projectPath(slug),
+    project.title,
+    project.summary,
+    project.coverImage,
+  );
 }
 
 export default async function ProjectPage({ params }: ProjectPageProps) {
@@ -47,8 +56,26 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     { label: copy.statusLabel, value: demoUrl ? copy.liveNow : copy.previewOnly },
   ];
 
+  const nav = getDictionary(locale).nav;
+
   return (
     <ProjectsShell innerPath={projectPath(slug)}>
+      <JsonLd
+        data={[
+          breadcrumbJsonLd(locale, [
+            { name: nav.name, path: "" },
+            { name: copy.listTitle, path: projectsPath() },
+            { name: project.title, path: projectPath(slug) },
+          ]),
+          projectJsonLd(locale, {
+            slug,
+            title: project.title,
+            summary: project.summary,
+            coverImage: project.coverImage,
+            demoUrl,
+          }),
+        ]}
+      />
       <Button asChild variant="outline" className="h-10 rounded-full">
         <Link href={localizedProjectPath(locale, projectsPath())}>
           <BackArrow aria-hidden="true" />
