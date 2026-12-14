@@ -20,7 +20,13 @@ import { TechItemsEditor } from "./items-editor";
 const initialState: TechFormState = {};
 
 /** One stack group: the bilingual title and line, the order, and the technologies in it. */
-export function TechGroupForm({ group, canDelete = false }: { readonly group?: AdminTechGroup; readonly canDelete?: boolean }) {
+export function TechGroupForm({
+  group,
+  canDelete = false,
+}: {
+  readonly group?: AdminTechGroup;
+  readonly canDelete?: boolean;
+}) {
   const action = group ? updateTechGroupAction.bind(null, group.id) : createTechGroupAction;
   const [state, formAction] = useActionState(action, initialState);
 
