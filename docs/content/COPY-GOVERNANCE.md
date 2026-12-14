@@ -1,7 +1,8 @@
 # Bilingual copy: who writes, who approves, what wins when the languages disagree
 
-Decided for #78. It settles the ownership question; the content audit, the terminology glossary
-and the route-by-route inventory are still open on that issue.
+Decided for #78. It settles ownership. The route-by-route inventory is in
+[`CONTENT-INVENTORY.md`](./CONTENT-INVENTORY.md), and the shared terms are in [`GLOSSARY.md`](./GLOSSARY.md).
+Live-record review and exact preview parity remain open.
 
 ## The rule
 
@@ -68,12 +69,11 @@ missing. It is a bug, not a translation task, and it is fixed like a bug:
 - Both locales present and saying the same thing, not a word-for-word translation of it.
 - No placeholder, no template sentence, no unsupported claim about a client or a result.
 - Prices and legal text untouched unless the owner approved that change.
-- Terminology consistent with `docs/content/GLOSSARY.md` once that exists.
+- Terminology consistent with [`GLOSSARY.md`](./GLOSSARY.md).
 
 ## Still open on #78
 
-- The route-by-route bilingual inventory, including which sections currently have no Arabic.
-- The terminology glossary.
+- The populated Arabic and English records and their semantic consistency need a preview-deployment review.
 - Content validation limits (length, required translations, URL shape) on the API.
 - Previews that show exactly what a visitor receives, rather than the dashboard's own summary.
 - Editorial status for copy that needs the owner's confirmation before it goes live.
