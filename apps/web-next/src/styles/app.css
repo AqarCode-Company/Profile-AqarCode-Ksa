@@ -1034,23 +1034,24 @@ html {
   transform-style: preserve-3d;
 }
 
-/* The home projects deck. The list and detail routes don't use these selectors. */
+/* The sticky deck, shared by the home projects section and the About storyboard: each layer
+   pins under the header and steps down, and its panel enters once as it comes into view. */
 @media (prefers-reduced-motion: no-preference) {
-  .showcase-layer[data-fits] {
+  .deck-layer[data-fits] {
     position: sticky;
   }
 
-  .showcase-layer:focus-within {
+  .deck-layer:focus-within {
     z-index: 1;
   }
 
-  .showcase-layer[data-reveal] > .showcase-panel {
+  .deck-layer[data-reveal] > .deck-panel {
     transition:
       opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
       transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .showcase-layer[data-reveal]:not([data-entered]):not(:focus-within) > .showcase-panel {
+  .deck-layer[data-reveal]:not([data-entered]):not(:focus-within) > .deck-panel {
     opacity: 0;
     transform: translateY(30px);
   }

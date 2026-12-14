@@ -1,11 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import {
-  NAV_GAP,
-  STICKY_STEP,
-  fitsViewport,
-  pinnedTop,
-} from "../src/features/projects/deck-layout";
+import { NAV_GAP, STICKY_STEP, fitsViewport, pinnedTop } from "../src/lib/deck-layout";
 
 describe("pinned card layout", () => {
   test("sits clear of the measured header, stepping down per card", () => {

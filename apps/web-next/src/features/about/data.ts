@@ -22,7 +22,11 @@ type ChapterRow = {
 };
 
 /**
- * The dashboard's StoryChapter rows, published only, in sortOrder.
+ * The dashboard's StoryChapter rows, published only, newest first.
+ *
+ * The dashboard records the chapters in their true sequence (sortOrder ascending) and the
+ * admin API still reads them that way. This page asks for the reverse, so the most recent
+ * achievement is the first card a reader meets without any view code reordering anything.
  *
  * Project slugs are resolved against the catalogue here so a chip always links to a page
  * that exists and carries that project's own bilingual name. A missing table is an expected
@@ -31,7 +35,7 @@ type ChapterRow = {
 async function fromDashboard(): Promise<StoryboardFrame[] | null> {
   const rows = await prisma.storyChapter.findMany({
     where: { published: true },
-    orderBy: [{ sortOrder: "asc" }, { titleEn: "asc" }],
+    orderBy: [{ sortOrder: "desc" }, { titleEn: "asc" }],
     select: {
       slug: true,
       year: true,
