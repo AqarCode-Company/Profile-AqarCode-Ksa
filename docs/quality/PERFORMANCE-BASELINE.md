@@ -19,10 +19,10 @@ throttling beyond what the preset applies.
 
 ## Results
 
-| Route         | Performance | LCP   | CLS   | TBT   | Total transfer |
-| ------------- | ----------- | ----- | ----- | ----- | -------------- |
-| `/en/services` | 92          | 3.2 s | 0     | 150 ms | 303 KB        |
-| `/ar/services` | 93          | 3.0 s | 0.016 | 100 ms | 337 KB        |
+| Route          | Performance | LCP   | CLS   | TBT    | Total transfer |
+| -------------- | ----------- | ----- | ----- | ------ | -------------- |
+| `/en/services` | 92          | 3.2 s | 0     | 150 ms | 303 KB         |
+| `/ar/services` | 93          | 3.0 s | 0.016 | 100 ms | 337 KB         |
 
 Reading:
 
