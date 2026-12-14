@@ -7,6 +7,7 @@ import type { AdminUser } from "@prisma/client";
 const sections = [
   { key: "projects", label: "Projects", path: "projects" },
   { key: "plans", label: "Plans", path: "plans" },
+  { key: "contact", label: "Contact details", path: "contact-details" },
   { key: "messages", label: "Messages", path: "messages" },
 ] as const;
 

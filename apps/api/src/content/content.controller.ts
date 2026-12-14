@@ -7,6 +7,7 @@ import { bearer } from "../admin/bearer";
 import { can, type Permission } from "../admin/permissions";
 import { ContentService, type ContentResult } from "./content.service";
 import { PlansService } from "./plans.service";
+import { ContactDetailsService } from "./contact-details.service";
 import { isPlanId } from "./plan-input";
 import { isServiceId } from "./content-input";
 
@@ -225,4 +226,80 @@ function answer<T>(res: Response, result: ContentResult<T>): T | Failure {
   if (result.ok) return result.value;
   res.status(result.status);
   return { ok: false, error: result.error };
+}
+
+/** The contact details the public site reads. Null until a complete record is published. */
+@Controller("contact-details")
+export class ContactDetailsController {
+  constructor(private readonly details: ContactDetailsService) {}
+
+  @Get()
+  async read(): Promise<{ ok: true; details: unknown }> {
+    return { ok: true, details: await this.details.published() };
+  }
+}
+
+/** The same record, for the dashboard: drafts included, and the publish rules on the way out. */
+@Controller("admin/contact-details")
+export class AdminContactDetailsController {
+  constructor(
+    private readonly details: ContactDetailsService,
+    private readonly auth: AuthService,
+  ) {}
+
+  private async actor(header: string | undefined, res: Response): Promise<AdminIdentity | Failure> {
+    const admin = await this.auth.resolveSession(bearer(header));
+    if (!admin) {
+      res.status(401);
+      return { ok: false, error: "not_signed_in" };
+    }
+    if (!can(admin.role, CONTENT_PERMISSION)) {
+      res.status(403);
+      return { ok: false, error: "forbidden" };
+    }
+    return admin;
+  }
+
+  @Get()
+  async read(
+    @Headers("authorization") header: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ ok: true; details: unknown } | Failure> {
+    const actor = await this.actor(header, res);
+    if ((actor as Failure).ok === false) return actor as Failure;
+    return { ok: true, details: await this.details.forDashboard() };
+  }
+
+  @Put()
+  async save(
+    @Headers("authorization") header: string | undefined,
+    @Body() body: unknown,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<unknown> {
+    const actor = await this.actor(header, res);
+    if ((actor as Failure).ok === false) return actor as Failure;
+    return answer(res, await this.details.saveDraft(actor as never, body));
+  }
+
+  @Post("publish")
+  @HttpCode(200)
+  async publish(
+    @Headers("authorization") header: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<unknown> {
+    const actor = await this.actor(header, res);
+    if ((actor as Failure).ok === false) return actor as Failure;
+    return answer(res, await this.details.publish(actor as never));
+  }
+
+  @Post("unpublish")
+  @HttpCode(200)
+  async unpublish(
+    @Headers("authorization") header: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<unknown> {
+    const actor = await this.actor(header, res);
+    if ((actor as Failure).ok === false) return actor as Failure;
+    return answer(res, await this.details.unpublish(actor as never));
+  }
 }

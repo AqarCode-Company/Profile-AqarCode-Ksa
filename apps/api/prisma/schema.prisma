@@ -297,3 +297,21 @@ model PlanCopy {
 
   @@index([status, sortOrder])
 }
+
+/// The contact details the site shows. One row, id "site", so a change is one record and the
+/// public read is one row.
+model ContactDetail {
+  id             String        @id @default("site")
+  status         ContentStatus @default(DRAFT)
+  email          String        @default("")
+  phone          String        @default("")
+  phoneHref      String        @default("")
+  whatsappHref   String        @default("")
+  linkedinHref   String        @default("")
+  githubHref     String        @default("")
+  availabilityEn String        @default("")
+  availabilityAr String        @default("")
+  publishedAt    DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
