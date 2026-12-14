@@ -1,4 +1,4 @@
-import type { AdminStoryChapter } from "@ms-realestate/contracts";
+import { can, type AdminStoryChapter } from "@ms-realestate/contracts";
 import { Film } from "lucide-react";
 import type { Metadata } from "next";
 
@@ -49,7 +49,7 @@ export default async function StoryboardPage() {
 
       <div className="grid gap-4 xl:grid-cols-2">
         {chapters.map((chapter) => (
-          <ChapterForm key={chapter.id} chapter={chapter} canDelete={admin.role === "OWNER"} />
+          <ChapterForm key={chapter.id} chapter={chapter} canDelete={can(admin.role, "project:delete")} />
         ))}
         <ChapterForm />
       </div>

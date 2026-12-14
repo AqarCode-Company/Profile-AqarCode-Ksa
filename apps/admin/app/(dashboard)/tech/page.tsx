@@ -1,4 +1,4 @@
-import type { AdminTechGroup } from "@ms-realestate/contracts";
+import { can, type AdminTechGroup } from "@ms-realestate/contracts";
 import { Layers } from "lucide-react";
 import type { Metadata } from "next";
 
@@ -49,7 +49,7 @@ export default async function TechPage() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         {groups.map((group) => (
-          <TechGroupForm key={group.id} group={group} canDelete={admin.role === "OWNER"} />
+          <TechGroupForm key={group.id} group={group} canDelete={can(admin.role, "project:delete")} />
         ))}
         <TechGroupForm />
       </div>

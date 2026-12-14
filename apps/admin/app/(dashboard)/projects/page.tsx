@@ -1,4 +1,4 @@
-import type { AdminProjectListRow } from "@ms-realestate/contracts";
+import { can, type AdminProjectListRow } from "@ms-realestate/contracts";
 import { Building2, Plus, Search } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -84,7 +84,7 @@ export default async function ProjectsPage({
   const total = result.data?.total ?? 0;
   const page = result.data?.page ?? requestedPage;
   const totalPages = result.data?.totalPages ?? 1;
-  const canDelete = admin.role === "OWNER";
+  const canDelete = can(admin.role, "project:delete");
 
   const tabs: readonly { label: string; value: string }[] = [
     { label: "الكل", value: "" },
