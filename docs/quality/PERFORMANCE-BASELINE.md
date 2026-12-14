@@ -75,6 +75,23 @@ Reading:
 - Contact and the pricing plan page sit comfortably above 90 with LCP near 3 s, in line with
   the services page before it was touched.
 
+## The about page after the fix
+
+Three changes, each measured on the production build with the same method: the portrait served
+as AVIF/WebP with a 768w candidate, the storyboard metadata row moved from a post-hydration
+reveal to a CSS animation that starts at paint, and the typewriter's per-frame re-render batched
+to 40 ms.
+
+| Route | Performance | LCP | Total transfer |
+| --- | --- | --- | --- |
+| `/en/about` | 78 -> 84-87 | 4.5 s -> 2.9-3.0 s | 592 KB -> 400 KB |
+| `/ar/about` | 73 -> 83 | 4.8 s -> 3.0 s | 605 KB -> 414 KB |
+
+Total blocking time did not move: 270-390 ms before, 310-440 ms across three runs after. The
+long tasks are hydration of the storyboard's client chunk (278 ms of script in one chunk, plus
+231 ms and 188 ms attributed to the document during hydration), so the remaining lever on that
+page is its JavaScript payload, not its animation or its images.
+
 ## Why the database-backed routes are still unmeasured
 
 This environment has no Postgres server: `pg_isready` reports no response on the default port,
