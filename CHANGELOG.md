@@ -2,6 +2,21 @@
 
 All notable changes to this repository are documented here.
 
+## [1.0.0] - 2026-12-14
+
+The first tagged release: the state the live site runs from, plus the container image and
+the release automation that go with it.
+
+### Added
+
+- `Dockerfile` and `.dockerignore` building `apps/web-next` as a Next.js standalone image on
+  `node:24-bookworm-slim`, run as a non-root user.
+- `.github/workflows/docker.yml`: builds and pushes the image to GitHub Container Registry on
+  every push to `main` and every `v*` tag, then runs the pushed image and reads pages from it.
+- `output: "standalone"` in `apps/web-next/next.config.ts`, enabled only when
+  `NEXT_OUTPUT_STANDALONE=1`, so the container build gets standalone output and the Vercel
+  build is unchanged.
+
 ## [Unreleased]
 
 ### Changed

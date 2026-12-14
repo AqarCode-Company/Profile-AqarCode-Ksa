@@ -54,3 +54,20 @@ that app's own file.
 One workflow per concern, each named for what it checks: `ci-web-next.yml`, `ci-admin.yml`,
 `ci-api.yml`, `ci-contracts.yml`, plus
 `security.yml`, `dependency-review.yml`, `labels.yml`, `pr-labeler.yml` and `release.yml`.
+
+## Container image
+
+`Dockerfile` builds `apps/web-next` into a Next.js standalone image. Every push to `main`
+and every `v*` tag builds it and publishes it to GitHub Container Registry with
+`.github/workflows/docker.yml`, which also starts the pushed image and reads a page from it
+before the run is green.
+
+```bash
+docker run --rm -p 3000:3000 \
+  -e DATABASE_URL="postgresql://user:password@host:5432/db?schema=public" \
+  ghcr.io/aqarcode-company/profile-aqarcode-ksa:latest
+```
+
+The site is then on <http://localhost:3000/en> and <http://localhost:3000/ar>. Without
+`DATABASE_URL` the pages that are built ahead of time still render; the project list, the
+contact form and the dashboard need it.
