@@ -92,6 +92,16 @@ export function ProjectForm({ locale, project }: { locale: string; project: Proj
             className={`${field} w-28`}
           />
         </label>
+        <label className="block text-sm">
+          <span className="text-muted-foreground">Version shown on the logo strip</span>
+          <input
+            name="version"
+            defaultValue={project.version}
+            placeholder="v1"
+            maxLength={12}
+            className={`${field} w-32`}
+          />
+        </label>
         <label className="flex items-center gap-2 text-sm">
           <input name="featured" type="checkbox" defaultChecked={project.featured} />
           <span className="text-muted-foreground">Featured</span>
