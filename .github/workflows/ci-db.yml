@@ -1,0 +1,80 @@
+name: CI database
+
+# Applies the migrations to a throwaway schema and proves the content path against a real
+# database. It runs on pull requests that touch the API or its schema, never on a push to main,
+# and never against the production schema: the job creates a schema of its own, points Prisma at
+# it, and drops it afterwards whatever happens.
+#
+# The connection string lives in the repository secret CI_DATABASE_URL and is never echoed.
+# Without that secret the job fails on its first step with a message saying so, rather than
+# skipping silently: a migration check that quietly does nothing is worse than none.
+
+on:
+  pull_request:
+    paths:
+      - "apps/api/**"
+      - "packages/contracts/**"
+
+permissions:
+  contents: read
+
+jobs:
+  migrations:
+    name: Migrations and content smoke test
+    runs-on: ubuntu-latest
+    env:
+      CI_DATABASE_URL: ${{ secrets.CI_DATABASE_URL }}
+      # One schema per run, so two runs cannot see each other's rows.
+      SCRATCH_SCHEMA: ci_${{ github.run_id }}_${{ github.run_attempt }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+
+      - name: Require the CI database secret
+        run: |
+          set -eu
+          if [ -z "${CI_DATABASE_URL}" ]; then
+            echo "::error title=CI_DATABASE_URL is missing::Add a repository secret named CI_DATABASE_URL holding the Neon connection string. The job refuses to run without it rather than pretend the migrations were checked."
+            exit 1
+          fi
+          case "$CI_DATABASE_URL" in
+            *schema=*) echo "::error::CI_DATABASE_URL must not pin a schema; the job adds its own."; exit 1 ;;
+          esac
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build the contracts package
+        run: bun run --cwd packages/contracts build
+
+      - name: Generate the Prisma client
+        run: bun run --cwd apps/api db:generate
+
+      - name: Create the scratch schema
+        run: |
+          set -eu
+          psql "${CI_DATABASE_URL}" -v ON_ERROR_STOP=1 \
+            -c "CREATE SCHEMA \"${SCRATCH_SCHEMA}\""
+
+      - name: Apply the migrations to the scratch schema
+        env:
+          DATABASE_URL: ${{ secrets.CI_DATABASE_URL }}?schema=${{ env.SCRATCH_SCHEMA }}
+        run: bun run --cwd apps/api db:migrate
+
+      - name: Smoke test the content path
+        env:
+          DATABASE_URL: ${{ secrets.CI_DATABASE_URL }}?schema=${{ env.SCRATCH_SCHEMA }}
+        run: bun run apps/api/scripts/smoke-content.ts
+
+      - name: Drop the scratch schema
+        if: always()
+        run: |
+          set -eu
+          if [ -z "${CI_DATABASE_URL}" ]; then exit 0; fi
+          psql "${CI_DATABASE_URL}" -v ON_ERROR_STOP=1 \
+            -c "DROP SCHEMA IF EXISTS \"${SCRATCH_SCHEMA}\" CASCADE"
