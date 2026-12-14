@@ -29,6 +29,9 @@ jobs:
       - name: Typecheck the admin app
         run: bun run --cwd apps/admin typecheck
 
+      - name: Test the admin app
+        run: bun run --cwd apps/admin test
+
       - name: Build the admin app
         run: bun run --cwd apps/admin build
 
