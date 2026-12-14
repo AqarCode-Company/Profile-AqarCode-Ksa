@@ -2,9 +2,12 @@ name: CI database
 
 # Applies the migrations to a throwaway database and proves the content path end to end.
 #
-# The database is a Postgres service container that exists only for this run, so this job cannot
-# reach production even by mistake, and it needs no secret to run. It runs on pull requests that
-# touch the API or its schema, never on a push to main.
+# Two databases, chosen at run time, and neither of them production:
+#   - the owner's separate Neon branch, from the NEON_BRANCH_DATABASE_URL secret, when it is set;
+#   - otherwise a Postgres service container that exists only for this run.
+# A missing secret falls back to the container rather than failing, so the job never depends on a
+# secret existing. Either way the job creates its own schema (ci_<run_id>_<run_attempt>), points
+# Prisma at it, and drops it in an if: always() step.
 
 on:
   pull_request:
@@ -35,6 +38,7 @@ jobs:
           --health-timeout 5s
           --health-retries 20
     env:
+      NEON_BRANCH_DATABASE_URL: ${{ secrets.NEON_BRANCH_DATABASE_URL }}
       PGHOST: localhost
       PGUSER: aqarcode
       PGPASSWORD: aqarcode
@@ -62,8 +66,24 @@ jobs:
       - name: Create the scratch schema
         run: |
           set -eu
-          psql -v ON_ERROR_STOP=1 -c "CREATE SCHEMA \"${SCRATCH_SCHEMA}\""
-          echo "DATABASE_URL=postgresql://${PGUSER}:${PGPASSWORD}@${PGHOST}:5432/${PGDATABASE}?schema=${SCRATCH_SCHEMA}" >> "$GITHUB_ENV"
+          if [ -n "${NEON_BRANCH_DATABASE_URL}" ]; then
+            echo "Using the Neon branch database from NEON_BRANCH_DATABASE_URL."
+            BASE_URL="${NEON_BRANCH_DATABASE_URL}"
+          else
+            echo "No NEON_BRANCH_DATABASE_URL set; using the Postgres service container."
+            BASE_URL="postgresql://${PGUSER}:${PGPASSWORD}@${PGHOST}:5432/${PGDATABASE}"
+          fi
+          case "$BASE_URL" in
+            *schema=*)
+              echo "::error::The connection string must not pin a schema; the job adds its own."
+              exit 1
+              ;;
+          esac
+          psql "$BASE_URL" -v ON_ERROR_STOP=1 -c "CREATE SCHEMA \"${SCRATCH_SCHEMA}\""
+          {
+            echo "SCRATCH_BASE_URL=${BASE_URL}"
+            echo "DATABASE_URL=${BASE_URL}?schema=${SCRATCH_SCHEMA}"
+          } >> "$GITHUB_ENV"
 
       - name: Apply the migrations to the scratch schema
         run: bun run --cwd apps/api db:migrate
@@ -75,4 +95,5 @@ jobs:
         if: always()
         run: |
           set -eu
-          psql -v ON_ERROR_STOP=1 -c "DROP SCHEMA IF EXISTS \"${SCRATCH_SCHEMA}\" CASCADE"
+          if [ -z "${SCRATCH_BASE_URL:-}" ]; then exit 0; fi
+          psql "${SCRATCH_BASE_URL}" -v ON_ERROR_STOP=1 -c "DROP SCHEMA IF EXISTS \"${SCRATCH_SCHEMA}\" CASCADE"
