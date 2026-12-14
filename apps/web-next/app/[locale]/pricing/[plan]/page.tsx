@@ -8,6 +8,8 @@ import { projectsMetadata } from "@/features/projects/metadata";
 import { ProjectsShell } from "@/features/projects/ProjectsShell";
 import { getDictionary, isLocale, locales } from "@/i18n";
 import { getPlanContent } from "@/lib/plans-content";
+import { getContentPreview } from "@/lib/content-preview";
+import { ContentPreviewBanner } from "@/components/shared/ContentPreviewBanner";
 import { serviceJsonLd } from "@/lib/structured-data";
 
 export const dynamicParams = false;
@@ -26,7 +28,11 @@ export async function generateMetadata({ params }: PlanPageProps) {
   const { locale, plan } = await params;
   if (!isLocale(locale) || !isPlanId(plan)) notFound();
   const detail = getDictionary(locale).studio.pricing.plans[plan];
-  return projectsMetadata(locale, `/pricing/${plan}`, detail.title, detail.body);
+  const metadata = projectsMetadata(locale, `/pricing/${plan}`, detail.title, detail.body);
+  const preview = await getContentPreview();
+  return preview?.type === "PLAN" && preview.id === plan
+    ? { ...metadata, robots: { index: false, follow: false } }
+    : metadata;
 }
 
 export default async function PlanPage({ params }: PlanPageProps) {
@@ -36,9 +42,17 @@ export default async function PlanPage({ params }: PlanPageProps) {
   const detail = getDictionary(locale).studio.pricing.plans[plan];
   // The structured data takes its price from the same table the page renders.
   const planContent = await getPlanContent(locale);
+  const preview = await getContentPreview();
+  const previewActive = preview?.type === "PLAN" && preview.id === plan;
 
   return (
     <ProjectsShell innerPath={`/pricing/${plan}`}>
+      {previewActive ? (
+        <ContentPreviewBanner
+          locale={locale}
+          exitHref={`/api/content-preview/exit?next=/${locale}/pricing/${plan}`}
+        />
+      ) : null}
       <JsonLd
         data={serviceJsonLd(locale, {
           id: plan,
