@@ -1272,29 +1272,4 @@ html {
   .flip-inner {
     transition: none;
   }
-
-  .marquee-track {
-    animation: none;
-  }
-}
-
-@keyframes marquee-loop {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.marquee-track {
-  display: flex;
-  width: max-content;
-  will-change: transform;
-  animation: marquee-loop var(--marquee-duration, 36s) linear infinite;
-}
-
-.marquee-viewport:hover .marquee-track,
-.marquee-viewport:focus-within .marquee-track {
-  animation-play-state: paused;
 }
