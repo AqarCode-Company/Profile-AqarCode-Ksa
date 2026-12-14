@@ -58,9 +58,9 @@ export async function signOutAction(): Promise<void> {
   if (!(await sameOriginRequest())) return;
 
   const token = await sessionToken();
-  if (token) await apiFetch("/admin/logout", { method: "POST", token });
+  const result = token ? await apiFetch("/admin/logout", { method: "POST", token }) : null;
 
   const store = await cookies();
   store.delete(SESSION_COOKIE);
-  redirect("/login");
+  redirect(result && !result.ok ? "/login?session_revocation_failed=1" : "/login");
 }

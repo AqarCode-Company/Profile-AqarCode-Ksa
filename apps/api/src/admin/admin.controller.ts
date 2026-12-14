@@ -111,10 +111,27 @@ export class AdminController {
 
   @Post("logout")
   @HttpCode(200)
-  async logout(@Headers("authorization") header: string | undefined): Promise<{ ok: true }> {
+  async logout(
+    @Headers("authorization") header: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ ok: true } | { ok: false; error: "session_revocation_failed" }> {
     const token = bearer(header);
-    const admin = await this.auth.resolveSession(token);
-    await this.auth.deleteSession(token);
+    let admin: AdminUser | null;
+
+    try {
+      admin = await this.auth.resolveSession(token);
+      await this.auth.deleteSession(token);
+    } catch (error) {
+      console.error(
+        JSON.stringify({
+          event: "admin_session_revocation_failed",
+          errorType: error instanceof Error ? error.constructor.name : "UnknownError",
+        }),
+      );
+      res.status(503);
+      return { ok: false, error: "session_revocation_failed" };
+    }
+
     if (admin) {
       await this.auth.recordAudit({
         adminUserId: admin.id,

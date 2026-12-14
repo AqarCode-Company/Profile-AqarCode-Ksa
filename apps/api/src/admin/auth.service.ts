@@ -119,9 +119,9 @@ export class AuthService {
 
   async deleteSession(token: string | undefined | null): Promise<void> {
     if (!token) return;
-    await this.prisma.adminSession
-      .deleteMany({ where: { tokenHash: hashSessionToken(token) } })
-      .catch(() => undefined);
+    await this.prisma.adminSession.deleteMany({
+      where: { tokenHash: hashSessionToken(token) },
+    });
   }
 
   /** Best effort: an audit failure must never fail the action it describes. */
