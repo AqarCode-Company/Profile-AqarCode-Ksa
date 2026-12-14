@@ -225,17 +225,23 @@ html[lang="ar"] {
    start when the frame is first seen rather than at page load. The reduced-motion block at
    the end of this file switches all of it off. */
 
+/* Runs at paint rather than after hydration: this row is the page's largest element, so a
+   reveal driven by React state kept it out of the largest-contentful-paint window until the
+   bundle had hydrated. A CSS animation keeps the stagger and starts immediately. */
 .storyboard-meta-item {
-  opacity: 0;
-  transform: translate3d(0, 6px, 0);
-  transition:
-    opacity 0.55s ease-out,
-    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: storyboard-meta-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.storyboard-meta-item[data-visible="true"] {
-  opacity: 1;
-  transform: none;
+@keyframes storyboard-meta-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .storyboard-enter {
@@ -1147,6 +1153,7 @@ html {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
+    animation: none !important;
   }
 
   .storyboard-segment {

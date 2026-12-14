@@ -43,10 +43,17 @@ export function useTypewriter(
 
     let frame = 0;
     let started = 0;
+    let lastFlush = -Infinity;
     const step = (now: number) => {
       if (!started) started = now;
       const next = Math.min(total, Math.floor((now - started) / msPerCharacter));
-      setCount(next);
+      // One state update per character meant a full re-render on every frame for the whole
+      // story, which is where the page's blocking time came from. A character is 6 ms, so
+      // batching to ~40 ms costs a couple of characters of smoothness and most of the work.
+      if (next >= total || now - lastFlush >= 40) {
+        lastFlush = now;
+        setCount(next);
+      }
       if (next < total) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);

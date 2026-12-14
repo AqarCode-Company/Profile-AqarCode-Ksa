@@ -62,13 +62,14 @@ export function Storyboard() {
               <div
                 key={item.label}
                 className="storyboard-meta-item"
-                data-visible={visible}
-                style={{ transitionDelay: `${index * META_STAGGER}ms` }}
+                style={{ animationDelay: `${index * META_STAGGER}ms` }}
               >
                 <dt className="text-[0.6rem] tracking-[0.26em] uppercase text-muted-foreground rtl:tracking-normal rtl:normal-case">
                   {item.label}
                 </dt>
-                <dd className="mt-2 font-mono text-[0.78rem] text-foreground">{item.value}</dd>
+                <dd className="mt-2 font-mono text-[0.78rem] text-foreground [overflow-wrap:anywhere]">
+                  {item.value}
+                </dd>
               </div>
             ))}
           </dl>
