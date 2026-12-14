@@ -49,6 +49,8 @@
   --shadow-estate: 0 30px 70px -35px rgba(11, 18, 32, 0.18);
   --shadow-soft: 0 12px 40px -20px rgba(11, 18, 32, 0.12);
 
+  /* The scrollbar's thickness is a shape, not a theme: one value for both. */
+  --scrollbar-size: 11px;
   --scrollbar-track: #e8ecf4;
   --scrollbar-thumb: rgba(15, 143, 126, 0.4);
   --scrollbar-thumb-hover: #f5b544;
