@@ -61,7 +61,9 @@ function StoryFramePanel({
   const { locale, t } = useI18n();
   const board = t.about.storyboard;
   const number = (value: number) => localizeDigits(String(value).padStart(2, "0"), locale);
-  const sector = locale === "ar" ? frame.sectorAr : frame.sectorEn;
+  const sector = locale === "ar" ? localizeDigits(frame.sectorAr, locale) : frame.sectorEn;
+  const title = locale === "ar" ? localizeDigits(frame.titleAr, locale) : frame.titleEn;
+  const body = locale === "ar" ? localizeDigits(frame.bodyAr, locale) : frame.bodyEn;
 
   return (
     <article className="deck-panel relative isolate flex min-h-[20rem] flex-col overflow-hidden rounded-3xl bg-card p-5 text-card-foreground shadow-[var(--shadow-soft)] edge-card sm:min-h-[22rem] sm:p-8 lg:p-10">
@@ -86,12 +88,8 @@ function StoryFramePanel({
       </div>
 
       <div className="relative mt-7 max-w-3xl">
-        <h3 className="text-balance text-2xl leading-snug sm:text-3xl">
-          {locale === "ar" ? frame.titleAr : frame.titleEn}
-        </h3>
-        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-          {locale === "ar" ? frame.bodyAr : frame.bodyEn}
-        </p>
+        <h3 className="text-balance text-2xl leading-snug sm:text-3xl">{title}</h3>
+        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{body}</p>
 
         {frame.projects.length > 0 ? (
           <div className="mt-6">
