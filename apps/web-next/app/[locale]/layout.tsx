@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { siteConfig } from "@/app/config/site";
+import { JsonLd } from "@/components/shared/JsonLd";
 import { themeInitScript } from "@/app/config/theme";
 import { getDictionary } from "@/i18n";
+import { organizationJsonLd, websiteJsonLd } from "@/lib/structured-data";
 import { I18nProvider } from "@/i18n/context";
 import {
   DEFAULT_LOCALE,
@@ -88,6 +90,7 @@ export default async function LocaleLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body>
+        <JsonLd data={[organizationJsonLd(raw), websiteJsonLd(raw)]} />
         <I18nProvider locale={raw}>{children}</I18nProvider>
       </body>
     </html>
