@@ -3,7 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 import { onConsentChange } from "@/features/consent/consent";
-import { BANNER_GAP, STICKY_STEP, fitsViewport, pinnedTop } from "@/lib/deck-layout";
+import { BANNER_GAP, MIN_ROOM, STICKY_STEP, pinnedTop } from "@/lib/deck-layout";
 import { cn } from "@/utils/cn";
 
 /** Used before the header is measured, and if it is missing. */
@@ -18,8 +18,14 @@ const READ_MAX = 640;
  * next card sits at the bottom edge of the screen instead of leaving a gap, with a floor for
  * cards that already fill the viewport.
  */
+function availableHeight(top: number, bottomRoom: number, vh: number) {
+  return vh - top - bottomRoom - MIN_ROOM;
+}
+
 function readingDistance(panelHeight: number, top: number, bottomRoom: number, vh: number) {
-  return Math.round(Math.min(READ_MAX, Math.max(READ_MIN, vh - top - panelHeight - bottomRoom)));
+  return Math.round(
+    Math.min(READ_MAX, Math.max(READ_MIN, availableHeight(top, bottomRoom, vh) - panelHeight)),
+  );
 }
 
 /**
@@ -84,19 +90,24 @@ export function StickyDeck<T>({
       root.style.setProperty("--deck-top", `${pinnedTop(navBottom, 0)}px`);
       // A card is measured by its panel, not by its layer: the layer also carries the
       // reading spacer, which is scroll length, not card.
-      const fits = cards.map((card, index) => {
+      const pins = !motion.matches;
+      for (const [index, card] of cards.entries()) {
         const panel = card.querySelector<HTMLElement>(".deck-panel");
         const height = panel ? panel.offsetHeight : card.offsetHeight;
         const top = pinnedTop(navBottom, index);
+        // A card taller than the space it has left can only be read in two passes: it scrolls
+        // past in full first, then pins by its bottom edge, so its top is never hidden behind
+        // the next card while it is still unread.
+        const overflow = Math.max(0, height - availableHeight(top, bottomRoom, window.innerHeight));
+        card.style.setProperty("--deck-overflow", `${overflow}px`);
         card.style.setProperty(
           "--deck-read",
           `${readingDistance(height, top, bottomRoom, window.innerHeight)}px`,
         );
-        return fitsViewport(height, top, bottomRoom, window.innerHeight);
-      });
-      const pins = fits.every(Boolean) && !motion.matches;
+        card.toggleAttribute("data-tall", overflow > 0);
+        card.toggleAttribute("data-fits", pins);
+      }
       root.toggleAttribute("data-pin", pins);
-      for (const card of cards) card.toggleAttribute("data-fits", pins);
     };
     const scheduleMeasure = () => {
       if (!frame) frame = requestAnimationFrame(measure);
@@ -147,7 +158,7 @@ export function StickyDeck<T>({
         <div
           key={itemKey(item)}
           className="deck-layer"
-          style={{ top: `calc(var(--deck-top, 88px) + ${index * STICKY_STEP}px)` }}
+          style={{ top: `calc(var(--deck-top, 88px) + ${index * STICKY_STEP}px - var(--deck-overflow, 0px))` }}
         >
           {renderPanel(item, index, items.length)}
           {/* Scroll length so this card is read before the next one covers it. The last

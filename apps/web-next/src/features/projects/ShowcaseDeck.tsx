@@ -63,7 +63,7 @@ function ShowcasePanel({
   const number = (value: number) => localizeDigits(String(value).padStart(2, "0"), locale);
 
   return (
-    <article className="deck-panel showcase-panel project-preview-card relative isolate flex min-h-[31rem] flex-col items-start justify-end overflow-hidden rounded-3xl bg-card px-3 pt-40 pb-3 shadow-[var(--shadow-soft)] edge-card [direction:ltr] sm:px-5 sm:pt-52 sm:pb-5 md:min-h-[30rem] md:p-8 lg:p-10">
+    <article className="deck-panel showcase-panel project-preview-card relative isolate flex min-h-[24rem] flex-col items-start justify-end overflow-hidden rounded-3xl bg-card px-3 pt-28 pb-3 shadow-[var(--shadow-soft)] edge-card [direction:ltr] sm:px-5 sm:pt-52 sm:pb-5 md:min-h-[30rem] md:p-8 lg:p-10">
       <img
         className="absolute inset-0 -z-20 h-full w-full object-cover object-top"
         src={project.coverImage}
@@ -82,7 +82,7 @@ function ShowcasePanel({
       />
       <div
         dir={dir}
-        className="project-preview-details w-[92%] max-w-[26rem] rounded-2xl bg-card/95 p-4 text-start shadow-[var(--shadow-soft)] backdrop-blur-md edge-panel sm:p-6 lg:p-7"
+        className="project-preview-details w-[94%] max-w-[26rem] rounded-2xl bg-card/95 p-3.5 text-start shadow-[var(--shadow-soft)] backdrop-blur-md edge-panel sm:w-[92%] sm:p-6 lg:p-7"
       >
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <bdi className="font-display text-xs text-accent tabular-nums">
