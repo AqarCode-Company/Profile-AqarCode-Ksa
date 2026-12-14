@@ -1,21 +1,18 @@
 # Shared packages
 
-This directory is for code and configuration that is genuinely shared across applications. It is
-not a place for app-specific business logic.
+This directory contains code or configuration genuinely shared across executable workspaces.
 
-| Package              | Status      | Purpose                                                                |
-| -------------------- | ----------- | ---------------------------------------------------------------------- |
-| `packages/config`    | Implemented | Shared Prettier config and the base `tsconfig` every package extends   |
-| `packages/contracts` | Implemented | Project, contact and admin shapes shared by the site and the dashboard |
+| Package | Purpose |
+| --- | --- |
+| `packages/config` | Shared Prettier configuration |
+| `packages/contracts` | API request/response shapes, permission checks and reusable content rules |
+| `packages/tokens` | Shared design tokens used by the public site and dashboard |
 
 ## Ownership rules
 
 - Packages must not import from `apps/*`.
-- Applications may depend on `packages/config` for configuration files and on
-  `packages/contracts` for the API shapes they share with another app.
-- Do not add runtime helpers here unless at least two applications actually need them. A helper
-  used only by `apps/web` belongs in `apps/web/src/lib` or `apps/web/src/utils`.
-- Do not add build or test scripts to a documentation-only package to make CI look complete.
+- Applications may depend on shared packages; they must not import each other's source.
+- Do not add runtime helpers here unless at least two applications actually need them. A helper used by one app belongs in that app.
+- Build `packages/contracts` before the NestJS API typecheck/build so its CommonJS output and declarations exist.
 
-See [`../docs/architecture/MONOREPO-STRUCTURE.md`](../docs/architecture/MONOREPO-STRUCTURE.md)
-for workspace boundaries and the placeholder policy.
+See [Monorepo boundaries](../docs/architecture/MONOREPO-STRUCTURE.md) for workspace ownership.
