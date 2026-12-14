@@ -262,4 +262,40 @@ const localized = {
   }
 >;
 
+
+export const serviceIds = [
+  "business-websites",
+  "property-search",
+  "booking-hospitality",
+  "brokerage-operations",
+  "dashboards-smart-buildings",
+  "performance-rescue",
+  "fractional-technical-leadership",
+] as const;
+
+export type ServiceEntry = {
+  readonly id: string;
+  readonly title: string;
+  readonly description: string;
+  readonly audience: string;
+  readonly process: readonly string[];
+  readonly deliverables: readonly string[];
+};
+
+/** One complete localized entry, shared by the server-rendered page and its JSON-LD. */
+export function getServiceEntries(locale: Locale): readonly ServiceEntry[] {
+  const copy = localized[locale];
+  return copy.rows.map(([title, description, deliverables], index) => {
+    const [audience, process] = copy.answers[index] ?? ["", []];
+    return {
+      id: serviceIds[index] ?? "service-" + String(index + 1),
+      title,
+      description,
+      audience,
+      process,
+      deliverables,
+    };
+  });
+}
+
 export const getServiceCatalog = (locale: Locale) => localized[locale];
