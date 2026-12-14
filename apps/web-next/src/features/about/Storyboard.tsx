@@ -86,9 +86,19 @@ export function Storyboard() {
                 className="storyboard-tilt relative overflow-hidden rounded-3xl border border-border bg-secondary"
               >
                 <picture className="block h-full w-full">
+                  <source
+                    type="image/avif"
+                    srcSet="/images/about-portrait-art-640.avif 640w, /images/about-portrait-art-768.avif 768w, /images/about-portrait-art-1024.avif 1024w"
+                    sizes="(min-width:1024px) 34vw, 92vw"
+                  />
+                  <source
+                    type="image/webp"
+                    srcSet="/images/about-portrait-art-640.webp 640w, /images/about-portrait-art-768.webp 768w, /images/about-portrait-art-1024.webp 1024w"
+                    sizes="(min-width:1024px) 34vw, 92vw"
+                  />
                   <img
                     src="/images/about-portrait-art-1024.jpg"
-                    srcSet="/images/about-portrait-art-640.jpg 640w, /images/about-portrait-art-1024.jpg 1024w"
+                    srcSet="/images/about-portrait-art-640.jpg 640w, /images/about-portrait-art-768.jpg 768w, /images/about-portrait-art-1024.jpg 1024w"
                     sizes="(min-width:1024px) 34vw, 92vw"
                     alt={copy.portraitAlt}
                     width={1024}
