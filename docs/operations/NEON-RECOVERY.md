@@ -10,7 +10,7 @@ This runbook records the recovery objectives selected for production. It does no
 | Recovery time objective (RTO) | Restore service within 4 hours | Record a timed isolated restore drill, including validation and application cutover |
 | Recovery history | 30 days | Configure 30 days in Neon; the current Neon documentation says 30 days requires the Scale plan |
 
-Neon's history window is the period available for instant restore and historical branches. The documented default is 6 hours on Free and 1 day on paid plans; Launch supports up to 7 days and Scale up to 30 days. Confirm current plan limits and billing in the Neon console before relying on this target. A history window is not an independent export: maintain a separate encrypted logical backup if recovery must remain possible after project deletion, provider/account loss, or expiry of the history window.
+Neon's history window is the period available for instant restore and historical branches. Neon currently documents instant restore history up to 6 hours on Free, 7 days on Launch, or 30 days on Scale. Confirm current plan limits and billing in the Neon console before relying on this target. A history window is not an independent export: maintain a separate encrypted logical backup if recovery must remain possible after project deletion, provider/account loss, or expiry of the history window.
 
 ## Owners and access
 
@@ -32,7 +32,7 @@ The independent export cadence must meet the one-hour RPO if Neon history become
 
 1. Declare a database recovery incident, record the incident start time, identify the suspected data-loss time, and appoint an incident lead.
 2. Stop or restrict writes if corruption or an accidental destructive operation may still be ongoing. Preserve relevant logs and avoid overwriting the source history.
-3. In Neon, create an isolated restore branch from the production branch at the selected point in time. Prefer a new branch so the current production branch remains available for comparison and rollback. For suspected credential compromise, rotate the affected credentials and investigate access before reconnecting applications.
+3. In Neon, create a new branch from the production branch at the selected point in time, using branch creation from history. Do not use **Restore from history** against production for the initial investigation; that operation overwrites the selected branch. Keep production available for comparison and rollback. For suspected credential compromise, rotate the affected credentials and investigate access before reconnecting applications.
 4. Validate the isolated branch before any production change:
    - Confirm the restored point is within the chosen one-hour RPO, allowing for the timestamp and transaction visibility of the incident.
    - Compare the schema with the deployed code's Prisma migrations. Use the repository's migration directory at `apps/api/prisma/migrations`; do not run migrations against the production branch as part of diagnosis.
@@ -55,6 +55,7 @@ Record privately: date, operators, incident scenario, chosen recovery point, Neo
 ## References
 
 - [Neon branching and recovery](https://neon.com/docs/introduction/branching)
-- [Neon backup strategies](https://neon.com/docs/guides/backup-strategies)
-- [Neon history window](https://neon.com/docs/introduction/history-window)
-- [Neon automated pg_dump backups](https://neon.com/docs/guides/backup-pg-dump)
+- [Neon backup strategies](https://neon.com/docs/postgres/backup-restore/backups)
+- [Neon instant restore](https://neon.com/docs/postgres/backup-restore/branch-restore)
+- [Neon history window](https://neon.com/docs/postgres/backup-restore/history-window)
+- [Neon automated pg_dump backups](https://neon.com/docs/manage/backup-pg-dump-automate)
