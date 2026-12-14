@@ -47,22 +47,49 @@ export type UserErrorCode =
   | "self_demote";
 
 /** A stack arrives as a list or as one comma-separated line; both mean the same thing. */
-export function parseStack(raw: unknown): readonly string[] {
-  const parts = Array.isArray(raw)
-    ? raw.filter((item): item is string => typeof item === "string")
-    : text(raw).split(/[,،\n]/);
+export function parseStack(raw: unknown): readonly string[] | null {
+  if (raw === undefined || raw === null || raw === "") return [];
+  const parts =
+    typeof raw === "string"
+      ? raw.split(/[,،\n]/)
+      : Array.isArray(raw) && raw.every((item): item is string => typeof item === "string")
+        ? raw
+        : null;
+  if (!parts) return null;
 
-  const cleaned = parts
-    .map((item) => item.trim())
-    .filter((item) => item.length > 0 && item.length <= MAX_STACK_ITEM);
-
-  return [...new Set(cleaned)].slice(0, MAX_STACK);
+  const cleaned = parts.map((item) => item.trim()).filter(Boolean);
+  if (cleaned.length > MAX_STACK || cleaned.some((item) => item.length > MAX_STACK_ITEM)) {
+    return null;
+  }
+  return [...new Set(cleaned)];
 }
 
-function optionalUrl(raw: unknown, max: number): string | null {
+function validUrl(value: string, allowPath: boolean): boolean {
+  if (!value || /[\\\u0000-\u001f\u007f]/.test(value)) return false;
+  if (allowPath && value.startsWith("/") && !value.startsWith("//")) return true;
+
+  try {
+    const url = new URL(value);
+    return (
+      (url.protocol === "https:" || url.protocol === "http:") &&
+      Boolean(url.hostname) &&
+      !url.username &&
+      !url.password
+    );
+  } catch {
+    return false;
+  }
+}
+
+function optionalUrl(
+  raw: unknown,
+  max: number,
+  allowPath = false,
+): { readonly ok: true; readonly value: string | null } | { readonly ok: false } {
   const value = text(raw);
-  if (!value) return null;
-  return value.length > max ? null : value;
+  if (!value) return { ok: true, value: null };
+  if (value.length > max || !validUrl(value, allowPath)) return { ok: false };
+  return { ok: true, value };
 }
 
 /** Components arrive as a list or as one JSON string from a hidden field; both mean the same. */
@@ -149,8 +176,9 @@ function safeJson(raw: string): unknown {
 export function parseProjectInput(raw: unknown): Parse<AdminProjectInput, AdminProjectErrorCode> {
   const body = (raw ?? {}) as Record<string, unknown>;
 
-  const slug = slugOf(body["slug"], MAX_SLUG);
-  if (!slug) return { ok: false, error: "slug_required" };
+  const rawSlug = text(body["slug"]);
+  if (!rawSlug) return { ok: false, error: "slug_required" };
+  const slug = slugOf(rawSlug, MAX_SLUG);
   if (!slug) return { ok: false, error: "slug_invalid" };
 
   const titleEn = text(body["titleEn"]);
@@ -171,7 +199,26 @@ export function parseProjectInput(raw: unknown): Parse<AdminProjectInput, AdminP
   if (!category) return { ok: false, error: "category_invalid" };
 
   const coverImage = text(body["coverImage"]);
-  if (!coverImage || coverImage.length > MAX_URL) return { ok: false, error: "cover_required" };
+  if (!coverImage) return { ok: false, error: "cover_required" };
+  if (coverImage.length > MAX_URL || !validUrl(coverImage, true)) {
+    return { ok: false, error: "cover_invalid" };
+  }
+
+  const descriptionEn = text(body["descriptionEn"]);
+  const descriptionAr = text(body["descriptionAr"]);
+  if (descriptionEn.length > MAX_DESCRIPTION || descriptionAr.length > MAX_DESCRIPTION) {
+    return { ok: false, error: "description_too_long" };
+  }
+
+  const stack = parseStack(body["stack"]);
+  if (stack === null) return { ok: false, error: "stack_invalid" };
+
+  const demoUrl = optionalUrl(body["demoUrl"], MAX_URL);
+  const repoUrl = optionalUrl(body["repoUrl"], MAX_URL);
+  const secondaryImage = optionalUrl(body["secondaryImage"], MAX_URL, true);
+  if (!demoUrl.ok || !repoUrl.ok || !secondaryImage.ok) {
+    return { ok: false, error: "url_invalid" };
+  }
 
   const sortOrder = wholeNumber(body["sortOrder"]);
   if (sortOrder === null) {
@@ -195,18 +242,18 @@ export function parseProjectInput(raw: unknown): Parse<AdminProjectInput, AdminP
       titleAr,
       summaryEn,
       summaryAr,
-      descriptionEn: text(body["descriptionEn"]).slice(0, MAX_DESCRIPTION) || summaryEn,
-      descriptionAr: text(body["descriptionAr"]).slice(0, MAX_DESCRIPTION) || summaryAr,
+      descriptionEn: descriptionEn || summaryEn,
+      descriptionAr: descriptionAr || summaryAr,
       category,
-      stack: parseStack(body["stack"]),
+      stack,
       coverImage,
-      demoUrl: optionalUrl(body["demoUrl"], MAX_URL),
-      repoUrl: optionalUrl(body["repoUrl"], MAX_URL),
+      demoUrl: demoUrl.value,
+      repoUrl: repoUrl.value,
       featured: body["featured"] === true || body["featured"] === "on",
       sortOrder: Math.trunc(sortOrder),
       status: oneOf(body["status"], STATUSES) ?? "DRAFT",
       version,
-      secondaryImage: optionalUrl(body["secondaryImage"], MAX_URL),
+      secondaryImage: secondaryImage.value,
       components,
       related,
     },
@@ -244,7 +291,10 @@ export function parseProjectPatch(
 
   if ("coverImage" in body) {
     const cover = text(body["coverImage"]);
-    if (!cover || cover.length > MAX_URL) return { ok: false, error: "cover_required" };
+    if (!cover) return { ok: false, error: "cover_required" };
+    if (cover.length > MAX_URL || !validUrl(cover, true)) {
+      return { ok: false, error: "cover_invalid" };
+    }
     patch.coverImage = cover;
   }
 
@@ -263,7 +313,9 @@ export function parseProjectPatch(
   }
 
   if ("secondaryImage" in body) {
-    patch.secondaryImage = optionalUrl(body["secondaryImage"], MAX_URL);
+    const result = optionalUrl(body["secondaryImage"], MAX_URL, true);
+    if (!result.ok) return { ok: false, error: "url_invalid" };
+    patch.secondaryImage = result.value;
   }
 
   if ("components" in body) {
@@ -278,9 +330,17 @@ export function parseProjectPatch(
     patch.related = related;
   }
 
-  if ("stack" in body) patch.stack = parseStack(body["stack"]);
-  if ("demoUrl" in body) patch.demoUrl = optionalUrl(body["demoUrl"], MAX_URL);
-  if ("repoUrl" in body) patch.repoUrl = optionalUrl(body["repoUrl"], MAX_URL);
+  if ("stack" in body) {
+    const stack = parseStack(body["stack"]);
+    if (stack === null) return { ok: false, error: "stack_invalid" };
+    patch.stack = stack;
+  }
+  for (const key of ["demoUrl", "repoUrl"] as const) {
+    if (!(key in body)) continue;
+    const result = optionalUrl(body[key], MAX_URL);
+    if (!result.ok) return { ok: false, error: "url_invalid" };
+    patch[key] = result.value;
+  }
   if ("featured" in body) {
     patch.featured = body["featured"] === true || body["featured"] === "on";
   }
@@ -295,11 +355,13 @@ export function parseProjectPatch(
     if (error) return { ok: false, error };
   }
 
-  for (const [key, max] of [
-    ["descriptionEn", MAX_DESCRIPTION],
-    ["descriptionAr", MAX_DESCRIPTION],
-  ] as const) {
-    if (key in body) patch[key] = text(body[key]).slice(0, max);
+  for (const key of ["descriptionEn", "descriptionAr"] as const) {
+    if (!(key in body)) continue;
+    const value = text(body[key]);
+    if (value.length > MAX_DESCRIPTION) {
+      return { ok: false, error: "description_too_long" };
+    }
+    patch[key] = value;
   }
 
   return { ok: true, value: patch as Partial<AdminProjectInput> };

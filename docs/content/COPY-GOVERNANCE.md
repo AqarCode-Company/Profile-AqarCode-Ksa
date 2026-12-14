@@ -74,6 +74,6 @@ missing. It is a bug, not a translation task, and it is fixed like a bug:
 ## Still open on #78
 
 - The populated Arabic and English records and their semantic consistency need a preview-deployment review.
-- Content validation limits (length, required translations, URL shape) on the API.
+- Existing-record publish readiness is not yet checked when an old project is published.
 - Previews that show exactly what a visitor receives, rather than the dashboard's own summary.
 - Editorial status for copy that needs the owner's confirmation before it goes live.
