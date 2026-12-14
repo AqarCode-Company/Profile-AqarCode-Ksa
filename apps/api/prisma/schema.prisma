@@ -225,3 +225,40 @@ model TechItem {
 
   @@index([groupId, sortOrder])
 }
+
+/// Whether a content record is visible on the public site. Draft records are the dashboard's
+/// working copy and never reach a public read.
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+}
+
+/// One service in the public catalogue, edited in the dashboard.
+///
+/// The site keeps its dictionary copy as the fallback for any service without a PUBLISHED
+/// record here, so an empty table changes nothing. Every field is bilingual, and publishing
+/// requires both languages - a record with English filled and Arabic empty stays a draft.
+model ServiceCopy {
+  /// The catalogue id from the site (`business-websites`, ...), not a generated one: the two
+  /// sides must agree on what a service is, and the id is that agreement.
+  id             String        @id
+  status         ContentStatus @default(DRAFT)
+  titleEn        String
+  titleAr        String
+  descriptionEn  String
+  descriptionAr String
+  audienceEn     String
+  audienceAr     String
+  /// One step per line.
+  processEn      String
+  processAr      String
+  /// One deliverable per line.
+  deliverablesEn String
+  deliverablesAr String
+  sortOrder      Int           @default(0)
+  publishedAt    DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([status, sortOrder])
+}

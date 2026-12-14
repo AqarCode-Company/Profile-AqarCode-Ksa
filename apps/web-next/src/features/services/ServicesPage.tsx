@@ -2,12 +2,17 @@ import { JsonLd } from "@/components/shared/JsonLd";
 import { getDictionary, type Locale } from "@/i18n";
 import { serviceOfferingsJsonLd } from "@/lib/structured-data";
 
-import { getServiceEntries } from "./catalog";
+import type { ServiceEntry } from "./catalog";
 import { ServiceList } from "./ServicePicker";
 
-export function ServicesPage({ locale }: { locale: Locale }) {
+export function ServicesPage({
+  locale,
+  entries,
+}: {
+  locale: Locale;
+  entries: readonly ServiceEntry[];
+}) {
   const { services, pages } = getDictionary(locale).studio;
-  const entries = getServiceEntries(locale);
   const structuredServices = serviceOfferingsJsonLd(
     locale,
     entries.map((service) => ({

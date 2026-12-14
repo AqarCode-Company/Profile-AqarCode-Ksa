@@ -63,6 +63,13 @@ export function actionLabel(action: string): string {
 
 /** What a refusal from the API means, in the reader's language. */
 const errors: Record<string, string> = {
+  audience_required: "«لمين الخدمة» مطلوب بالعربي والإنجليزي قبل النشر.",
+  process_required: "خطوات الشغل مطلوبة بالعربي والإنجليزي قبل النشر.",
+  deliverables_required: "قائمة اللي بتسلّمه مطلوبة بالعربي والإنجليزي قبل النشر.",
+  title_too_long: "العنوان أطول من الحد.",
+  audience_too_long: "«لمين الخدمة» أطول من الحد.",
+  process_too_long: "خطوات الشغل أطول من الحد.",
+  deliverables_too_long: "قائمة اللي بتسلّمه أطول من الحد.",
   request_rejected: "الطلب جاي من صفحة تانية، فاترفض. افتح اللوحة من عنوانها وجرّب تاني.",
   unreachable: "تعذّر الوصول إلى الـAPI. تأكد من إعداد API_BASE_URL ومن أن الخدمة تعمل.",
   not_signed_in: "انتهت الجلسة. سجّل الدخول من جديد.",

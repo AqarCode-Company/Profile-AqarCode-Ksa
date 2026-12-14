@@ -12,17 +12,37 @@ export function SubmitButton({
   variant = "primary",
   size = "md",
   className,
+  icon,
+  disabled = false,
+  title,
 }: {
   readonly children: ReactNode;
   readonly pendingLabel?: string;
   readonly variant?: "primary" | "secondary" | "outline" | "ghost" | "danger";
   readonly size?: "sm" | "md";
   readonly className?: string;
+  /** Shown before the label. */
+  readonly icon?: ReactNode | undefined;
+  /** A rule the caller already knows, such as a publish that would be refused. */
+  readonly disabled?: boolean;
+  readonly title?: string | undefined;
 }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} className={buttonClass(variant, size, className)}>
-      {pending ? (pendingLabel ?? "جارٍ…") : children}
+    <button
+      type="submit"
+      disabled={pending || disabled}
+      title={title}
+      className={buttonClass(variant, size, className)}
+    >
+      {pending ? (
+        (pendingLabel ?? "جارٍ…")
+      ) : (
+        <>
+          {icon}
+          {children}
+        </>
+      )}
     </button>
   );
 }

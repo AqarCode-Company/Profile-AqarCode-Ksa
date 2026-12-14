@@ -4,6 +4,7 @@ import { APP_GUARD } from "@nestjs/core";
 import { AppController } from "./app.controller";
 import { AdminModule } from "./admin/admin.module";
 import { ContactModule } from "./contact/contact.module";
+import { ContentModule } from "./content/content.module";
 import { HealthController } from "./health/health.controller";
 import { ReadinessService } from "./health/readiness.service";
 import { PrismaModule } from "./prisma/prisma.module";
@@ -14,7 +15,15 @@ import { StoryModule } from "./story/story.module";
 import { TechModule } from "./tech/tech.module";
 
 @Module({
-  imports: [PrismaModule, ProjectsModule, ContactModule, AdminModule, TechModule, StoryModule],
+  imports: [
+    PrismaModule,
+    ProjectsModule,
+    ContactModule,
+    AdminModule,
+    TechModule,
+    StoryModule,
+    ContentModule,
+  ],
   controllers: [AppController, HealthController],
   providers: [
     ReadinessService,
