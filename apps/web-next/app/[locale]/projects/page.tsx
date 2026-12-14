@@ -17,7 +17,7 @@ import {
 import { projectFilters } from "@/features/projects/types";
 import { breadcrumbJsonLd } from "@/lib/structured-data";
 import { getDictionary, isLocale } from "@/i18n";
-import { listPublishedProjects } from "@/lib/published-projects";
+import { readPublishedProjects } from "@/lib/published-projects";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +40,20 @@ export default async function ProjectsPage({ params, searchParams }: ProjectsPag
   const copy = getDictionary(locale).projects;
   const query = await searchParams;
   const active = parseProjectFilter(query["category"]);
-  const projects = await listPublishedProjects(locale);
+  const read = await readPublishedProjects(locale);
+  if (!read.ok) {
+    // The catalogue is down, not empty: keep the page, its nav and its footer, and say so.
+    return (
+      <ProjectsShell innerPath={projectsPath(active)}>
+        <h1 className="text-balance text-[2.65rem] leading-[1.05] sm:text-6xl">{copy.listTitle}</h1>
+        <p className="mt-4 max-w-xl text-muted-foreground">{copy.listDescription}</p>
+        <div className="mt-8">
+          <ProjectsNotice>{copy.unavailable}</ProjectsNotice>
+        </div>
+      </ProjectsShell>
+    );
+  }
+  const projects = read.projects;
   const { current, pageCount, visible } = selectProjects(
     projects,
     active,
