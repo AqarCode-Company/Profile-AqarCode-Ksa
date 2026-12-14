@@ -37,7 +37,12 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   const sessionTokenHash = hash(sessionToken);
   try {
     const exchanged = await prisma.contentPreviewToken.updateMany({
-      where: { tokenHash: hash(token), sessionTokenHash: null, redeemedAt: null, expiresAt: { gt: now } },
+      where: {
+        tokenHash: hash(token),
+        sessionTokenHash: null,
+        redeemedAt: null,
+        expiresAt: { gt: now },
+      },
       data: { sessionTokenHash, redeemedAt: now },
     });
     if (exchanged.count !== 1) {
