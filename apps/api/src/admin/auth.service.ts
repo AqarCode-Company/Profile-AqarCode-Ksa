@@ -126,7 +126,20 @@ export class AuthService {
 
   /** Best effort: an audit failure must never fail the action it describes. */
   async recordAudit(input: AuditInput): Promise<void> {
-    await this.prisma.auditLog.create({ data: auditData(input) }).catch(() => undefined);
+    try {
+      await this.prisma.auditLog.create({ data: auditData(input) });
+    } catch (error) {
+      // Keep auth available during an audit-store outage, but leave a safe operational signal.
+      // Do not include entity IDs or audit detail: these can contain email addresses or IPs.
+      console.error(
+        JSON.stringify({
+          event: "audit_log_write_failed",
+          action: input.action,
+          entity: input.entity,
+          errorType: error instanceof Error ? error.constructor.name : "UnknownError",
+        }),
+      );
+    }
   }
 
   /**
