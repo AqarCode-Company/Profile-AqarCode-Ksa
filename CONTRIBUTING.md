@@ -48,6 +48,15 @@ were reconciled and how.
 - Read [`docs/content/COPY-GOVERNANCE.md`](docs/content/COPY-GOVERNANCE.md) before changing
   user-facing words.
 
+## Security-sensitive changes
+
+- Auth, sessions, CORS or anything that changes what a browser can make the API do: read
+  [`docs/security/THREAT-MODEL.md`](docs/security/THREAT-MODEL.md) and
+  [`docs/security/CSRF-CORS-REVIEW.md`](docs/security/CSRF-CORS-REVIEW.md) first.
+- The dashboard's CSRF protection comes from `SameSite=Lax` on the session cookie and Next's
+  Server Action origin check. Do not add a `serverActions.allowedOrigins` entry without a reason
+  written down here.
+
 ## Tests and docs
 
 - Add a Bun unit test for new pure logic.
