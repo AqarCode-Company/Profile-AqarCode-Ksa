@@ -15,7 +15,6 @@ Editorial guidance for public copy. Update both locales in the same pull request
 | Draft               | مسودة                | Keep visible on unfinished policies and legal copy until owner approval.                                                     |
 | Published           | منشور / منشورة       | Use for content visible on the public site; distinguish it from saved or draft dashboard records.                            |
 
-
 ## Property and software terms
 
 Use these terms for recurring concepts in the property and product copy:
