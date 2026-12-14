@@ -42,13 +42,13 @@ export function NotFoundPage() {
 
         <div className="relative mx-auto flex max-w-4xl flex-col items-center text-center">
           <p
-            className="hero-in text-[0.72rem] tracking-[0.22em] uppercase text-muted-foreground rtl:tracking-normal rtl:normal-case !text-accent"
+            className="hero-in text-[0.72rem] tracking-[0.22em] uppercase text-accent rtl:tracking-normal rtl:normal-case"
             style={{ "--d": "60ms" } as React.CSSProperties}
           >
             {copy.notFoundEyebrow}
           </p>
 
-          <div className="notfound-stage relative mt-5 sm:mt-8" aria-hidden="true">
+          <div className="relative mt-5 sm:mt-8" aria-hidden="true">
             <span className="notfound-orbit" />
             <span className="notfound-ring" />
             <p className="notfound-digits font-display text-[clamp(6rem,26vw,15rem)] leading-[0.78] text-primary">

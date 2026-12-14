@@ -41,9 +41,6 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-sand: var(--sand);
-  --color-clay: var(--clay);
-  --color-ink: var(--ink);
 
   /* Theme-independent tokens for text/surfaces sitting on media (hero image).
      These must NOT flip with light/dark or contrast breaks over the photo. */
@@ -61,8 +58,6 @@
   --aq-amber: #f5b544;
   --aq-ice: #e8ecf4;
   --aq-mist: #8a97b2;
-  --aq-border: #cbd3e3;
-  --aq-teal-ink: #0f8f7e;
 
   /* LIGHT mode (toggle): background Ice, cards white, text Midnight */
   --background: #e8ecf4;
@@ -85,10 +80,6 @@
   --input: #cbd3e3;
   --ring: #0f8f7e;
 
-  --sand: #e8ecf4;
-  --clay: #f5b544;
-  --ink: #0b1220;
-
   --shadow-estate: 0 30px 70px -35px rgba(11, 18, 32, 0.18);
   --shadow-soft: 0 12px 40px -20px rgba(11, 18, 32, 0.12);
 
@@ -98,12 +89,21 @@
   --scrollbar-thumb: rgba(15, 143, 126, 0.4);
   --scrollbar-thumb-hover: #f5b544;
   --scrollbar-thumb-active: #f5b544;
+
+  /* Section craft layer */
+  --edge-line: oklch(0.885 0.018 85);
+  --edge-border: 1px solid var(--edge-line);
+  --edge-highlight: oklch(1 0 0 / 0.75);
+  --edge-seam: oklch(0.24 0.02 150 / 0.07);
+  --shadow-lift: 0 40px 90px -45px oklch(0.24 0.02 150 / 0.5);
+  --grid-line: oklch(0.24 0.02 150 / 0.055);
+  --grid-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
 }
 
 .dark {
   /* AqarCode dark (default): Midnight background, Surface cards, Ice text */
-  --aq-border: #1f2a44;
-
   --background: #0b1220;
   --foreground: #e8ecf4;
   --card: #121b2e;
@@ -124,10 +124,6 @@
   --input: #1f2a44;
   --ring: #2dd4bf;
 
-  --sand: #121b2e;
-  --clay: #f5b544;
-  --ink: #e8ecf4;
-
   --shadow-estate: 0 30px 70px -35px rgba(0, 0, 0, 0.6);
   --shadow-soft: 0 12px 40px -20px rgba(0, 0, 0, 0.5);
 
@@ -136,6 +132,13 @@
   --scrollbar-thumb: rgba(45, 212, 191, 0.4);
   --scrollbar-thumb-active: #f5b544;
   --scrollbar-thumb-hover: #f5b544;
+
+  /* Section craft layer */
+  --edge-line: oklch(1 0 0 / 0.1);
+  --edge-highlight: oklch(1 0 0 / 0.07);
+  --edge-seam: oklch(1 0 0 / 0.12);
+  --shadow-lift: 0 40px 90px -45px oklch(0.04 0.02 150 / 0.85);
+  --grid-line: oklch(1 0 0 / 0.05);
 }
 
 html {
@@ -149,10 +152,6 @@ html:not(.dark) {
 html[lang="ar"] {
   --font-sans: "Cairo Variable", "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Cairo Variable", "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
-}
-
-html.dark {
-  color-scheme: dark;
 }
 
 /* Fallback tween (no View Transitions support): only the page shell animates,
@@ -276,6 +275,7 @@ html.dark {
   49% {
     opacity: 1;
   }
+
   50%,
   100% {
     opacity: 0;
@@ -347,8 +347,7 @@ html.dark {
 }
 
 /* Mirrors composited motion so the page never reads as "reversed" English. */
-[dir="rtl"] .wave-drift,
-[dir="rtl"] .wave-drift-slow {
+[dir="rtl"] .wave-drift {
   animation-direction: reverse;
 }
 
@@ -405,25 +404,12 @@ html.dark {
   }
 }
 
-/* Keep the About reveal on the image only so the outside card and outline stay visible. */
-.about-portrait {
-  clip-path: none !important;
-}
-
-.about-portrait .portrait-media {
-  clip-path: inset(0 0 100% 0 round var(--radius-4xl));
-  transition: clip-path 1.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.about-portrait[data-visible="true"] .portrait-media {
-  clip-path: inset(0 0 0 0 round var(--radius-4xl));
-}
-
 @keyframes float-soft {
   0%,
   100% {
     transform: translateY(0);
   }
+
   50% {
     transform: translateY(-10px);
   }
@@ -439,6 +425,7 @@ html.dark {
   from {
     transform: scale(1.12);
   }
+
   to {
     transform: scale(1);
   }
@@ -454,6 +441,7 @@ html.dark {
     opacity: 0;
     transform: translate3d(0, 18px, 0);
   }
+
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
@@ -502,6 +490,7 @@ html[lang="ar"] .hero-wordmark {
     opacity: 0;
     transform: translate3d(0, 14px, 0);
   }
+
   to {
     opacity: 1;
     transform: none;
@@ -519,14 +508,11 @@ html[lang="ar"] .hero-wordmark {
     transform: translateY(0);
     opacity: 0.55;
   }
+
   50% {
     transform: translateY(5px);
     opacity: 1;
   }
-}
-
-@utility hero-hint {
-  animation: hero-hint 2.4s ease-in-out infinite;
 }
 
 /* ---------- 404: a calm "lost compass" scene ---------- */
@@ -536,6 +522,7 @@ html[lang="ar"] .hero-wordmark {
   100% {
     transform: translate3d(0, 0, 0) rotate(-1.5deg);
   }
+
   50% {
     transform: translate3d(0, -14px, 0) rotate(1.5deg);
   }
@@ -641,12 +628,6 @@ html {
   background-color: var(--scrollbar-thumb-active);
 }
 
-/* Keyboard users still get a visible focus ring on scroll containers */
-.scroll-soft:focus-visible {
-  outline: 2px solid var(--color-ring);
-  outline-offset: 2px;
-}
-
 /* Compact bar on coarse-pointer / small screens where the OS overlays it */
 @media (max-width: 640px), (pointer: coarse) {
   :root {
@@ -655,21 +636,6 @@ html {
 
   ::-webkit-scrollbar-thumb {
     border-width: 2px;
-  }
-}
-
-/* Opt-in: slim scrollbar for inner panes */
-@utility scroll-soft {
-  overflow: auto;
-  overscroll-behavior: contain;
-
-  &::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: transparent;
   }
 }
 
@@ -683,38 +649,6 @@ html {
     height: 0;
     display: none;
   }
-}
-
-/* Opt-in: standard styled scrollbar (same look/size as the page scrollbar,
-   arrows hidden) — reusable on any scroll container without duplicating styles.
-   Width/color come from the global `*` rule, so this only toggles overflow. */
-@utility scrollbar {
-  overflow: auto;
-  overscroll-behavior: contain;
-}
-
-/* ============================================================
-   Section craft layer — layered edges, paper texture, motion
-   ============================================================ */
-
-:root {
-  --edge-line: oklch(0.885 0.018 85);
-  --edge-border: 1px solid var(--edge-line);
-  --edge-highlight: oklch(1 0 0 / 0.75);
-  --edge-seam: oklch(0.24 0.02 150 / 0.07);
-  --shadow-lift: 0 40px 90px -45px oklch(0.24 0.02 150 / 0.5);
-  --grid-line: oklch(0.24 0.02 150 / 0.055);
-  --grid-image:
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-}
-
-.dark {
-  --edge-line: oklch(1 0 0 / 0.1);
-  --edge-highlight: oklch(1 0 0 / 0.07);
-  --edge-seam: oklch(1 0 0 / 0.12);
-  --shadow-lift: 0 40px 90px -45px oklch(0.04 0.02 150 / 0.85);
-  --grid-line: oklch(1 0 0 / 0.05);
 }
 
 /* hairline / edge-t are now expressed inline via Tailwind:
@@ -761,28 +695,37 @@ html {
 @keyframes stack-panel-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    filter: blur(4px);
+    transform: translate3d(0, 10px, 0) scale(0.985);
   }
+
   to {
     opacity: 1;
+    filter: blur(0);
     transform: none;
   }
 }
+
 @keyframes stack-panel-out {
   from {
     opacity: 1;
+    filter: blur(0);
     transform: none;
   }
+
   to {
     opacity: 0;
-    transform: translateY(-6px);
+    filter: blur(4px);
+    transform: translate3d(0, -8px, 0) scale(0.985);
   }
 }
+
 @keyframes stack-item-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translate3d(0, 8px, 0) scale(0.97);
   }
+
   to {
     opacity: 1;
     transform: none;
@@ -790,7 +733,7 @@ html {
 }
 
 @utility stack-panel-in {
-  animation: stack-panel-in 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: stack-panel-in 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @utility stack-panel-out {
@@ -799,8 +742,8 @@ html {
 
 /* The stagger is one variable per item, so the order follows the DOM in either direction. */
 @utility stack-item {
-  animation: stack-item-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: calc(var(--stack-i, 0) * 22ms);
+  animation: stack-item-in 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--stack-i, 0) * 26ms);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -816,6 +759,7 @@ html {
   from {
     transform: translate3d(0, 0, 0);
   }
+
   to {
     transform: translate3d(-50%, 0, 0);
   }
@@ -825,22 +769,12 @@ html {
   animation: wave-drift 26s linear infinite;
 }
 
-@utility wave-drift-slow {
-  animation: wave-drift 34s linear infinite;
-}
-
-/* Soft vertical feather so the wave's top fades instead of cutting hard.
-   The bottom stays opaque so it meets the adjacent section cleanly. */
-@utility wave-mask {
-  -webkit-mask-image: linear-gradient(to bottom, transparent, black 38%, black);
-  mask-image: linear-gradient(to bottom, transparent, black 38%, black);
-}
-
 /* Diagonal light pass on primary CTAs */
 @keyframes sheen-pass {
   from {
     transform: translateX(-120%) skewX(-18deg);
   }
+
   to {
     transform: translateX(320%) skewX(-18deg);
   }
@@ -908,21 +842,27 @@ html {
 .reveal-stagger[data-visible="true"] > *:nth-child(1) {
   transition-delay: calc(var(--stagger, 90ms) * 0);
 }
+
 .reveal-stagger[data-visible="true"] > *:nth-child(2) {
   transition-delay: calc(var(--stagger, 90ms) * 1);
 }
+
 .reveal-stagger[data-visible="true"] > *:nth-child(3) {
   transition-delay: calc(var(--stagger, 90ms) * 2);
 }
+
 .reveal-stagger[data-visible="true"] > *:nth-child(4) {
   transition-delay: calc(var(--stagger, 90ms) * 3);
 }
+
 .reveal-stagger[data-visible="true"] > *:nth-child(5) {
   transition-delay: calc(var(--stagger, 90ms) * 4);
 }
+
 .reveal-stagger[data-visible="true"] > *:nth-child(6) {
   transition-delay: calc(var(--stagger, 90ms) * 5);
 }
+
 .reveal-stagger[data-visible="true"] > *:nth-child(n + 7) {
   transition-delay: calc(var(--stagger, 90ms) * 6);
 }
@@ -963,6 +903,7 @@ html {
   from {
     transform: scaleX(0);
   }
+
   to {
     transform: scaleX(1);
   }
@@ -973,31 +914,12 @@ html {
   transform: scaleX(0);
 }
 
-@keyframes parallax-drift {
-  from {
-    transform: translate3d(0, -4%, 0) scale(1.1);
-  }
-  to {
-    transform: translate3d(0, 4%, 0) scale(1.1);
-  }
-}
-
-@keyframes fade-in-view {
-  entry 0% {
-    opacity: 0;
-    transform: translate3d(0, 26px, 0);
-  }
-  entry 100% {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @keyframes consent-enter {
   from {
     opacity: 0;
     transform: translate3d(0, 12px, 0);
   }
+
   to {
     opacity: 1;
     transform: none;
@@ -1008,6 +930,7 @@ html {
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
@@ -1123,7 +1046,6 @@ html {
   .hero-media,
   .hero-word,
   .hero-in,
-  .hero-hint,
   .notfound-digits,
   .notfound-orbit,
   .notfound-ring,
@@ -1133,8 +1055,7 @@ html {
     transform: none !important;
   }
 
-  .wave-drift,
-  .wave-drift-slow {
+  .wave-drift {
     animation: none;
   }
 
@@ -1172,7 +1093,6 @@ html {
 
   .reveal,
   .reveal-img,
-  .about-portrait .portrait-media,
   .reveal-blur,
   .reveal-mask,
   .reveal-stagger > * {
@@ -1206,23 +1126,28 @@ html {
 .project-preview-image[data-selected] {
   opacity: 1;
 }
+
 @media (hover: hover) and (pointer: fine) {
   .project-preview-toggle:not(:focus-visible) {
     opacity: 0;
     pointer-events: none;
   }
+
   .project-preview-card:hover .project-preview-image,
   .project-preview-card:has(a:focus-visible) .project-preview-image {
     opacity: 1;
   }
+
   .project-preview-card:hover .project-preview-details,
   .project-preview-card:focus-within .project-preview-details {
     border-color: var(--color-accent);
   }
+
   .project-preview-card:hover .project-preview-details a {
     border-color: var(--color-accent);
   }
 }
+
 @media (prefers-reduced-motion: no-preference) {
   .project-preview-image {
     transition: opacity 320ms ease-out;
@@ -1272,4 +1197,30 @@ html {
   .flip-inner {
     transition: none;
   }
+
+  .marquee-track {
+    animation: none;
+  }
+}
+
+@keyframes marquee-loop {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: marquee-loop var(--marquee-duration, 36s) linear infinite;
+}
+
+.marquee-viewport:hover .marquee-track,
+.marquee-viewport:focus-within .marquee-track {
+  animation-play-state: paused;
 }

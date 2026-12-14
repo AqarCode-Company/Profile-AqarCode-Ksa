@@ -154,13 +154,13 @@ export function Storyboard() {
               <figure className="mt-7 overflow-hidden rounded-2xl border border-border bg-secondary/45">
                 <figcaption className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5">
                   <span className="flex items-center gap-2 font-mono text-[0.64rem] text-muted-foreground">
-                    <span
-                      aria-hidden="true"
-                      className="h-1.5 w-1.5 rounded-full bg-primary"
-                    />
+                    <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-primary" />
                     Story_Description.txt
                   </span>
-                  <span aria-hidden="true" className="font-mono text-[0.66rem] text-muted-foreground/60">
+                  <span
+                    aria-hidden="true"
+                    className="font-mono text-[0.66rem] text-muted-foreground/60"
+                  >
                     — ▢ ✕
                   </span>
                 </figcaption>

@@ -105,9 +105,9 @@ type Copy = {
 /** One group's items: the tag wall, then the practice marks. Items arrive in a short stagger. */
 function PanelBody({ group, copy }: { group: TechGroupModel; copy: Copy }) {
   return (
-    <>
+    <div className="flex h-full flex-col justify-between gap-6">
       {group.tools.length > 0 ? (
-        <>
+        <div>
           <p className="text-[0.68rem] tracking-[0.18em] text-muted-foreground uppercase rtl:tracking-normal">
             {copy.tools}
           </p>
@@ -118,28 +118,23 @@ function PanelBody({ group, copy }: { group: TechGroupModel; copy: Copy }) {
             {group.tools.map((tool, index) => (
               <li
                 key={tool}
-                className="stack-item inline-flex items-center gap-2 rounded-full border border-[var(--edge-line)] bg-background/50 px-3.5 py-2 text-sm transition-colors hover:border-primary/50 hover:text-primary"
+                className="stack-item inline-flex items-center gap-2 rounded-full border border-border bg-secondary/50 px-3.5 py-1.5 text-sm transition-[transform,border-color,background-color,color] duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:bg-secondary hover:text-primary"
                 style={{ "--stack-i": index } as React.CSSProperties}
               >
-                <span aria-hidden="true" className="size-1.5 rounded-full bg-primary/70" />
+                <span aria-hidden="true" className="size-1.5 rounded-full bg-primary/80" />
                 <bdi>{tool}</bdi>
               </li>
             ))}
           </ul>
-        </>
+        </div>
       ) : null}
 
       {group.practices.length > 0 ? (
-        <>
-          <p
-            className={cn(
-              "text-[0.68rem] tracking-[0.18em] text-muted-foreground uppercase rtl:tracking-normal",
-              group.tools.length ? "mt-8" : "mt-0",
-            )}
-          >
+        <div className={group.tools.length ? "border-t border-border/70 pt-6" : ""}>
+          <p className="text-[0.68rem] tracking-[0.18em] text-muted-foreground uppercase rtl:tracking-normal">
             {copy.otherSkills}
           </p>
-          <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
+          <ul className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
             {group.practices.map((practice, index) => {
               const Icon =
                 iconFor(practice.iconKey) ??
@@ -148,12 +143,12 @@ function PanelBody({ group, copy }: { group: TechGroupModel; copy: Copy }) {
               return (
                 <li
                   key={practice.name}
-                  className="stack-item flex items-center gap-3"
+                  className="stack-item group flex items-center gap-3"
                   style={{ "--stack-i": index } as React.CSSProperties}
                 >
                   <span
                     aria-hidden="true"
-                    className="grid size-11 shrink-0 place-items-center rounded-full border border-[var(--edge-line)] bg-background/60 text-primary"
+                    className="grid size-10 shrink-0 place-items-center rounded-full border border-border bg-secondary/60 text-primary transition-colors duration-200 group-hover:border-primary/50 group-hover:bg-primary/10"
                   >
                     <Icon className="size-4" />
                   </span>
@@ -162,13 +157,13 @@ function PanelBody({ group, copy }: { group: TechGroupModel; copy: Copy }) {
               );
             })}
           </ul>
-        </>
+        </div>
       ) : null}
 
       {!group.tools.length && !group.practices.length ? (
         <p className="text-sm leading-relaxed text-muted-foreground">{copy.emptyGroup}</p>
       ) : null}
-    </>
+    </div>
   );
 }
 
@@ -236,7 +231,7 @@ export function TechStack({ model }: { model: TechStackModel }) {
   };
 
   return (
-    <section id="stack" className="relative scroll-mt-24 px-4 py-16 sm:py-24">
+    <section id="stack" className="relative scroll-mt-24 px-4 py-14 sm:py-20">
       <div className="mx-auto max-w-6xl">
         <SectionHeader
           index={sectionIndex("stack")}
@@ -250,10 +245,10 @@ export function TechStack({ model }: { model: TechStackModel }) {
           lede={copy.lede}
         />
 
-        <div className="mt-10 grid gap-4 sm:mt-12 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:gap-5">
+        <div className="mt-8 grid items-stretch gap-4 sm:mt-10 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
           {/* Left: the selector. One group is open and the box travels to it. */}
-          <Reveal className="rounded-4xl bg-card p-4 edge-card sm:p-5">
-            <p className="px-3 pt-2 text-[0.68rem] tracking-[0.18em] text-muted-foreground uppercase rtl:tracking-normal">
+          <Reveal className="flex flex-col rounded-4xl bg-card p-5 edge-card sm:p-6">
+            <p className="px-2 text-[0.68rem] tracking-[0.18em] text-muted-foreground uppercase rtl:tracking-normal">
               {copy.whatIDo}
             </p>
             <div
@@ -266,8 +261,11 @@ export function TechStack({ model }: { model: TechStackModel }) {
             >
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 rounded-3xl border border-primary/45 bg-primary/[0.07] transition-[top,height] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
-                style={{ top: indicator.top, height: indicator.height }}
+                className="pointer-events-none absolute inset-x-0 top-0 rounded-3xl border border-primary/45 bg-primary/[0.08] shadow-[inset_0_1px_0_color-mix(in_oklab,var(--color-primary)_18%,transparent)] transition-[transform,height] duration-350 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform motion-reduce:transition-none"
+                style={{
+                  height: indicator.height,
+                  transform: `translate3d(0, ${indicator.top}px, 0)`,
+                }}
               />
               {model.groups.map((item, index) => {
                 const selected = index === active;
@@ -286,8 +284,8 @@ export function TechStack({ model }: { model: TechStackModel }) {
                     tabIndex={selected ? 0 : -1}
                     onClick={() => select(index)}
                     className={cn(
-                      "focus-visible:ring-primary/60 relative flex w-full items-start gap-4 rounded-3xl border border-transparent px-3 py-3.5 text-start outline-none transition-colors focus-visible:ring-2 sm:px-4",
-                      selected ? "" : "hover:bg-background/50",
+                      "focus-visible:ring-ring relative flex w-full items-start gap-3.5 rounded-3xl border border-transparent px-3 py-3 text-start outline-none transition-colors duration-200 focus-visible:ring-2",
+                      selected ? "" : "hover:bg-secondary/45",
                     )}
                   >
                     <span
@@ -295,8 +293,8 @@ export function TechStack({ model }: { model: TechStackModel }) {
                       className={cn(
                         "mt-0.5 grid size-10 shrink-0 place-items-center rounded-2xl border transition-colors duration-300",
                         selected
-                          ? "border-primary/40 bg-primary/10 text-primary"
-                          : "border-[var(--edge-line)] bg-background/60 text-primary/80",
+                          ? "border-primary/45 bg-primary/12 text-primary"
+                          : "border-border bg-secondary/60 text-primary/80",
                       )}
                     >
                       <Icon className="size-4" />
@@ -304,8 +302,8 @@ export function TechStack({ model }: { model: TechStackModel }) {
                     <span className="min-w-0">
                       <span
                         className={cn(
-                          "block text-[1.02rem] leading-snug transition-colors duration-300",
-                          selected ? "font-medium" : "text-foreground/80",
+                          "block text-[1rem] leading-snug transition-colors duration-300",
+                          selected ? "font-medium text-foreground" : "text-foreground/80",
                         )}
                       >
                         {item.title}
@@ -322,7 +320,7 @@ export function TechStack({ model }: { model: TechStackModel }) {
 
           {/* Right: only the open group's items, swapping with a lift and a stagger. */}
           <Reveal
-            className="relative overflow-hidden rounded-4xl bg-card p-6 edge-card sm:p-8"
+            className="relative flex flex-col overflow-hidden rounded-4xl bg-card p-5 edge-card sm:p-6"
             delay={80}
           >
             <span
@@ -334,7 +332,7 @@ export function TechStack({ model }: { model: TechStackModel }) {
               id={`stack-panel-${active}`}
               aria-labelledby={`stack-tab-${active}`}
               tabIndex={0}
-              className="relative outline-none"
+              className="relative flex-1 outline-none"
             >
               {leaving ? (
                 <div
