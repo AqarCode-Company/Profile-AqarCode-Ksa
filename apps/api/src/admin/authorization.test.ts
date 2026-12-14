@@ -6,6 +6,7 @@ import { AdminResourcesController } from "./admin-resources.controller";
 import type { AuthService } from "./auth.service";
 import { PERMISSIONS } from "./permissions";
 import type { StoryChaptersService } from "./story-chapters.service";
+import type { TechGroupsService } from "./tech-groups.service";
 
 /**
  * Every mutation on the admin controller, and the permission the product rules say it needs.
@@ -33,7 +34,7 @@ const mutations = [
 const SENTINEL = "reached the resource layer";
 
 /** Any access to the database or to a use case proves the request got past authorization. */
-function forbiddenPrisma(): PrismaService {
+function forbidden<T>(): T {
   return new Proxy(
     {},
     {
@@ -41,18 +42,7 @@ function forbiddenPrisma(): PrismaService {
         throw new Error(SENTINEL);
       },
     },
-  ) as PrismaService;
-}
-
-function forbiddenChapters(): StoryChaptersService {
-  return new Proxy(
-    {},
-    {
-      get() {
-        throw new Error(SENTINEL);
-      },
-    },
-  ) as StoryChaptersService;
+  ) as T;
 }
 
 function authFor(sessions: Record<string, { id: string; role: AdminRole }>): AuthService {
@@ -106,7 +96,12 @@ async function attempt(route: string, token: string) {
   let reached = false;
   try {
     await call(
-      new AdminResourcesController(auth, forbiddenPrisma(), forbiddenChapters()),
+      new AdminResourcesController(
+        auth,
+        forbidden<PrismaService>(),
+        forbidden<StoryChaptersService>(),
+        forbidden<TechGroupsService>(),
+      ),
       token ? `Bearer ${token}` : "",
       res,
     );

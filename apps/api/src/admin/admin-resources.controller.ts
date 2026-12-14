@@ -23,7 +23,6 @@ import type { Response } from "express";
 
 import { parsePageQuery } from "../pagination/page-query";
 import { PrismaService } from "../prisma/prisma.service";
-import { parseTechGroup, parseTechGroupPatch } from "../tech/tech-input";
 import {
   parseAdminUserInput,
   parseAdminUserPatch,
@@ -42,6 +41,7 @@ import {
 } from "./admin-shapes";
 import { AuthService, hashPassword } from "./auth.service";
 import { StoryChaptersService } from "./story-chapters.service";
+import { TechGroupsService } from "./tech-groups.service";
 import { bearer } from "./bearer";
 import { can, type Permission } from "./permissions";
 
@@ -63,6 +63,7 @@ export class AdminResourcesController {
     private readonly auth: AuthService,
     private readonly prisma: PrismaService,
     private readonly chapters: StoryChaptersService,
+    private readonly tech: TechGroupsService,
   ) {}
 
   /** The signed-in admin, or the failure that answers the request. */
@@ -633,10 +634,7 @@ export class AdminResourcesController {
     const actor = await this.actor(header, res);
     if (AdminResourcesController.isFailure(actor)) return actor;
 
-    const rows = await this.prisma.techGroup.findMany({
-      orderBy: [{ sortOrder: "asc" }, { titleEn: "asc" }],
-      include: { items: { orderBy: [{ sortOrder: "asc" }, { name: "asc" }] } },
-    });
+    const rows = await this.tech.list();
     return { ok: true, groups: rows.map(toAdminTechGroup) };
   }
 
@@ -650,42 +648,12 @@ export class AdminResourcesController {
     const actor = await this.actor(header, res, "project:update");
     if (AdminResourcesController.isFailure(actor)) return actor;
 
-    const parsed = parseTechGroup(body);
-    if (!parsed.ok) {
-      res.status(400);
-      return { ok: false, error: parsed.error };
+    const result = await this.tech.create(actor, body);
+    if (!result.ok) {
+      res.status(result.status);
+      return { ok: false, error: result.error };
     }
-
-    const input = parsed.value;
-    const row = await this.prisma.techGroup.create({
-      data: {
-        titleAr: input.titleAr,
-        titleEn: input.titleEn,
-        descriptionAr: input.descriptionAr,
-        descriptionEn: input.descriptionEn,
-        sortOrder: input.sortOrder,
-        items: {
-          create: input.items.map((item, index) => ({
-            name: item.name,
-            nameAr: item.nameAr,
-            iconKey: item.iconKey,
-            isOther: item.isOther,
-            sortOrder: index,
-          })),
-        },
-      },
-      include: { items: { orderBy: [{ sortOrder: "asc" }, { name: "asc" }] } },
-    });
-
-    await this.auth.recordAudit({
-      adminUserId: actor.id,
-      action: "tech.create",
-      entity: "TechGroup",
-      entityId: row.id,
-      detail: { title: row.titleEn, items: row.items.length },
-    });
-
-    return { ok: true, group: toAdminTechGroup(row) };
+    return { ok: true, group: toAdminTechGroup(result.value) };
   }
 
   @Patch("tech-groups/:id")
@@ -698,59 +666,12 @@ export class AdminResourcesController {
     const actor = await this.actor(header, res, "project:update");
     if (AdminResourcesController.isFailure(actor)) return actor;
 
-    const parsed = parseTechGroupPatch(body);
-    if (!parsed.ok) {
-      res.status(400);
-      return { ok: false, error: parsed.error };
+    const result = await this.tech.update(actor, id, body);
+    if (!result.ok) {
+      res.status(result.status);
+      return { ok: false, error: result.error };
     }
-
-    const existing = await this.prisma.techGroup.findUnique({ where: { id } });
-    if (!existing) {
-      res.status(404);
-      return { ok: false, error: "not_found" };
-    }
-
-    const patch = parsed.value;
-    const data: Prisma.TechGroupUpdateInput = {};
-    if (patch.titleAr !== undefined) data.titleAr = patch.titleAr;
-    if (patch.titleEn !== undefined) data.titleEn = patch.titleEn;
-    if (patch.descriptionAr !== undefined) data.descriptionAr = patch.descriptionAr;
-    if (patch.descriptionEn !== undefined) data.descriptionEn = patch.descriptionEn;
-    if (patch.sortOrder !== undefined) data.sortOrder = patch.sortOrder;
-
-    await this.prisma.$transaction(async (tx) => {
-      await tx.techGroup.update({ where: { id }, data });
-      if (patch.items !== undefined) {
-        await tx.techItem.deleteMany({ where: { groupId: id } });
-        if (patch.items.length > 0) {
-          await tx.techItem.createMany({
-            data: patch.items.map((item, index) => ({
-              groupId: id,
-              name: item.name,
-              nameAr: item.nameAr,
-              iconKey: item.iconKey,
-              isOther: item.isOther,
-              sortOrder: index,
-            })),
-          });
-        }
-      }
-    });
-
-    const row = await this.prisma.techGroup.findUniqueOrThrow({
-      where: { id },
-      include: { items: { orderBy: [{ sortOrder: "asc" }, { name: "asc" }] } },
-    });
-
-    await this.auth.recordAudit({
-      adminUserId: actor.id,
-      action: "tech.update",
-      entity: "TechGroup",
-      entityId: id,
-      detail: { fields: Object.keys(patch) },
-    });
-
-    return { ok: true, group: toAdminTechGroup(row) };
+    return { ok: true, group: toAdminTechGroup(result.value) };
   }
 
   @Delete("tech-groups/:id")
@@ -762,21 +683,11 @@ export class AdminResourcesController {
     const actor = await this.actor(header, res, "project:delete");
     if (AdminResourcesController.isFailure(actor)) return actor;
 
-    const existing = await this.prisma.techGroup.findUnique({ where: { id } });
-    if (!existing) {
-      res.status(404);
-      return { ok: false, error: "not_found" };
+    const result = await this.tech.remove(actor, id);
+    if (!result.ok) {
+      res.status(result.status);
+      return { ok: false, error: result.error };
     }
-
-    await this.prisma.techGroup.delete({ where: { id } });
-    await this.auth.recordAudit({
-      adminUserId: actor.id,
-      action: "tech.delete",
-      entity: "TechGroup",
-      entityId: id,
-      detail: { title: existing.titleEn },
-    });
-
     return { ok: true };
   }
 
