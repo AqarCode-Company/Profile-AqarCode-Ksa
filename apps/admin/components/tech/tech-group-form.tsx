@@ -20,7 +20,7 @@ import { TechItemsEditor } from "./items-editor";
 const initialState: TechFormState = {};
 
 /** One stack group: the bilingual title and line, the order, and the technologies in it. */
-export function TechGroupForm({ group }: { readonly group?: AdminTechGroup }) {
+export function TechGroupForm({ group, canDelete = false }: { readonly group?: AdminTechGroup; readonly canDelete?: boolean }) {
   const action = group ? updateTechGroupAction.bind(null, group.id) : createTechGroupAction;
   const [state, formAction] = useActionState(action, initialState);
 
@@ -30,7 +30,7 @@ export function TechGroupForm({ group }: { readonly group?: AdminTechGroup }) {
         title={group ? group.titleAr : "مجموعة جديدة"}
         description={group ? `${group.items.length} تقنية` : "أضف مجموعة زي: هندسة الباك إند."}
         action={
-          group ? (
+          group && canDelete ? (
             <form action={deleteTechGroupAction.bind(null, group.id)}>
               <ConfirmSubmit
                 message={`تحذف مجموعة "${group.titleAr}" وكل تقنياتها؟`}
