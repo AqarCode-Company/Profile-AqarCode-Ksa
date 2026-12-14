@@ -3,16 +3,11 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/page-header";
 import { ServiceForm, type ServiceRecord } from "@/components/services/service-form";
 import { apiFetch, sessionToken } from "@/lib/api";
+import { createContentPreviewHref } from "@/lib/content-preview";
 import { requireAdmin } from "@/lib/session";
 
 export const metadata: Metadata = { title: "الخدمات" };
 export const dynamic = "force-dynamic";
-
-/** Where a preview opens: the public page, with the draft flag the site honours for a session. */
-function previewHref(id: string): string {
-  const base = (process.env["SITE_BASE_URL"] ?? "http://127.0.0.1:3001").replace(/\/+$/, "");
-  return `${base}/ar/services?preview=${id}`;
-}
 
 export default async function ServicesPage() {
   await requireAdmin();
@@ -40,8 +35,15 @@ export default async function ServicesPage() {
       ) : null}
 
       <div className="grid gap-4">
-        {services.map((service) => (
-          <ServiceForm key={service.id} record={service} previewHref={previewHref(service.id)} />
+        {(
+          await Promise.all(
+            services.map(async (service) => ({
+              service,
+              previewHref: await createContentPreviewHref("SERVICE", service.id),
+            })),
+          )
+        ).map(({ service, previewHref }) => (
+          <ServiceForm key={service.id} record={service} previewHref={previewHref ?? undefined} />
         ))}
       </div>
     </div>
