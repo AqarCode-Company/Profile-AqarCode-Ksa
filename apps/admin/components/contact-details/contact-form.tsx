@@ -44,7 +44,10 @@ function blockersFor(record: ContactDetailsRecord): string[] {
   return blocker ? [labels[blocker] ?? "البيانات ناقصة"] : [];
 }
 
-export function ContactDetailsForm({ record, previewHref }: {
+export function ContactDetailsForm({
+  record,
+  previewHref,
+}: {
   record: ContactDetailsRecord;
   previewHref?: string | undefined;
 }) {
