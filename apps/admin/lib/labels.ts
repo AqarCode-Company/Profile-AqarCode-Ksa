@@ -107,6 +107,17 @@ const errors: Record<string, string> = {
   last_owner: "لازم يفضل مالك واحد على الأقل.",
   self_delete: "مش هتقدر تحذف حسابك إنت.",
   self_demote: "مش هتقدر تغيّر صلاحيتك إنت.",
+  owner_approval_required:
+    "الأسعار دي مش معتمدة من المالك. المالك بس اللي ينشر تغيير سعر، وأي تعديل سعر على خطة منشورة بيشيلها من الموقع.",
+  availability_required: "سطر الرد مطلوب بالعربي والإنجليزي.",
+  phone_invalid: "رقم التليفون لازم يكون فيه سبع أرقام على الأقل.",
+  phone_link_invalid: "لينك التليفون لازم يبدأ بـ tel: وبعده الرقم.",
+  whatsapp_link_invalid: "لينك واتساب لازم يكون عنوان https كامل.",
+  linkedin_link_invalid: "لينك لينكدإن لازم يكون عنوان https كامل.",
+  github_link_invalid: "لينك جيتهب لازم يكون عنوان https كامل.",
+  price_invalid: "السعر لازم يكون رقم صحيح غير سالب.",
+  features_required: "قائمة اللي بتشمله الخطة مطلوبة بالعربي والإنجليزي.",
+  price_required: "الأسعار التلاتة لازم تكون أكبر من صفر.",
 };
 
 export function errorLabel(code: string | null | undefined): string {
