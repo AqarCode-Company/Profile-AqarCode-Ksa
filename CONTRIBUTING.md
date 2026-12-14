@@ -39,6 +39,15 @@ were reconciled and how.
 - Run `bun run format` before committing; see
   [`docs/development/CODING-STANDARDS.md`](docs/development/CODING-STANDARDS.md).
 
+## Copy and languages
+
+- Marketing copy is written by the team in both Arabic and English, in the same change. The
+  owner reviews and owns prices and legal terms only.
+- Static copy lives in `apps/web-next/src/i18n/dictionaries`; project, storyboard and technology
+  content lives in the database and is edited in the dashboard. Never the same field in both.
+- Read [`docs/content/COPY-GOVERNANCE.md`](docs/content/COPY-GOVERNANCE.md) before changing
+  user-facing words.
+
 ## Tests and docs
 
 - Add a Bun unit test for new pure logic.
