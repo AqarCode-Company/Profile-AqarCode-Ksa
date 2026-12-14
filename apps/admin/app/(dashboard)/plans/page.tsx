@@ -47,13 +47,20 @@ export default async function PlansPage() {
       ) : null}
 
       <div className="grid gap-4">
-        {PLAN_IDS.map((id) => {
+        {(
+          await Promise.all(
+            PLAN_IDS.map(async (id) => ({
+              id,
+              previewHref: await createContentPreviewHref("PLAN", id),
+            })),
+          )
+        ).map(({ id, previewHref }) => {
           const record = byId.get(id);
           return (
             <PlanForm
               key={id}
               role={admin.role}
-              previewHref={previewHref(id)}
+              previewHref={previewHref ?? undefined}
               record={
                 record ?? {
                   id,
