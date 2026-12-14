@@ -35,6 +35,7 @@ import {
 import {
   categoryFromSlug,
   toAdminMessage,
+  toAdminProjectList,
   toAdminProject,
   toAdminStoryChapter,
   toAdminTechGroup,
@@ -234,9 +235,29 @@ export class AdminResourcesController {
         ] as Prisma.ProjectOrderByWithRelationInput[],
         skip: parsed.value.skip,
         take: parsed.value.take,
-        include: {
-          components: { orderBy: { sortOrder: "asc" } },
-          relationsOut: { include: { target: true }, orderBy: { sortOrder: "asc" } },
+        // The list renders the row and its state only: no components, no relations, and an
+        // explicit select so a column added later does not travel to the dashboard unasked.
+        select: {
+          id: true,
+          slug: true,
+          titleEn: true,
+          titleAr: true,
+          summaryEn: true,
+          summaryAr: true,
+          descriptionEn: true,
+          descriptionAr: true,
+          category: true,
+          stack: true,
+          coverImage: true,
+          demoUrl: true,
+          repoUrl: true,
+          featured: true,
+          sortOrder: true,
+          status: true,
+          version: true,
+          secondaryImage: true,
+          createdAt: true,
+          updatedAt: true,
         },
       }),
       this.prisma.project.count({ where }),
@@ -244,7 +265,7 @@ export class AdminResourcesController {
 
     return {
       ok: true,
-      projects: rows.map(toAdminProject),
+      projects: rows.map(toAdminProjectList),
       page: parsed.value.page,
       pageSize: parsed.value.pageSize,
       total,

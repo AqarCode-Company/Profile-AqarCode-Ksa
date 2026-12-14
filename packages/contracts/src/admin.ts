@@ -39,6 +39,12 @@ export interface AdminProjectRelation {
   readonly labelEn: string | null;
 }
 
+/**
+ * A project as the list screen needs it: the row and its state, without the components and
+ * related entries the edit screen loads for one project at a time.
+ */
+export type AdminProjectListRow = Omit<AdminProject, "components" | "related">;
+
 export interface AdminProject {
   readonly id: string;
   readonly slug: string;

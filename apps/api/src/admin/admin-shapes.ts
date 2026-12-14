@@ -1,6 +1,7 @@
 import type {
   AdminMessage,
   AdminProject,
+  AdminProjectListRow,
   AdminProjectStatus,
   AdminStoryChapter,
   AdminTechGroup,
@@ -44,6 +45,15 @@ export type ProjectWithParts = Prisma.ProjectGetPayload<{
 /** Dates travel as ISO strings: JSON has no date type and the client formats locally. */
 function iso(value: Date): string {
   return value.toISOString();
+}
+
+/** The list projection: the same fields minus the parts the list does not render. */
+export function toAdminProjectList(
+  row: Omit<ProjectWithParts, "components" | "relationsOut">,
+): AdminProjectListRow {
+  const full = toAdminProject({ ...row, components: [], relationsOut: [] });
+  const { components: _components, related: _related, ...rest } = full;
+  return rest;
 }
 
 export function toAdminProject(row: ProjectWithParts): AdminProject {

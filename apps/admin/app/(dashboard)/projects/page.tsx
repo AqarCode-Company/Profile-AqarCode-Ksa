@@ -1,4 +1,4 @@
-import type { AdminProject } from "@ms-realestate/contracts";
+import type { AdminProjectListRow } from "@ms-realestate/contracts";
 import { Building2, Plus, Search } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -73,7 +73,7 @@ export default async function ProjectsPage({
 
   const result = await apiFetch<{
     ok: boolean;
-    projects: readonly AdminProject[];
+    projects: readonly AdminProjectListRow[];
     page: number;
     pageSize: number;
     total: number;
