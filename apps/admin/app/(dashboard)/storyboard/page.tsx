@@ -49,7 +49,11 @@ export default async function StoryboardPage() {
 
       <div className="grid gap-4 xl:grid-cols-2">
         {chapters.map((chapter) => (
-          <ChapterForm key={chapter.id} chapter={chapter} canDelete={can(admin.role, "project:delete")} />
+          <ChapterForm
+            key={chapter.id}
+            chapter={chapter}
+            canDelete={can(admin.role, "project:delete")}
+          />
         ))}
         <ChapterForm />
       </div>

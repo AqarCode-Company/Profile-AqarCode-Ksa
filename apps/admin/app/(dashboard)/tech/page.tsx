@@ -49,7 +49,11 @@ export default async function TechPage() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         {groups.map((group) => (
-          <TechGroupForm key={group.id} group={group} canDelete={can(admin.role, "project:delete")} />
+          <TechGroupForm
+            key={group.id}
+            group={group}
+            canDelete={can(admin.role, "project:delete")}
+          />
         ))}
         <TechGroupForm />
       </div>
