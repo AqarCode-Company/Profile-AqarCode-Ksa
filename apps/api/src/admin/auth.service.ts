@@ -5,6 +5,7 @@ import { hash, verify } from "@node-rs/argon2";
 import type { AdminUser, Prisma } from "@prisma/client";
 import { ADMIN_SESSION_TTL_DAYS } from "@ms-realestate/contracts";
 
+import { currentRequestContext } from "../observability/request-context";
 import { PrismaService } from "../prisma/prisma.service";
 
 /** The dashboard cookie's life, from the contracts package: the token must not outlive it. */
@@ -147,11 +148,36 @@ export type AuditInput = {
 };
 
 function auditData(input: AuditInput): Prisma.AuditLogUncheckedCreateInput {
+  const detail = auditDetail(input.detail);
   return {
     adminUserId: input.adminUserId,
     action: input.action,
     entity: input.entity,
     entityId: input.entityId ?? null,
-    ...(input.detail ? { detail: input.detail } : {}),
+    ...(detail ? { detail } : {}),
+  };
+}
+
+/**
+ * The caller's `detail`, plus where the request came from. Every mutation records its actor
+ * today but not its origin; the client address is the same fact for every row, so it is added
+ * here once rather than passed down through six service signatures. A caller that sets `ip`
+ * itself keeps its own value.
+ */
+function auditDetail(
+  detail: Prisma.InputJsonValue | null | undefined,
+): Prisma.InputJsonValue | null {
+  const context = currentRequestContext();
+  if (!context) return detail ?? null;
+
+  const base =
+    detail && typeof detail === "object" && !Array.isArray(detail)
+      ? (detail as Record<string, Prisma.InputJsonValue>)
+      : {};
+
+  return {
+    ...base,
+    ip: base["ip"] ?? context.ip,
+    userAgent: base["userAgent"] ?? context.userAgent,
   };
 }

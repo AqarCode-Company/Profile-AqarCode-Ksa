@@ -66,11 +66,7 @@ export class AdminController {
         action: "admin.login_failed",
         entity: "AdminUser",
         entityId: admin?.id ?? email,
-        detail: {
-          email,
-          reason: admin ? "wrong_password" : "unknown_email",
-          ip: req.ip ?? null,
-        },
+        detail: { email, reason: admin ? "wrong_password" : "unknown_email" },
       });
       res.status(401);
       return { ok: false, error: "invalid_credentials" };
@@ -90,7 +86,6 @@ export class AdminController {
       action: "admin.login",
       entity: "AdminUser",
       entityId: admin.id,
-      detail: { ip: req.ip ?? null },
     });
 
     return {
