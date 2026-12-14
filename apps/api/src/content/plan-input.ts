@@ -6,9 +6,8 @@
  * publish rule is what refuses a plan that would go live without a price.
  */
 
-export const PLAN_IDS = ["starter", "mid", "expanded", "custom"] as const;
-
-export type PlanId = (typeof PLAN_IDS)[number];
+export { PLAN_IDS, isPlanId } from "@ms-realestate/contracts";
+export type { PlanId } from "@ms-realestate/contracts";
 
 export const PLAN_LIMITS = {
   name: 80,
@@ -36,10 +35,6 @@ export type PlanParse =
   { readonly ok: true; readonly value: PlanDraft } | { readonly ok: false; readonly error: string };
 
 const text = (raw: unknown): string => (typeof raw === "string" ? raw.trim() : "");
-
-export function isPlanId(value: string): value is PlanId {
-  return (PLAN_IDS as readonly string[]).includes(value);
-}
 
 /** Whole units of currency: a price with a fraction of a pound in it is a mistake, not a price. */
 function price(raw: unknown): number {

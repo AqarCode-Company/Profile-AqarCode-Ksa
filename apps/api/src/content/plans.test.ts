@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { parsePlanDraft } from "./plan-input";
-import { planPublishBlockers, planSaveWithdrawal, priceSnapshot } from "./plans.service";
+import { planPublishBlockers, planSaveWithdrawal, priceSnapshot } from "@ms-realestate/contracts";
 
 const complete = {
   nameEn: "Starter",
