@@ -6,6 +6,7 @@ const localized = {
     includes: "What you get",
     forWhom: "Who it is for",
     process: "How it runs",
+    details: "Service details",
     cta: "Talk about this service",
     rows: [
       [
@@ -132,6 +133,7 @@ const localized = {
     includes: "اللي بتاخده",
     forWhom: "لمن",
     process: "إزاي بيتم",
+    details: "تفاصيل الخدمة",
     cta: "ناقش هذه الخدمة",
     rows: [
       [
@@ -256,10 +258,46 @@ const localized = {
     includes: string;
     forWhom: string;
     process: string;
+    details: string;
     cta: string;
     rows: readonly (readonly [string, string, readonly string[]])[];
     answers: readonly (readonly [string, readonly string[]])[];
   }
 >;
+
+export const serviceIds = [
+  "business-websites",
+  "property-search",
+  "booking-hospitality",
+  "brokerage-operations",
+  "dashboards-smart-buildings",
+  "performance-rescue",
+  "fractional-technical-leadership",
+] as const;
+
+export type ServiceEntry = {
+  readonly id: string;
+  readonly title: string;
+  readonly description: string;
+  readonly audience: string;
+  readonly process: readonly string[];
+  readonly deliverables: readonly string[];
+};
+
+/** One complete localized entry, shared by the server-rendered page and its JSON-LD. */
+export function getServiceEntries(locale: Locale): readonly ServiceEntry[] {
+  const copy = localized[locale];
+  return copy.rows.map(([title, description, deliverables], index) => {
+    const [audience, process] = copy.answers[index] ?? ["", []];
+    return {
+      id: serviceIds[index] ?? "service-" + String(index + 1),
+      title,
+      description,
+      audience,
+      process,
+      deliverables,
+    };
+  });
+}
 
 export const getServiceCatalog = (locale: Locale) => localized[locale];

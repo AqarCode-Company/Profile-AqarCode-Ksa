@@ -144,3 +144,30 @@ export function serviceJsonLd(
     },
   };
 }
+
+/** Services actually listed on /services, using the same names and summaries visitors see. */
+export function serviceOfferingsJsonLd(
+  locale: Locale,
+  services: readonly {
+    readonly id: string;
+    readonly name: string;
+    readonly description: string;
+  }[],
+): JsonLdNode[] {
+  const pageUrl = routeUrl(locale, "/services");
+
+  return services.map((service) => {
+    const fragment = encodeURIComponent(service.id);
+    return {
+      "@context": "https://schema.org",
+      "@type": "Service",
+      "@id": pageUrl + "#service-" + fragment,
+      name: service.name,
+      description: service.description,
+      serviceType: service.name,
+      url: pageUrl + "#" + fragment,
+      inLanguage: intlLocales[locale],
+      provider: { "@id": siteConfig.url + "/#organization" },
+    };
+  });
+}
