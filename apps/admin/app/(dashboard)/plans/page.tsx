@@ -10,11 +10,6 @@ import { createContentPreviewHref } from "@/lib/content-preview";
 export const metadata: Metadata = { title: "الخطط" };
 export const dynamic = "force-dynamic";
 
-/** Where a plan's preview opens: the site's own plan page. */
-function previewHref(id: string): string {
-  const base = (process.env["SITE_BASE_URL"] ?? "http://127.0.0.1:3001").replace(/\/+$/, "");
-  return `${base}/ar/pricing/${id}`;
-}
 
 const label: Record<string, string> = {
   starter: "Starter",
