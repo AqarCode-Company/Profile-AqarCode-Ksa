@@ -262,3 +262,38 @@ model ServiceCopy {
 
   @@index([status, sortOrder])
 }
+
+/// One plan in the pricing table, edited in the dashboard.
+///
+/// Prices are money, so they are the one field the CMS will not let an editor publish on their
+/// own: `approvedPrices` records the triplet an owner last approved, and a publish whose prices
+/// differ from that snapshot is refused unless the publisher is an owner. Currency is fixed per
+/// market on the site, so the three figures are the whole price.
+model PlanCopy {
+  /// The plan id from the site (`starter`, `mid`, `expanded`, `custom`).
+  id             String        @id
+  status         ContentStatus @default(DRAFT)
+  nameEn         String
+  nameAr         String
+  descriptionEn  String
+  descriptionAr  String
+  /// One included item per line.
+  featuresEn     String
+  featuresAr     String
+  /// Business days, as text: "5-7" or "from 25".
+  deliveryEn     String
+  deliveryAr     String
+  priceEgp       Int           @default(0)
+  priceSar       Int           @default(0)
+  priceUsd       Int           @default(0)
+  /// The prices an owner last approved, as `egp,sar,usd`. Null until an owner publishes once.
+  approvedPrices String?
+  approvedAt     DateTime?
+  approvedById   String?
+  sortOrder      Int           @default(0)
+  publishedAt    DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([status, sortOrder])
+}
