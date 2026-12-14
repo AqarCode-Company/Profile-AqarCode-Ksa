@@ -81,6 +81,6 @@ Bing documents [sitemaps](https://www.bing.com/webmasters/help/sitemaps-3b5cf6ed
 
 ## Evidence log
 
-| Date (UTC) | Canonical host | Search Console | Bing | Representative URLs / findings | Owner |
-| --- | --- | --- | --- | --- | --- |
-| Pending | Pending domain-owner confirmation | Not verified | Not verified | Live deployment checks not yet recorded | Pending |
+| Date (UTC) | Canonical host                    | Search Console | Bing         | Representative URLs / findings          | Owner   |
+| ---------- | --------------------------------- | -------------- | ------------ | --------------------------------------- | ------- |
+| Pending    | Pending domain-owner confirmation | Not verified   | Not verified | Live deployment checks not yet recorded | Pending |
