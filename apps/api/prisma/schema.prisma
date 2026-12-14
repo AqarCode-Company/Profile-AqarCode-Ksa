@@ -161,6 +161,7 @@ model AdminUser {
   updatedAt    DateTime       @updatedAt
   sessions     AdminSession[]
   auditLogs    AuditLog[]
+  contentPreviewTokens ContentPreviewToken[]
 }
 
 /// Sessions are rows, not just signed cookies, so signing out everywhere is one delete
@@ -231,6 +232,12 @@ model TechItem {
 enum ContentStatus {
   DRAFT
   PUBLISHED
+}
+
+enum ContentPreviewType {
+  SERVICE
+  PLAN
+  CONTACT_DETAILS
 }
 
 /// One service in the public catalogue, edited in the dashboard.
@@ -314,4 +321,22 @@ model ContactDetail {
   publishedAt    DateTime?
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
+}
+
+
+/// One-time preview URL exchanged for a short-lived site cookie.
+model ContentPreviewToken {
+  id               String             @id @default(cuid())
+  tokenHash        String             @unique
+  sessionTokenHash String?            @unique
+  contentType      ContentPreviewType
+  contentId        String
+  adminUserId      String
+  adminUser        AdminUser          @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  expiresAt        DateTime
+  redeemedAt       DateTime?
+  createdAt        DateTime           @default(now())
+
+  @@index([expiresAt])
+  @@index([contentType, contentId])
 }
