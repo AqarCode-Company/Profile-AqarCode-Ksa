@@ -158,7 +158,9 @@ export function StickyDeck<T>({
         <div
           key={itemKey(item)}
           className="deck-layer"
-          style={{ top: `calc(var(--deck-top, 88px) + ${index * STICKY_STEP}px - var(--deck-overflow, 0px))` }}
+          style={{
+            top: `calc(var(--deck-top, 88px) + ${index * STICKY_STEP}px - var(--deck-overflow, 0px))`,
+          }}
         >
           {renderPanel(item, index, items.length)}
           {/* Scroll length so this card is read before the next one covers it. The last
