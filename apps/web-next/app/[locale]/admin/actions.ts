@@ -132,6 +132,8 @@ export async function updateProject(
   }
 
   const status = text("status") === "PUBLISHED" ? "PUBLISHED" : "DRAFT";
+  // The badge the logo strip shows on hover. Empty means v1, which is also the column default.
+  const version = text("version").slice(0, 12) || "v1";
   const sortOrderRaw = Number(text("sortOrder"));
   const sortOrder = Number.isFinite(sortOrderRaw) ? Math.trunc(sortOrderRaw) : 0;
   const featured = formData.get("featured") === "on";
@@ -151,6 +153,7 @@ export async function updateProject(
       status,
       sortOrder,
       featured,
+      version,
     },
   });
 
@@ -159,7 +162,7 @@ export async function updateProject(
     action: "update",
     entity: "Project",
     entityId: slug,
-    detail: { status, sortOrder, featured },
+    detail: { status, sortOrder, featured, version },
   });
 
   revalidatePath(`/${locale}/admin/projects`);
