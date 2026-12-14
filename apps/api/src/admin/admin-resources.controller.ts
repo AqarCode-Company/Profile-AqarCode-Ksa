@@ -15,6 +15,7 @@ import type { AdminOverview, AdminUserRow } from "@ms-realestate/contracts";
 import type { AdminUser, Prisma } from "@prisma/client";
 import type { Response } from "express";
 
+import { parsePageQuery } from "../pagination/page-query";
 import { PrismaService } from "../prisma/prisma.service";
 import { parseStoryChapter, parseStoryChapterPatch } from "../story/story-input";
 import { parseTechGroup, parseTechGroupPatch } from "../tech/tech-input";
@@ -38,6 +39,11 @@ import { bearer } from "./bearer";
 import { can, type Permission } from "./permissions";
 
 type Failure = { readonly ok: false; readonly error: string };
+
+/** Column allow-lists: the dashboard may order by these and by nothing else. */
+const projectSorts = ["sortOrder", "slug", "titleEn", "titleAr", "createdAt", "updatedAt"] as const;
+const messageSorts = ["createdAt", "name", "email", "status"] as const;
+const userSorts = ["createdAt", "email", "role", "name"] as const;
 
 /**
  * Everything the dashboard reads and writes beyond the session itself. Every method
@@ -157,22 +163,78 @@ export class AdminResourcesController {
 
   /* ---------- projects ---------- */
 
+  /** One page of projects, filtered by status and searched on the slug and both titles. */
   @Get("projects")
   async listProjects(
     @Headers("authorization") header: string | undefined,
+    @Query("page") pageRaw: string | undefined,
+    @Query("pageSize") pageSizeRaw: string | undefined,
+    @Query("sort") sortRaw: string | undefined,
+    @Query("order") orderRaw: string | undefined,
+    @Query("q") qRaw: string | undefined,
+    @Query("status") statusRaw: string | undefined,
     @Res({ passthrough: true }) res: Response,
-  ): Promise<{ ok: true; projects: readonly unknown[] } | Failure> {
+  ): Promise<
+    | {
+        ok: true;
+        projects: readonly unknown[];
+        page: number;
+        pageSize: number;
+        total: number;
+        totalPages: number;
+      }
+    | Failure
+  > {
     const actor = await this.actor(header, res);
     if (AdminResourcesController.isFailure(actor)) return actor;
 
-    const rows = await this.prisma.project.findMany({
-      orderBy: [{ sortOrder: "asc" }, { slug: "asc" }],
-      include: {
-        components: { orderBy: { sortOrder: "asc" } },
-        relationsOut: { include: { target: true }, orderBy: { sortOrder: "asc" } },
-      },
-    });
-    return { ok: true, projects: rows.map(toAdminProject) };
+    const parsed = parsePageQuery(
+      { page: pageRaw, pageSize: pageSizeRaw, sort: sortRaw, order: orderRaw },
+      projectSorts,
+      { field: "sortOrder", direction: "asc" },
+    );
+    if (!parsed.ok) {
+      res.status(400);
+      return { ok: false, error: parsed.error };
+    }
+
+    const where: Prisma.ProjectWhereInput = {};
+    const status = statusRaw?.trim().toUpperCase();
+    if (status === "DRAFT" || status === "PUBLISHED") where.status = status;
+    const search = qRaw?.trim();
+    if (search) {
+      where.OR = [
+        { slug: { contains: search, mode: "insensitive" } },
+        { titleEn: { contains: search, mode: "insensitive" } },
+        { titleAr: { contains: search, mode: "insensitive" } },
+      ];
+    }
+
+    const [rows, total] = await Promise.all([
+      this.prisma.project.findMany({
+        where,
+        orderBy: [
+          { [parsed.value.sort.field]: parsed.value.sort.direction },
+          { slug: "asc" },
+        ] as Prisma.ProjectOrderByWithRelationInput[],
+        skip: parsed.value.skip,
+        take: parsed.value.take,
+        include: {
+          components: { orderBy: { sortOrder: "asc" } },
+          relationsOut: { include: { target: true }, orderBy: { sortOrder: "asc" } },
+        },
+      }),
+      this.prisma.project.count({ where }),
+    ]);
+
+    return {
+      ok: true,
+      projects: rows.map(toAdminProject),
+      page: parsed.value.page,
+      pageSize: parsed.value.pageSize,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / parsed.value.pageSize)),
+    };
   }
 
   @Get("projects/:slug")
@@ -408,29 +470,77 @@ export class AdminResourcesController {
 
   /* ---------- contact messages ---------- */
 
+  /**
+   * One page of contact messages. `limit` is still honoured as a page size so the overview
+   * card, which asks for five, keeps working without a second parameter name.
+   */
   @Get("messages")
   async listMessages(
     @Headers("authorization") header: string | undefined,
     @Query("status") statusRaw: string | undefined,
     @Query("limit") limitRaw: string | undefined,
+    @Query("page") pageRaw: string | undefined,
+    @Query("pageSize") pageSizeRaw: string | undefined,
+    @Query("sort") sortRaw: string | undefined,
+    @Query("order") orderRaw: string | undefined,
+    @Query("q") qRaw: string | undefined,
     @Res({ passthrough: true }) res: Response,
-  ): Promise<{ ok: true; messages: readonly unknown[] } | Failure> {
+  ): Promise<
+    | {
+        ok: true;
+        messages: readonly unknown[];
+        page: number;
+        pageSize: number;
+        total: number;
+        totalPages: number;
+      }
+    | Failure
+  > {
     const actor = await this.actor(header, res);
     if (AdminResourcesController.isFailure(actor)) return actor;
 
+    const parsed = parsePageQuery(
+      { page: pageRaw, pageSize: pageSizeRaw ?? limitRaw, sort: sortRaw, order: orderRaw },
+      messageSorts,
+      { field: "createdAt", direction: "desc" },
+    );
+    if (!parsed.ok) {
+      res.status(400);
+      return { ok: false, error: parsed.error };
+    }
+
     const status = statusRaw ? parseContactStatus(statusRaw) : null;
-    const parsedLimit = Number(limitRaw ?? 100);
-    const take = Number.isFinite(parsedLimit)
-      ? Math.min(Math.max(Math.trunc(parsedLimit), 1), 200)
-      : 100;
+    const where: Prisma.ContactMessageWhereInput = status ? { status } : {};
+    const search = qRaw?.trim();
+    if (search) {
+      where.OR = [
+        { name: { contains: search, mode: "insensitive" } },
+        { email: { contains: search, mode: "insensitive" } },
+        { subject: { contains: search, mode: "insensitive" } },
+        { message: { contains: search, mode: "insensitive" } },
+      ];
+    }
 
-    const rows = await this.prisma.contactMessage.findMany({
-      where: status ? { status } : {},
-      orderBy: [{ createdAt: "desc" }],
-      take,
-    });
+    const [rows, total] = await Promise.all([
+      this.prisma.contactMessage.findMany({
+        where,
+        orderBy: [
+          { [parsed.value.sort.field]: parsed.value.sort.direction },
+        ] as Prisma.ContactMessageOrderByWithRelationInput[],
+        skip: parsed.value.skip,
+        take: parsed.value.take,
+      }),
+      this.prisma.contactMessage.count({ where }),
+    ]);
 
-    return { ok: true, messages: rows.map(toAdminMessage) };
+    return {
+      ok: true,
+      messages: rows.map(toAdminMessage),
+      page: parsed.value.page,
+      pageSize: parsed.value.pageSize,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / parsed.value.pageSize)),
+    };
   }
 
   @Patch("messages/:id")
@@ -793,13 +903,61 @@ export class AdminResourcesController {
   @Get("users")
   async listUsers(
     @Headers("authorization") header: string | undefined,
+    @Query("page") pageRaw: string | undefined,
+    @Query("pageSize") pageSizeRaw: string | undefined,
+    @Query("sort") sortRaw: string | undefined,
+    @Query("order") orderRaw: string | undefined,
+    @Query("q") qRaw: string | undefined,
     @Res({ passthrough: true }) res: Response,
-  ): Promise<{ ok: true; users: readonly AdminUserRow[] } | Failure> {
+  ): Promise<
+    | {
+        ok: true;
+        users: readonly AdminUserRow[];
+        page: number;
+        pageSize: number;
+        total: number;
+        totalPages: number;
+      }
+    | Failure
+  > {
     const actor = await this.actor(header, res);
     if (AdminResourcesController.isFailure(actor)) return actor;
 
-    const rows = await this.prisma.adminUser.findMany({ orderBy: [{ createdAt: "asc" }] });
-    return { ok: true, users: rows.map(toAdminUserRow) };
+    const parsed = parsePageQuery(
+      { page: pageRaw, pageSize: pageSizeRaw, sort: sortRaw, order: orderRaw },
+      userSorts,
+      { field: "createdAt", direction: "asc" },
+    );
+    if (!parsed.ok) {
+      res.status(400);
+      return { ok: false, error: parsed.error };
+    }
+
+    const search = qRaw?.trim();
+    const where: Prisma.AdminUserWhereInput = search
+      ? { email: { contains: search, mode: "insensitive" } }
+      : {};
+
+    const [rows, total] = await Promise.all([
+      this.prisma.adminUser.findMany({
+        where,
+        orderBy: [
+          { [parsed.value.sort.field]: parsed.value.sort.direction },
+        ] as Prisma.AdminUserOrderByWithRelationInput[],
+        skip: parsed.value.skip,
+        take: parsed.value.take,
+      }),
+      this.prisma.adminUser.count({ where }),
+    ]);
+
+    return {
+      ok: true,
+      users: rows.map(toAdminUserRow),
+      page: parsed.value.page,
+      pageSize: parsed.value.pageSize,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / parsed.value.pageSize)),
+    };
   }
 
   @Post("users")
