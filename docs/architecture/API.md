@@ -61,10 +61,10 @@ retention and access-control work.
 
 ## Current exceptions and remaining #80 work
 
-- Dashboard resource reads and mutations now pass through focused services; the overview
-  aggregation is owned by `AdminOverviewService`. Authentication/session/audit routes remain in
-  `AdminController`, which directly performs the auth-user and audit queries at the HTTP boundary.
-  Extract those only when a dedicated authentication or audit query boundary improves verification.
+- Dashboard resource reads and mutations pass through focused services; overview aggregation is
+  owned by `AdminOverviewService`. `AuthService` owns admin lookup, login timestamp updates, and
+  session persistence. `AdminAuditService` owns audit-list queries. HTTP controllers contain no
+  direct Prisma queries.
 - Controllers still own some transport-level authorization checks, status selection, and mapping.
   This is intentional at the HTTP boundary, but the implementation should continue to be reviewed
   for duplicated mapping or business rules.
