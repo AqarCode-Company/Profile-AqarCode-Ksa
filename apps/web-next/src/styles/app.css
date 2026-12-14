@@ -22,8 +22,8 @@
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
 
-  --font-display: "Space Grotesk Variable", "Cairo Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Space Grotesk Variable", "Cairo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--aq-font-latin), var(--aq-font-arabic), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--aq-font-latin), var(--aq-font-arabic), ui-sans-serif, system-ui, sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -86,8 +86,8 @@ html:not(.dark) {
 }
 
 html[lang="ar"] {
-  --font-sans: "Cairo Variable", "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Cairo Variable", "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--aq-font-arabic), var(--aq-font-latin), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--aq-font-arabic), var(--aq-font-latin), ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Fallback tween (no View Transitions support): only the page shell animates,

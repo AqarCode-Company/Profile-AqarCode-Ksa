@@ -16,6 +16,8 @@
 
 :root {
   --radius: 0.75rem;
+  --aq-font-latin: "Space Grotesk Variable";
+  --aq-font-arabic: "Cairo Variable";
 
   /* AqarCode brand */
   --aq-midnight: #0b1220;
