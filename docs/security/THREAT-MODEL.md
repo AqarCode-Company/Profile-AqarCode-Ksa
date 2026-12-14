@@ -1,98 +1,99 @@
 # Threat model
 
-Written for #86. It describes what the repository protects, where the trust boundaries are, and
-which abuse cases are already handled in code versus which are open. Everything marked verified
-was read in the code at the commit named below; nothing here assumes a vulnerability without a
-reproducible finding.
+This document tracks verified security controls and open deployment risks for #86. It was
+reviewed against `main` on 2026-12-14. It does not claim that production behavior was tested.
 
-Verified against `main` at ad3d31d.
+## Scope and assets
 
-## Scope
+- Public site (`apps/web-next`), standalone dashboard (`apps/admin`), and NestJS API
+  (`apps/api`).
+- PostgreSQL data: admin credentials/sessions, contact messages, published content, and audit
+  history.
+- Hosting configuration and provider credentials are outside the repository and require a
+  production review.
 
-- The public site (`apps/web-next`) and the admin dashboard (`apps/admin`).
-- The API (`apps/api`): bearer-token admin surface, public read surface, contact intake.
-- The database and the audit log.
-
-Out of scope for now, because they depend on the hosting decision that is still open: the
-rate-limiter's backing store across instances, and trusted-proxy/IP handling at the edge. Both
-are called out below as open rather than assumed safe.
-
-## Assets
-
-| Asset                             | Why it matters                                                                               | Where it lives                         |
-| --------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------- |
-| Admin sessions                    | A live session is full control of every project, story chapter, tech group and admin account | `AdminSession.tokenHash`               |
-| Admin credentials                 | Password reuse makes a leak a wider problem                                                  | `AdminUser.passwordHash` (argon2id)    |
-| Contact messages                  | Names, emails, phone numbers and free text from the public                                   | `ContactMessage`                       |
-| Published content                 | The site's only output; wrong or deleted content is a business problem                       | `Project`, `StoryChapter`, `TechGroup` |
-| Audit log                         | The only record of who changed what                                                          | `AuditLog`                             |
-| Repository and deploy credentials | Not in this codebase; held by the host and the owner                                         | outside the app                        |
-
-## Actors
-
-1. **Anonymous visitor** - reads the site, may submit the contact form.
-2. **Signed-in editor** - may edit content, may not delete or manage accounts.
-3. **Signed-in owner** - may do everything the admin surface offers.
-4. **Attacker with a stolen session token** - holds whatever the token's role holds.
-5. **Attacker with database read access** - holds hashes, not plaintext.
-6. **Insider** - a legitimate admin acting outside the rules; the audit log is the control.
+The main assets are live admin sessions, password hashes, contact messages and personal data,
+published content, audit history, repository access, and deployment credentials.
 
 ## Trust boundaries
 
-- **Browser to API.** The only credential is a bearer token in the `Authorization` header. The
-  API trusts nothing else in the request.
-- **Public site to API.** Public reads are unauthenticated by design; the contact form is the
-  only anonymous write.
-- **API to database.** One connection string, full privileges; there is no per-role database
-  account, so an injection or an over-broad query is not contained by the database.
-- **Host to application.** Edge behaviour, forwarded headers and instance count are decided by
-  the host, not by this repository.
+- **Browser to API:** the standalone dashboard sends a bearer token in the Authorization header.
+  The API does not authenticate from cookies.
+- **Public site to API:** reads are unauthenticated; the API contact endpoint accepts anonymous
+  writes.
+- **Public site to its legacy routes:** until #76 is complete, `apps/web-next` still has its own
+  Prisma-backed contact route and admin actions. These bypass the standalone API controls.
+- **API to database:** the application uses a database connection with broad privileges; a
+  database-level least-privilege boundary and immutable audit store are not configured here.
+- **Host to application:** proxy headers, instance count, secret configuration, and deployment
+  topology are provider decisions.
 
-## Verified controls
+## Verified controls in code
 
-| Control                   | Where                                              | What it does                                                                                                                                                       |
-| ------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Session token generation  | `apps/api/src/admin/auth.service.ts`               | 32 random bytes, base64url, 256 bits                                                                                                                               |
-| Token storage             | same                                               | only `sha256(token)` is stored; a database leak does not yield live sessions                                                                                       |
-| Password storage          | same                                               | argon2id via `@node-rs/argon2`; a corrupt hash verifies as false, not as an error                                                                                  |
-| Session expiry            | same                                               | 7-day TTL, from `ADMIN_SESSION_TTL_DAYS` in the contracts package - the same value the dashboard cookie uses; an expired row is deleted the moment it is presented |
-| Session revocation        | same                                               | `deleteSession` removes by token hash; logout and admin-initiated revocation share it                                                                              |
-| Login throttle            | same                                               | 8 failed attempts per email+IP per 15 minutes, plus 20 requests per IP per 15 minutes, in memory                                                                   |
-| Public endpoint limit     | `apps/api/src/rate-limit/`                         | `@RateLimit` on the handler, enforced by a global guard: 5 contact submissions per IP per 10 minutes                                                               |
-| Role model                | `apps/api/src/admin/permissions.ts`                | two roles, four permissions; `can()` is the single check                                                                                                           |
-| Server-side authorization | `apps/api/src/admin/admin-resources.controller.ts` | every mutation resolves the session and checks a permission before touching anything                                                                               |
-| Audit trail               | `apps/api/src/admin/auth.service.ts`               | `recordAuditStrict` writes inside the caller's transaction, so an unaudited change cannot commit                                                                   |
-| Authorization coverage    | `apps/api/src/admin/authorization.test.ts`         | every mutation x {no session, editor, owner}, asserted from the rules rather than the implementation                                                               |
+- API session tokens use 32 random bytes, are stored as SHA-256 hashes, and expire after seven
+  days. The API, standalone dashboard, and legacy dashboard use the shared
+  `ADMIN_SESSION_TTL_DAYS` constant.
+- Passwords use Argon2id. Invalid or corrupt hashes return the same failed-login result.
+- The standalone API and dashboard import the same role/permission rules from
+  `packages/contracts/src/permissions.ts`. API mutations enforce permissions server-side, and
+  the dashboard hides controls using the same `can()` function. Story and technology delete
+  controls are now owner-only.
+- The legacy `apps/web-next` dashboard still has a separate permission map and direct Prisma
+  Server Actions. Its removal is part of #76.
+- The standalone dashboard session cookie is HTTP-only, Secure, SameSite=Lax, and uses the
+  `__Host-` prefix. Its Server Actions check the Origin header in
+  `apps/admin/lib/origin.ts`.
+- API CORS uses an explicit `CORS_ORIGINS` allow-list and disables credentialed CORS.
+- The API writes audit records for mutations inside the same transaction as the data change.
+  Its request context adds the client IP and user agent to audit detail.
 
-## Abuse cases
+## Rate limits and client IP handling
 
-| Abuse case                                        | Status                                                | Notes                                                                                                                                                                                                                                                                                                                                                                                            |
-| ------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Credential stuffing against `/admin/login`        | Partly mitigated                                      | Two in-memory counters: 8 failures per email+IP, and 20 requests per IP, both per 15 minutes. They slow one client and stop one host walking a list of emails. Neither survives a restart or is shared between instances, so this is a speed bump, not a control. **Open pending the hosting decision.**                                                                                         |
-| Stolen bearer token replayed                      | Mitigated by expiry only                              | 7-day TTL, the same window as the browser cookie it was copied from, with no rotation and no device binding. A stolen token is good for up to 7 days. A "sign out everywhere" is still missing.                                                                                                                                                                                                  |
-| Editor escalating to owner                        | Blocked                                               | `admin:manage` is owner-only, enforced server-side and covered by tests                                                                                                                                                                                                                                                                                                                          |
-| Editor deleting content                           | Blocked at the API; dashboard still offers the button | Tech-group and story-chapter deletes were guarded by `project:update` and now require `project:delete`, found by the authorization test rather than by reading the code. The storyboard and tech pages still render the delete button for every role, unlike the projects page, so an editor now gets a refusal instead of a silent delete. Hiding those two buttons for editors is a follow-up. |
-| IDOR on admin resources                           | Not applicable in the current shape                   | Admin resources are addressed by id or slug with no per-user ownership; authorization is by role, so there is no "someone else's row" to reach. Revisit if content ever becomes per-tenant.                                                                                                                                                                                                      |
-| Contact-form abuse (spam, flooding)               | Partly mitigated                                      | A honeypot field, input length limits and now 5 submissions per IP per 10 minutes. The limit is per process, so a distributed flood still gets through. **Partly open pending the hosting decision.**                                                                                                                                                                                            |
-| Reading another visitor's contact message         | Blocked for the public surface                        | No public endpoint lists messages; the admin list requires a session.                                                                                                                                                                                                                                                                                                                            |
-| CSRF against cookie-authenticated actions         | Mitigated, with a test                                | The API authenticates with a bearer header, which a cross-site form cannot set. The dashboard's own Server Actions are origin-checked by Next and again by `apps/admin/lib/origin.ts`, and asserted in `apps/admin/tests/origin.test.ts`. See [CSRF-CORS-REVIEW.md](CSRF-CORS-REVIEW.md).                                                                                                        |
-| Spoofed `X-Forwarded-For` polluting audit records | Partly addressed                                      | `TRUST_PROXY=1` makes Express take the client address from one hop of forwarding; unset, it uses the socket address and ignores the header. Which is right depends on the host's proxy behaviour. **Open pending the hosting decision.**                                                                                                                                                         |
-| Audit log tampering                               | Unverified                                            | The log is append-only in application code, but the API's database user can update or delete it. No trigger or separate schema guards it.                                                                                                                                                                                                                                                        |
-| Secrets in logs or error responses                | Partly verified                                       | Error bodies are stable codes (`not_found`, `slug_taken`, ...) rather than exception text. Logs were not audited line by line.                                                                                                                                                                                                                                                                   |
-| SQL injection                                     | Not present                                           | Prisma parameterises every query; the only raw SQL in `apps/api/src` is a parameterless `SELECT 1` readiness probe.                                                                                                                                                                                                                                                                              |
+The API limiter is process-local memory, so its counters reset on restart and are not shared across
+instances. The API has:
 
-## Open questions this document does not answer
+- `POST /contact`: 5 requests per IP per 10 minutes.
+- `POST /admin/login`: 20 requests per IP per 15 minutes, plus 8 failed attempts per email and IP
+  per 15 minutes.
 
-1. **Rate limiting across instances** - needs the host decision (single instance or shared store).
-2. **Trusted proxy handling** - needs the host decision; until then `createdIp` and any future
-   IP-based throttle are advisory.
-3. **Dashboard cookie handling** - answered: the token lives in an `httpOnly`, `__Host-`-prefixed,
-   `Secure`, `SameSite=Lax` cookie, read server-side and never in the browser's reach. See
-   [CSRF-CORS-REVIEW.md](CSRF-CORS-REVIEW.md). The remaining question is the older
-   Prisma-backed dashboard in `apps/web-next`, which keeps its own cookie and its own 30-day
-   session.
-4. **Session lifetime** - now 7 days on both dashboards and the API, from one constant, but still
-   with no rotation and no "sign out everywhere".
-5. **Audit retention and access** - who can read the log, and for how long, is not defined.
+The legacy public site is still a separate path:
 
-Each of these should become its own narrowly scoped issue rather than a paragraph here.
+- `apps/web-next/app/api/contact/route.ts` has no rate limit.
+- The legacy admin login uses an 8-failure email-and-IP in-memory counter, with no IP-wide limit.
+- Its Server Action reads the first `X-Forwarded-For` value directly. Whether the host overwrites
+  or accepts a client-supplied value has not been verified.
+
+For the API, Express trusts one proxy hop only when `TRUST_PROXY=1`. This value must match the
+actual Vercel/network topology. Until it is verified, IP-based limits and IP audit fields are not
+a proven security boundary.
+
+## Open risks
+
+1. **Legacy route exposure:** the old public contact route and Prisma-backed admin remain usable
+   until #76 completes. The contact route has no rate limit; the old login has only a per-email/IP
+   process-local throttle.
+2. **Distributed throttling:** the API counters are not shared across instances and reset on
+   restart. They do not provide a global quota under Vercel serverless execution.
+3. **Trusted proxy configuration:** the API's `TRUST_PROXY` value and the legacy route's forwarded
+   header behavior have not been confirmed against the production host.
+4. **Session replay:** a copied session remains valid for up to seven days unless its row is
+   deleted. There is no token rotation or device binding.
+5. **Audit storage:** application mutations require an audit insert, but the application database
+   identity can still alter or delete audit rows. Retention and access-review policy are not set.
+6. **Legacy authorization drift:** the legacy dashboard has a separate permission map and direct
+   Prisma mutations. Its behavior must be retired with the public admin path, not assumed to match
+   the API.
+7. **Production verification:** cookie/TLS behavior, CORS origins, database permissions, proxy
+   handling, session revocation, and rate limiting have not been verified on the live projects.
+
+## Remaining work for #86
+
+- Complete the #76 cutover, verify the API and dashboard in the production-like deployment, then
+  remove the legacy admin and contact routes.
+- Replace or otherwise share API and legacy throttling across serverless instances; use one
+  trusted client-IP source and verify it at the host.
+- Verify every mutation and role on the live API. Keep the dashboard's shared permission checks
+  and API authorization as separate defense layers.
+- Define audit retention and database access controls. Record any measured or reproducible finding
+  separately and link its focused fix.
+- Do not mark this issue complete until the host-dependent checks above have evidence.
