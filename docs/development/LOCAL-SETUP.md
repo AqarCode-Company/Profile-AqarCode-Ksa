@@ -19,7 +19,7 @@ bun install --frozen-lockfile
 | `bun run --cwd apps/admin dev`    | the dashboard on <http://localhost:3004> |
 | `bun run --cwd apps/api dev`      | the API on <http://localhost:3002>       |
 
-`apps/admin` needs `API_BASE_URL` pointing at the API (default `http://localhost:3000`), and
+`apps/admin` needs `API_BASE_URL` pointing at the API (default `http://127.0.0.1:3002`), and
 the API needs `DATABASE_URL`.
 
 ## Database
