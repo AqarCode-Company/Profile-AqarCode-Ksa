@@ -51,7 +51,7 @@ export function Contact() {
                   >
                     {copy.secondaryCta}
                   </a>
-                  <WhatsAppLink />
+                  <WhatsAppLink tone="onPrimary" />
                 </div>
                 <p className="mt-5 text-xs uppercase tracking-[0.18em] text-primary-foreground/45">
                   {copy.replyNote}

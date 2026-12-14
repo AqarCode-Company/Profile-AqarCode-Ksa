@@ -71,7 +71,7 @@ export function Footer({ fromHome = true }: { fromHome?: boolean }) {
           <button
             type="button"
             onClick={openConsentSettings}
-            className="rounded-sm text-xs normal-case tracking-normal transition-colors hover:text-accent focus-visible:ring-2 focus-visible:ring-[#2DD4BF] focus-visible:outline-none"
+            className="rounded-sm text-xs normal-case tracking-normal transition-colors hover:text-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             {t.consent.settings}
           </button>

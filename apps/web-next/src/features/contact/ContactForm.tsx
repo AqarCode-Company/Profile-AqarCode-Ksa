@@ -133,7 +133,10 @@ export function ContactForm() {
           </p>
         )}
         {state === "error" && (
-          <p role="alert" className="text-xs text-red-300">
+          <p
+            role="alert"
+            className="rounded-lg bg-destructive px-3 py-1.5 text-xs font-medium text-destructive-foreground"
+          >
             {error}
           </p>
         )}

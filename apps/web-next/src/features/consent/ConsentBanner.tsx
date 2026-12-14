@@ -33,15 +33,15 @@ function Toggle({
       disabled={disabled}
       onClick={onToggle}
       className={cn(
-        "flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border border-[#CBD3E3] px-3 py-2 text-start transition-colors focus-visible:ring-2 focus-visible:ring-[#2DD4BF] focus-visible:outline-none dark:border-[#1F2A44]",
-        disabled ? "cursor-not-allowed opacity-70" : "hover:border-[#2DD4BF]",
+        "flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border border-border px-3 py-2 text-start transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+        disabled ? "cursor-not-allowed opacity-70" : "hover:border-primary",
       )}
     >
       <span className="flex flex-col">
         <span id={`${id}-label`} className="text-xs font-semibold">
           {label}
         </span>
-        <span id={`${id}-hint`} className="text-[0.68rem] text-[#4A5878] dark:text-[#8A97B2]">
+        <span id={`${id}-hint`} className="text-[0.68rem] text-muted-foreground">
           {hint}
         </span>
       </span>
@@ -49,15 +49,13 @@ function Toggle({
         aria-hidden="true"
         className={cn(
           "relative h-5 w-9 shrink-0 rounded-full transition-colors",
-          checked ? "bg-[#2DD4BF]" : "bg-[#CBD3E3] dark:bg-[#1F2A44]",
+          checked ? "bg-primary" : "bg-secondary",
         )}
       >
         <span
           className={cn(
             "absolute top-0.5 size-4 rounded-full transition-transform",
-            checked
-              ? "translate-x-[18px] bg-[#0B1220]"
-              : "translate-x-0.5 bg-white dark:bg-[#8A97B2]",
+            checked ? "translate-x-[18px] bg-primary-foreground" : "translate-x-0.5 bg-card",
           )}
         />
       </span>
@@ -119,7 +117,7 @@ export function ConsentBanner() {
     );
 
   const buttonClass =
-    "min-h-11 w-full rounded-lg px-5 py-2 text-xs font-semibold tracking-[0.04em] transition-colors focus-visible:ring-2 focus-visible:ring-[#2DD4BF] focus-visible:outline-none sm:w-auto";
+    "min-h-11 w-full rounded-lg px-5 py-2 text-xs font-semibold tracking-[0.04em] transition-[background-color,filter] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:w-auto";
 
   return (
     <>
@@ -136,20 +134,20 @@ export function ConsentBanner() {
           aria-modal="false"
           aria-labelledby="aq-consent-title"
           aria-describedby="aq-consent-description"
-          className="consent-enter max-h-[40vh] overflow-y-auto rounded-[16px] border border-[#CBD3E3] bg-white/95 p-4 font-display text-[#0B1220] shadow-[var(--shadow-soft)] backdrop-blur-xl sm:max-h-none sm:overflow-visible dark:border-[#1F2A44] dark:bg-[#121B2E]/92 dark:text-[#E8ECF4]"
+          className="consent-enter edge-card max-h-[40vh] overflow-y-auto rounded-[16px] bg-card/95 p-4 font-display text-card-foreground backdrop-blur-xl sm:max-h-none sm:overflow-visible"
         >
           <h2 id="aq-consent-title" className="text-sm font-semibold">
             {copy.title}
           </h2>
           <p
             id="aq-consent-description"
-            className="mt-1.5 text-xs leading-relaxed text-[#4A5878] dark:text-[#8A97B2]"
+            className="mt-1.5 text-xs leading-relaxed text-muted-foreground"
           >
             {copy.description}
           </p>
 
           {customizing ? (
-            <div className="mt-3 space-y-2 border-t border-[#CBD3E3] pt-3 dark:border-[#1F2A44]">
+            <div className="mt-3 space-y-2 border-t border-border pt-3">
               <Toggle
                 id="aq-consent-essential"
                 label={copy.essential}
@@ -165,7 +163,7 @@ export function ConsentBanner() {
                   onClick={() => decide()}
                   className={cn(
                     buttonClass,
-                    "border border-[#CBD3E3] text-[#0B1220] dark:border-[#1F2A44] dark:text-[#E8ECF4]",
+                    "border border-border text-foreground hover:bg-secondary",
                   )}
                 >
                   {copy.save}
@@ -173,7 +171,10 @@ export function ConsentBanner() {
                 <button
                   type="button"
                   onClick={() => decide()}
-                  className={cn(buttonClass, "bg-[#2DD4BF] text-[#0B1220] hover:bg-[#4ee0cd]")}
+                  className={cn(
+                    buttonClass,
+                    "bg-primary text-primary-foreground hover:brightness-110",
+                  )}
                 >
                   {copy.acceptAll}
                 </button>
@@ -185,7 +186,10 @@ export function ConsentBanner() {
                 ref={firstButtonRef}
                 type="button"
                 onClick={() => decide()}
-                className={cn(buttonClass, "bg-[#2DD4BF] text-[#0B1220] hover:bg-[#4ee0cd]")}
+                className={cn(
+                  buttonClass,
+                  "bg-primary text-primary-foreground hover:brightness-110",
+                )}
               >
                 {copy.acknowledge}
               </button>
@@ -195,7 +199,7 @@ export function ConsentBanner() {
                   setCustomizing(true);
                   setStatus(copy.statusOpened);
                 }}
-                className="inline-flex min-h-11 items-center self-center px-2 text-xs font-medium text-[#4A5878] underline decoration-1 underline-offset-4 transition-colors hover:text-[#2DD4BF] focus-visible:ring-2 focus-visible:ring-[#2DD4BF] focus-visible:outline-none dark:text-[#8A97B2] sm:ms-auto"
+                className="inline-flex min-h-11 items-center self-center px-2 text-xs font-medium text-muted-foreground underline decoration-1 underline-offset-4 transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:ms-auto"
               >
                 {copy.customize}
               </button>

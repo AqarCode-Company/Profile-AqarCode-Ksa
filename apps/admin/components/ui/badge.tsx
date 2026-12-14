@@ -9,7 +9,7 @@ const tones: Record<Tone, string> = {
   primary: "bg-primary/15 text-primary",
   accent: "bg-accent/15 text-accent",
   danger: "bg-destructive/15 text-destructive",
-  success: "bg-emerald-500/15 text-emerald-400",
+  success: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
 };
 
 export function Badge({
