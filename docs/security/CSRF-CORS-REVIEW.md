@@ -19,16 +19,16 @@ cookie, so a cross-site form post to the API has no credential to ride on.
 
 ## What was verified
 
-| Question                                                              | Answer                                                                                                                                                   | Where                            |
-| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| Does the API accept cookies as credentials?                           | No. `bearer()` reads the `Authorization` header only.                                                                                                    | `apps/api/src/admin/bearer.ts`   |
-| Is CORS a wildcard?                                                   | No. `origin` is the `CORS_ORIGINS` allow-list, empty by default, and `credentials: false`.                                                               | `apps/api/src/main.ts`           |
-| Can a browser page read the dashboard's token?                        | No. `httpOnly`, and the token is only ever read server-side.                                                                                             | `apps/admin/lib/api.ts`          |
-| Does the session cookie travel on a cross-site POST?                  | No. `sameSite: "lax"` sends it on top-level navigations only, not on cross-site form posts or fetches.                                                   | `apps/admin/app/actions/auth.ts` |
-| Is the cookie sent over plain HTTP in production?                     | No. `secure` is set when `NODE_ENV === "production"`.                                                                                                    | same                             |
-| Are Server Actions origin-checked?                                    | Yes, by Next.js. `next.config.ts` sets no `serverActions.allowedOrigins`, so the built-in check compares `Origin` against `Host` and rejects mismatches. | `apps/admin/next.config.ts`      |
-| Does logout actually end the session?                                 | Yes. It calls `/admin/logout`, which deletes the session row, then clears the cookie. A copied token stops working.                                      | `apps/admin/app/actions/auth.ts` |
-| Can a page other than the dashboard call the API with a stolen token? | Only if it can also make a cross-origin request with that header - which CORS blocks from any origin not on the allow-list.                              | `apps/api/src/main.ts`           |
+| Question                                                              | Answer                                                                                                                                                   | Where                              |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| Does the API accept cookies as credentials?                           | No. `bearer()` reads the `Authorization` header only.                                                                                                    | `apps/api/src/admin/bearer.ts`     |
+| Is CORS a wildcard?                                                   | No. `origin` is the `CORS_ORIGINS` allow-list, empty by default, and `credentials: false`.                                                               | `apps/api/src/main.ts`             |
+| Can a browser page read the dashboard's token?                        | No. `httpOnly`, and the token is only ever read server-side.                                                                                             | `apps/admin/lib/api.ts`            |
+| Does the session cookie travel on a cross-site POST?                  | No. `sameSite: "lax"` sends it on top-level navigations only, not on cross-site form posts or fetches.                                                   | `apps/admin/app/actions/auth.ts`   |
+| Is the cookie sent over plain HTTP?                                   | No. The cookie is always `Secure`, which the `__Host-` prefix requires.                                                                                  | `apps/admin/lib/session-cookie.ts` |
+| Are Server Actions origin-checked?                                    | Yes, by Next.js. `next.config.ts` sets no `serverActions.allowedOrigins`, so the built-in check compares `Origin` against `Host` and rejects mismatches. | `apps/admin/next.config.ts`        |
+| Does logout actually end the session?                                 | Yes. It calls `/admin/logout`, which deletes the session row, then clears the cookie. A copied token stops working.                                      | `apps/admin/app/actions/auth.ts`   |
+| Can a page other than the dashboard call the API with a stolen token? | Only if it can also make a cross-origin request with that header - which CORS blocks from any origin not on the allow-list.                              | `apps/api/src/main.ts`             |
 
 ## Attack walk-throughs
 
@@ -54,32 +54,36 @@ error name and route, never the message. The dashboard does not log it either.
 
 ## Findings
 
-1. **The API session outlives the browser cookie by 23 days.** The cookie lives 7 days
-   (`maxAge: 60 * 60 * 24 * 7`); the API session row lives 30 (`SESSION_TTL_DAYS = 30`). This
-   fails closed for the browser - the dashboard signs the admin out after a week - but a token
-   copied out of the cookie at any point stays valid on the API for 30 days. Shortening
-   `SESSION_TTL_DAYS`, or tying the cookie's life to the API's answer, would make the two agree.
-   Not changed here: it is a product decision about how long an admin should stay signed in.
+All four findings below were closed after the review, in the same pull request that added the
+origin check. What each one was, and what it is now:
 
-2. **No `__Host-` cookie prefix.** Without it, a sibling subdomain that is ever compromised can
-   set a cookie for the parent domain and shadow the real one. A `__Host-` prefix makes the
-   browser refuse any such cookie. It requires `Secure`, `Path=/` and no `Domain` - all of which
-   the app already satisfies in production, but not in local development over HTTP, so the rename
-   needs a dev-mode branch.
+1. **The API session outlived the browser cookie by 23 days.** The cookie lived 7 days and the
+   session row 30 (`SESSION_TTL_DAYS = 30`), so a token copied out of the cookie stayed valid on
+   the API for a month with no browser session behind it. Closed by moving the number into the
+   contracts package (`ADMIN_SESSION_TTL_DAYS = 7`): the API session row and the dashboard cookie
+   now read one constant, so they cannot drift again, and the window is 7 days on both sides.
 
-3. **CSRF protection is a property of the framework, not of this code.** It rests on Next's
-   Server Action origin check and on `SameSite=Lax`. Neither is asserted by a test here, and a
-   future `serverActions.allowedOrigins` entry or a framework downgrade would weaken it silently.
-   A short note in `CONTRIBUTING.md` would be cheaper than a test that cannot easily exist.
+2. **No `__Host-` cookie prefix.** Closed. The cookie is now `__Host-aq_admin_token`, set with
+   `Secure`, `Path=/` and no `Domain`, so no sibling subdomain can write over it. It is
+   unconditional: `secure` no longer depends on `NODE_ENV`, and there is no branch a later
+   environment can flip. The cost is that a dev server on a plain-HTTP address other than a local
+   host will not receive the cookie - use `localhost`.
 
-4. **`secure` depends on `NODE_ENV`.** Correct as written, but it means a production build served
-   over plain HTTP would send the session cookie in the clear. The deployment must terminate TLS;
-   that is a hosting property, not something this repository can enforce.
+3. **CSRF protection rested on the framework alone.** Closed by making the check ours as well.
+   `apps/admin/lib/origin.ts` refuses any Server Action POST whose `Origin` is missing, `null`,
+   malformed, or names a different host, and `signIn` and `signOutAction` call it before they do
+   anything else. `apps/admin/tests/origin.test.ts` asserts both directions - a same-origin post
+   is allowed, a cross-origin one is refused - so the protection is proven, not only documented.
+   Next's own check still runs; this is the second lock.
+
+4. **`secure` depended on `NODE_ENV`.** Closed by finding 2: the session cookie is always
+   `Secure`, which the `__Host-` prefix requires anyway. The deployment still has to terminate
+   TLS for the dashboard to be reachable over HTTPS at all; that part remains a hosting property.
 
 ## What this review does not cover
 
-- The rate limiter and forwarded-header handling: both need the hosting decision and are open on
-  this issue.
+- Rate limits and forwarded-header handling: still open on this issue, and the next thing this
+  review looks at.
 - Anything at the edge: headers set by the platform, TLS configuration, DNS.
 - A real browser test of the cross-site cases. Each walk-through above follows from the
   configuration as written; none of them was executed against a deployed environment.

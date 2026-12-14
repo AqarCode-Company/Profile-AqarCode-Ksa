@@ -1,10 +1,12 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { SESSION_COOKIE, apiFetch, sessionToken } from "@/lib/api";
 import { errorLabel } from "@/lib/labels";
+import { isSameOrigin } from "@/lib/origin";
+import { sessionCookieOptions } from "@/lib/session-cookie";
 
 export interface LoginState {
   readonly error?: string;
@@ -16,8 +18,19 @@ interface LoginAnswer {
   readonly error?: string;
 }
 
+/**
+ * A Server Action can be invoked by a POST from any page, so the origin is checked here as
+ * well as by the framework before anything else happens.
+ */
+async function sameOriginRequest(): Promise<boolean> {
+  const headerList = await headers();
+  return isSameOrigin(headerList.get("origin"), headerList.get("host"));
+}
+
 /** The password never reaches the browser again: the token goes into an httpOnly cookie. */
 export async function signIn(_previous: LoginState, formData: FormData): Promise<LoginState> {
+  if (!(await sameOriginRequest())) return { error: errorLabel("request_rejected") };
+
   const email = String(formData.get("email") ?? "")
     .trim()
     .toLowerCase();
@@ -35,19 +48,15 @@ export async function signIn(_previous: LoginState, formData: FormData): Promise
   }
 
   const store = await cookies();
-  store.set(SESSION_COOKIE, result.data.token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 7,
-  });
+  store.set(SESSION_COOKIE, result.data.token, sessionCookieOptions());
 
   redirect("/overview");
 }
 
 /** Ends the session on the API too, so the token cannot be replayed. */
 export async function signOutAction(): Promise<void> {
+  if (!(await sameOriginRequest())) return;
+
   const token = await sessionToken();
   if (token) await apiFetch("/admin/logout", { method: "POST", token });
 

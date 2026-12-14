@@ -3,10 +3,12 @@ import { createHash, randomBytes } from "node:crypto";
 import { Injectable } from "@nestjs/common";
 import { hash, verify } from "@node-rs/argon2";
 import type { AdminUser, Prisma } from "@prisma/client";
+import { ADMIN_SESSION_TTL_DAYS } from "@ms-realestate/contracts";
 
 import { PrismaService } from "../prisma/prisma.service";
 
-export const SESSION_TTL_DAYS = 30;
+/** The dashboard cookie's life, from the contracts package: the token must not outlive it. */
+export const SESSION_TTL_DAYS = ADMIN_SESSION_TTL_DAYS;
 const SESSION_TTL_MS = SESSION_TTL_DAYS * 24 * 60 * 60 * 1000;
 
 const WINDOW_MS = 15 * 60 * 1000;

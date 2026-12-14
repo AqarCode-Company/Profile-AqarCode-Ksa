@@ -63,6 +63,7 @@ export function actionLabel(action: string): string {
 
 /** What a refusal from the API means, in the reader's language. */
 const errors: Record<string, string> = {
+  request_rejected: "الطلب جاي من صفحة تانية، فاترفض. افتح اللوحة من عنوانها وجرّب تاني.",
   unreachable: "تعذّر الوصول إلى الـAPI. تأكد من إعداد API_BASE_URL ومن أن الخدمة تعمل.",
   not_signed_in: "انتهت الجلسة. سجّل الدخول من جديد.",
   forbidden: "صلاحيتك لا تسمح بهذا الإجراء.",
