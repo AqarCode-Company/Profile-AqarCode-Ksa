@@ -15,6 +15,7 @@ export function ServicePicker({ locale }: { locale: Locale }) {
   const dir = locale === "ar" ? "rtl" : "ltr";
   const Arrow = locale === "ar" ? ArrowLeft : ArrowRight;
   const [title, body, includes] = copy.rows[index] ?? copy.rows[0];
+  const [forWhom, steps] = copy.answers[index] ?? copy.answers[0] ?? ["", []];
   return (
     <div
       dir="ltr"
@@ -72,6 +73,27 @@ export function ServicePicker({ locale }: { locale: Locale }) {
             {title}
           </h2>
           <p className="mt-4 max-w-xl leading-relaxed text-muted-foreground">{body}</p>
+          <dl className="mt-6 space-y-5 border-t border-border pt-5 text-sm">
+            <div>
+              <dt className="font-medium">{copy.forWhom}</dt>
+              <dd className="mt-1.5 max-w-xl leading-relaxed text-muted-foreground">{forWhom}</dd>
+            </div>
+            <div>
+              <dt className="font-medium">{copy.process}</dt>
+              <dd className="mt-1.5">
+                <ol className="max-w-xl space-y-2 leading-relaxed text-muted-foreground">
+                  {steps.map((step, stepIndex) => (
+                    <li key={step} className="flex gap-3">
+                      <bdi className="mt-0.5 shrink-0 font-display text-xs text-accent tabular-nums">
+                        {localizeDigits(`0${stepIndex + 1}`, locale)}
+                      </bdi>
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ol>
+              </dd>
+            </div>
+          </dl>
           <h3 className="mt-6 border-t border-border pt-5 text-sm font-medium">{copy.includes}</h3>
           <ul className="mb-7 mt-3 space-y-3 text-sm text-muted-foreground">
             {includes.map((value) => (
