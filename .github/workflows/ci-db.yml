@@ -79,14 +79,31 @@ jobs:
               exit 1
               ;;
           esac
+          # A hosted connection string usually carries its own query (sslmode and friends), so the
+          # schema parameter is appended with & when one is already there. Getting this wrong sends
+          # Prisma at the default schema, which is exactly what must never happen.
+          case "$BASE_URL" in
+            *\?*) SCRATCH_URL="${BASE_URL}&schema=${SCRATCH_SCHEMA}" ;;
+            *) SCRATCH_URL="${BASE_URL}?schema=${SCRATCH_SCHEMA}" ;;
+          esac
           psql "$BASE_URL" -v ON_ERROR_STOP=1 -c "CREATE SCHEMA \"${SCRATCH_SCHEMA}\""
           {
             echo "SCRATCH_BASE_URL=${BASE_URL}"
-            echo "DATABASE_URL=${BASE_URL}?schema=${SCRATCH_SCHEMA}"
+            echo "DATABASE_URL=${SCRATCH_URL}"
           } >> "$GITHUB_ENV"
 
       - name: Apply the migrations to the scratch schema
         run: bun run --cwd apps/api db:migrate
+
+      - name: Prove the migrations landed in the scratch schema
+        run: |
+          set -eu
+          tables=$(psql "${SCRATCH_BASE_URL}" -tAc "select count(*) from information_schema.tables where table_schema = '${SCRATCH_SCHEMA}'")
+          echo "Tables in ${SCRATCH_SCHEMA}: ${tables}"
+          if [ "${tables}" -lt 10 ]; then
+            echo "::error::The migrations did not land in the scratch schema. Prisma fell back to the default schema, so this run proves nothing and may have touched a schema it must not touch."
+            exit 1
+          fi
 
       - name: Smoke test the content path
         run: bun apps/api/scripts/smoke-content.ts
