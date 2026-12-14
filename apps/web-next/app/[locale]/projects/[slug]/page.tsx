@@ -7,10 +7,11 @@ import { ArrowLeft, ArrowRight, ArrowUpLeft, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { projectsMetadata } from "@/features/projects/metadata";
 import { localizedProjectPath, projectPath, projectsPath } from "@/features/projects/paths";
+import { ProjectsNotice } from "@/features/projects/ProjectsNotice";
 import { ProjectsShell } from "@/features/projects/ProjectsShell";
 import { breadcrumbJsonLd, projectJsonLd } from "@/lib/structured-data";
 import { getDictionary, isLocale } from "@/i18n";
-import { findPublishedProject } from "@/lib/published-projects";
+import { readPublishedProject } from "@/lib/published-projects";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +20,12 @@ type ProjectPageProps = { params: Promise<{ locale: string; slug: string }> };
 export async function generateMetadata({ params }: ProjectPageProps) {
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
-  const project = await findPublishedProject(locale, slug);
+  const read = await readPublishedProject(locale, slug);
+  // A catalogue that cannot be read is not a missing project: no index, and no false 404.
+  if (!read.ok) {
+    return { title: getDictionary(locale).projects.unavailable, robots: { index: false } };
+  }
+  const project = read.project;
   if (!project) notFound();
   return projectsMetadata(
     locale,
@@ -33,7 +39,21 @@ export async function generateMetadata({ params }: ProjectPageProps) {
 export default async function ProjectPage({ params }: ProjectPageProps) {
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
-  const project = await findPublishedProject(locale, slug);
+  const read = await readPublishedProject(locale, slug);
+  if (!read.ok) {
+    // Keep the page, its nav and its footer: the project is unreadable, not gone.
+    const copy = getDictionary(locale).projects;
+    return (
+      <ProjectsShell innerPath={projectPath(slug)}>
+        <h1 className="text-balance text-[2.65rem] leading-[1.05] sm:text-6xl">{copy.listTitle}</h1>
+        <div className="mt-8">
+          <ProjectsNotice>{copy.unavailable}</ProjectsNotice>
+        </div>
+      </ProjectsShell>
+    );
+  }
+
+  const project = read.project;
   if (!project) notFound();
 
   const copy = getDictionary(locale).projects;

@@ -161,6 +161,24 @@ function withExtras(row: Row, locale: Locale, ref: string): Project {
   };
 }
 
+/**
+ * The same read, for a page that must render whatever the database is doing.
+ *
+ * A page that throws on a database outage takes the whole layout with it: the response is
+ * Next's own error shell, with no lang, no dir, no navigation and no footer. A catalogue that
+ * cannot be read is a bad five minutes, not a reason to hand a visitor a bare error page, so
+ * this returns the failure instead of raising it and the page says so in its own words.
+ */
+export async function readPublishedProjects(
+  locale: Locale,
+): Promise<{ readonly ok: true; readonly projects: readonly Project[] } | { readonly ok: false }> {
+  try {
+    return { ok: true, projects: await listPublishedProjects(locale) };
+  } catch {
+    return { ok: false };
+  }
+}
+
 export async function listPublishedProjects(locale: Locale): Promise<readonly Project[]> {
   const rows = await prisma.project.findMany({
     where: { status: "PUBLISHED" },
@@ -170,6 +188,15 @@ export async function listPublishedProjects(locale: Locale): Promise<readonly Pr
   return rows.map((row, index) =>
     withExtras(row, locale, `CASE–${String(index + 1).padStart(2, "0")}`),
   );
+}
+
+/** The single-project read, with the same rule: report the failure, do not raise it. */
+export async function readPublishedProject(locale: Locale, slug: string) {
+  try {
+    return { ok: true as const, project: await findPublishedProject(locale, slug) };
+  } catch {
+    return { ok: false as const };
+  }
 }
 
 // Metadata and the page share the same lookup within a request.
