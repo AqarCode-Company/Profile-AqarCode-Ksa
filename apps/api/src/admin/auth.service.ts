@@ -122,23 +122,34 @@ export class AuthService {
   }
 
   /** Best effort: an audit failure must never fail the action it describes. */
-  async recordAudit(input: {
-    adminUserId: string | null;
-    action: string;
-    entity: string;
-    entityId?: string | null;
-    detail?: Prisma.InputJsonValue | null;
-  }): Promise<void> {
-    await this.prisma.auditLog
-      .create({
-        data: {
-          adminUserId: input.adminUserId,
-          action: input.action,
-          entity: input.entity,
-          entityId: input.entityId ?? null,
-          ...(input.detail ? { detail: input.detail } : {}),
-        },
-      })
-      .catch(() => undefined);
+  async recordAudit(input: AuditInput): Promise<void> {
+    await this.prisma.auditLog.create({ data: auditData(input) }).catch(() => undefined);
   }
+
+  /**
+   * Writes the audit record inside a caller's transaction and lets a failure through, so the
+   * change it describes rolls back with it. Use this for mutations that must not happen
+   * unrecorded; `recordAudit` stays best-effort for read-path bookkeeping.
+   */
+  async recordAuditStrict(client: Prisma.TransactionClient, input: AuditInput): Promise<void> {
+    await client.auditLog.create({ data: auditData(input) });
+  }
+}
+
+export type AuditInput = {
+  adminUserId: string | null;
+  action: string;
+  entity: string;
+  entityId?: string | null;
+  detail?: Prisma.InputJsonValue | null;
+};
+
+function auditData(input: AuditInput): Prisma.AuditLogUncheckedCreateInput {
+  return {
+    adminUserId: input.adminUserId,
+    action: input.action,
+    entity: input.entity,
+    entityId: input.entityId ?? null,
+    ...(input.detail ? { detail: input.detail } : {}),
+  };
 }
