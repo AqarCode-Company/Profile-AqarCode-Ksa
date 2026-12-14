@@ -28,9 +28,7 @@ export function ServiceList({
               {localizeDigits(String(index + 1).padStart(2, "0"), locale)}
             </bdi>
             <div className="min-w-0 flex-1">
-              <h2 className="text-balance text-2xl leading-tight sm:text-3xl">
-                {service.title}
-              </h2>
+              <h2 className="text-balance text-2xl leading-tight sm:text-3xl">{service.title}</h2>
               <p className="mt-3 max-w-3xl leading-relaxed text-muted-foreground">
                 {service.description}
               </p>
