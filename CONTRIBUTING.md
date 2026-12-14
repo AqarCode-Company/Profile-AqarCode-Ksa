@@ -18,7 +18,7 @@ GitHub Actions is the source of truth for required checks. The root package does
 - Cross-app request, response and permission contracts belong in `packages/contracts`.
 - Shared formatting and design tokens belong in `packages/config` and `packages/tokens`.
 
-Do not add files under the retired `apps/web` path. Keep legacy admin and direct database routes in `apps/web-next` until issue #76's production cutover and rollback checks pass.
+Do not add files under the retired `apps/web` path or restore the removed `apps/web-next/app/[locale]/admin` dashboard. Keep the public site's direct database routes only until issue #76's API cutover and rollback checks pass.
 
 ## Verification
 
