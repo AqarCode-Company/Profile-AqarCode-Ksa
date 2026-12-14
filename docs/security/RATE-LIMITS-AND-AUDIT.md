@@ -1,0 +1,79 @@
+# Rate limits and the audit trail
+
+Part of #86. Two questions: what stops one client from hammering the API, and what does the
+repository record about who did what. Verified against `main` at a5956ee.
+
+## Rate limits
+
+| Where               | Limit                            | Key        | What it stops                            |
+| ------------------- | -------------------------------- | ---------- | ---------------------------------------- |
+| `POST /contact`     | 5 per 10 minutes                 | client IP  | a script filling the contact form        |
+| `POST /admin/login` | 20 per 15 minutes                | client IP  | one host walking a list of emails        |
+| `POST /admin/login` | 8 failed attempts per 15 minutes | email + IP | a run against one account (pre-existing) |
+
+The first two are `@RateLimit({ limit, windowMs })` on the handler, enforced by
+`RateLimitGuard` through `FixedWindowLimiter` (`apps/api/src/rate-limit/`). The guard is
+registered globally but does nothing to a route that does not ask for it, so a route opts in.
+
+A refusal is `429` with a `Retry-After` header and the body `{ ok: false, error: "rate_limited" }`.
+The global exception filter normally flattens every client error to `request_failed`; it passes
+this one code through because the exception body names it with `ok: false`, and a framework
+exception's body never does, so no framework message can reach a client that way.
+
+The login endpoint carries both limits on purpose: the per-email-and-IP throttle in `AuthService`
+stops a run against one account, and the per-IP limit stops one host from trying many accounts
+at full speed. The two counters are separate, and so are the counters for every other route.
+
+### What these limits are not
+
+- **They are per process.** Two API instances count separately, and a restart forgets. Without a
+  shared store (Redis, or a table) this is a speed bump, not a quota. It is enough to stop one
+  client from hammering one endpoint; it will not stop a distributed one.
+- **They depend on the client address being real.** Behind a load balancer every request arrives
+  from the proxy, which would collapse all clients into one bucket. Set `TRUST_PROXY=1` when one
+  hop of forwarding is ours, and leave it unset when the API is reached directly. With it set
+  wrongly, the limit is either global (too strict) or keyed on a header a client can forge
+  (too loose).
+- **Nothing is recorded when a limit trips.** The refusal appears in the request log and nowhere
+  else, so a sustained attempt leaves no audit entry. If that matters, the next step is a counter
+  on the refusal, not a row per refused request.
+
+## The audit trail
+
+Every row is `AuditLog`: actor (`adminUserId`, nullable), `action`, `entity`, `entityId`, a JSON
+`detail`, and `createdAt`.
+
+Recorded today:
+
+| Action                                      | Written by               | Detail                             |
+| ------------------------------------------- | ------------------------ | ---------------------------------- |
+| `admin.login`                               | `AdminController.login`  | client IP                          |
+| `admin.login_failed`                        | `AdminController.login`  | attempted email, reason, client IP |
+| `admin.logout`                              | `AdminController.logout` | -                                  |
+| `project.create`/`update`/`status`/`delete` | `ProjectsService`        | changed fields / status transition |
+| `tech.create`/`update`/`delete`             | `TechGroupsService`      | group and items                    |
+| `story.create`/`update`/`delete`            | `StoryChaptersService`   | chapter                            |
+| `admin.create`/`update`/`password`/`delete` | `AdminUsersService`      | role and account changes           |
+| `message.status`                            | `MessagesService`        | previous and new status            |
+
+Every mutation writes its audit row **inside the same transaction** as the change
+(`recordAuditStrict`), so a change that cannot be audited does not happen. Login bookkeeping uses
+the best-effort `recordAudit`, because a failed audit must not fail a sign-in.
+
+What this review changed: a failed sign-in against an address with no account used to record
+`entityId: null`, which made a run through a list of emails invisible. It now records the attempted
+address, whether the account exists, and the client IP, so the trail shows what was tried.
+
+### Open, and for a decision rather than a fix
+
+1. **Audit rows carry no client address** except the two login actions, which put it in `detail`.
+   A mutation's row says who, not from where. Adding it means threading the request through every
+   service; worth doing only if the trail is going to be read forensically.
+2. **No retention policy.** The table grows without bound. A monthly job, or a documented manual
+   step, is a deployment decision.
+3. **Any signed-in admin can read `/admin/audit`.** That is deliberate: `permissions.ts` says reads
+   are open to any signed-in admin and only mutations are role-gated. If an EDITOR should not see
+   the trail, that is a product call, not a bug.
+4. **Contact submissions are not audited.** They are stored as messages and read there, and the
+   honeypot deliberately writes nothing at all, so a bot leaves no row. The trade is that a
+   submission refused by the new rate limit is invisible too.

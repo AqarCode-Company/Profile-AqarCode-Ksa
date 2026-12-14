@@ -16,6 +16,13 @@ async function bootstrap(): Promise<void> {
   app.use(requestLogger.use.bind(requestLogger));
   app.useGlobalFilters(new HttpExceptionFilter());
 
+  // Behind a load balancer every request arrives from the proxy's address, which would turn a
+  // per-client rate limit into one shared bucket. TRUST_PROXY=1 says one hop of forwarding is
+  // ours; leave it unset when the API is reached directly.
+  if (process.env["TRUST_PROXY"] === "1") {
+    app.getHttpAdapter().getInstance().set("trust proxy", 1);
+  }
+
   app.enableCors({
     origin: (process.env["CORS_ORIGINS"] ?? "").split(",").filter(Boolean),
     credentials: false,

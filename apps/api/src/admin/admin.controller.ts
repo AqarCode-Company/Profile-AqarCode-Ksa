@@ -4,6 +4,7 @@ import type { AdminUser } from "@prisma/client";
 import type { Request, Response } from "express";
 
 import { PrismaService } from "../prisma/prisma.service";
+import { RateLimit } from "../rate-limit/rate-limit.guard";
 import { toAuditEntry } from "./admin-shapes";
 import { AuthService, verifyPassword } from "./auth.service";
 import { bearer } from "./bearer";
@@ -20,9 +21,16 @@ export class AdminController {
     private readonly prisma: PrismaService,
   ) {}
 
-  /** Sign-in answers a bearer token and the identity; every failure looks the same. */
+  /**
+   * Sign-in answers a bearer token and the identity; every failure looks the same.
+   *
+   * Two limits, on purpose. The per-email-and-IP throttle in AuthService stops a run against
+   * one account; this one is keyed by the client alone, so one host cannot walk a list of
+   * emails through it at full speed.
+   */
   @Post("login")
   @HttpCode(200)
+  @RateLimit({ limit: 20, windowMs: 15 * 60 * 1000 })
   async login(
     @Body() body: unknown,
     @Req() req: Request,
@@ -51,11 +59,18 @@ export class AdminController {
 
     if (!admin || !valid) {
       this.auth.noteFailedAttempt(key);
+      // The attempted address is kept even when no account matches it, so a run through a list
+      // of emails is visible in the audit trail instead of collapsing into anonymous failures.
       await this.auth.recordAudit({
         adminUserId: admin?.id ?? null,
         action: "admin.login_failed",
         entity: "AdminUser",
-        entityId: admin?.id ?? null,
+        entityId: admin?.id ?? email,
+        detail: {
+          email,
+          reason: admin ? "wrong_password" : "unknown_email",
+          ip: req.ip ?? null,
+        },
       });
       res.status(401);
       return { ok: false, error: "invalid_credentials" };
@@ -75,6 +90,7 @@ export class AdminController {
       action: "admin.login",
       entity: "AdminUser",
       entityId: admin.id,
+      detail: { ip: req.ip ?? null },
     });
 
     return {
