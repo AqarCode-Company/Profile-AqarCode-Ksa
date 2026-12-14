@@ -6,8 +6,10 @@ import { RoleSelect } from "@/components/users/role-select";
 import { UserCreateForm } from "@/components/users/user-create-form";
 import { UserRowActions } from "@/components/users/user-row-actions";
 import { Badge } from "@/components/ui/badge";
+import { buttonClass } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty";
+import { Pager } from "@/components/ui/pager";
 import { PageHeader } from "@/components/ui/page-header";
 import { apiFetch, sessionToken } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
@@ -17,15 +19,34 @@ import { requireAdmin } from "@/lib/session";
 export const metadata: Metadata = { title: "الفريق" };
 export const dynamic = "force-dynamic";
 
-export default async function UsersPage() {
+const PAGE_SIZE = 20;
+
+export default async function UsersPage({
+  searchParams,
+}: {
+  readonly searchParams: Promise<{ q?: string; page?: string }>;
+}) {
   const admin = await requireAdmin();
   const token = await sessionToken();
   const isOwner = admin.role === "OWNER";
 
-  const result = await apiFetch<{ ok: boolean; users: readonly AdminUserRow[] }>("/admin/users", {
-    token,
-  });
+  const { q, page: pageRaw } = await searchParams;
+  const requestedPage = Math.max(1, Number(pageRaw ?? "1") || 1);
+  const query = new URLSearchParams({ page: String(requestedPage), pageSize: String(PAGE_SIZE) });
+  if (q) query.set("q", q);
+
+  const result = await apiFetch<{
+    ok: boolean;
+    users: readonly AdminUserRow[];
+    page: number;
+    pageSize: number;
+    total: number;
+    totalPages: number;
+  }>(`/admin/users?${query.toString()}`, { token });
   const users = result.data?.users ?? [];
+  const page = result.data?.page ?? requestedPage;
+  const total = result.data?.total ?? 0;
+  const totalPages = result.data?.totalPages ?? 1;
 
   return (
     <div className="space-y-6">
@@ -50,11 +71,24 @@ export default async function UsersPage() {
         </p>
       ) : null}
 
+      <form method="get" className="flex flex-wrap items-center gap-2">
+        <input
+          type="search"
+          name="q"
+          defaultValue={q ?? ""}
+          placeholder="ابحث بالإيميل"
+          className="h-10 min-w-0 flex-1 rounded-full border border-border bg-card px-3 text-sm text-foreground placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
+        />
+        <button type="submit" className={buttonClass("secondary", "md", "shrink-0")}>
+          بحث
+        </button>
+      </form>
+
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader
             title="أعضاء الفريق"
-            description={`${users.length} عضو`}
+            description={`${total} عضو`}
             action={<Badge tone="primary">{roleLabel[admin.role]}</Badge>}
           />
 
@@ -127,6 +161,15 @@ export default async function UsersPage() {
           </Card>
         )}
       </div>
+
+      <Pager
+        path="/users"
+        params={{ q }}
+        page={page}
+        totalPages={totalPages}
+        total={total}
+        label="تنقّل بين صفحات الفريق"
+      />
     </div>
   );
 }

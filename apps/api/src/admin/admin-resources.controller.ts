@@ -11,7 +11,13 @@ import {
   Query,
   Res,
 } from "@nestjs/common";
-import type { AdminOverview, AdminUserRow } from "@ms-realestate/contracts";
+import {
+  projectCategorySlugs,
+  storedCategoriesFor,
+  type AdminOverview,
+  type AdminUserRow,
+  type ProjectCategorySlug,
+} from "@ms-realestate/contracts";
 import type { AdminUser, Prisma } from "@prisma/client";
 import type { Response } from "express";
 
@@ -173,6 +179,7 @@ export class AdminResourcesController {
     @Query("order") orderRaw: string | undefined,
     @Query("q") qRaw: string | undefined,
     @Query("status") statusRaw: string | undefined,
+    @Query("category") categoryRaw: string | undefined,
     @Res({ passthrough: true }) res: Response,
   ): Promise<
     | {
@@ -201,6 +208,14 @@ export class AdminResourcesController {
     const where: Prisma.ProjectWhereInput = {};
     const status = statusRaw?.trim().toUpperCase();
     if (status === "DRAFT" || status === "PUBLISHED") where.status = status;
+    const category = categoryRaw?.trim();
+    if (category) {
+      if (!(projectCategorySlugs as readonly string[]).includes(category)) {
+        res.status(400);
+        return { ok: false, error: "category_invalid" };
+      }
+      where.category = { in: storedCategoriesFor(category as ProjectCategorySlug) as never };
+    }
     const search = qRaw?.trim();
     if (search) {
       where.OR = [
