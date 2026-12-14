@@ -34,7 +34,7 @@ generic repository layer.
 ## Module ownership
 
 | Module               | Owns                                                                                                                                                                                   |
-| ---                  | ---                                                                                                                                                                                    |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `projects`           | Public, published-project queries and response data; admin project validation, relation resolution, and transactional create/update/delete operations live in `admin/ProjectsService`. |
 | `contact`            | Submission parsing, honeypot handling, throttling boundary, and persistence for the public contact form.                                                                               |
 | `admin`              | Session authentication, role authorization, admin reads, account/message operations, and audit views. Mutating workflows are delegated to focused services where present.              |
