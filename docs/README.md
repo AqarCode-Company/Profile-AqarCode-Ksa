@@ -14,6 +14,10 @@
 - [Testing](development/testing.md)
 - [Deployment](development/deployment.md)
 
+## Operations
+
+- [Neon PostgreSQL recovery runbook](operations/NEON-RECOVERY.md)
+
 ## Security and quality
 
 - [Security policy](security/SECURITY-POLICY.md)
