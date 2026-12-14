@@ -4,7 +4,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { localizeDigits } from "@/i18n/format";
 import type { Locale } from "@/i18n";
 
-import { getServiceCatalog, getServiceEntries, type ServiceEntry } from "./catalog";
+import { getServiceCatalog, type ServiceEntry } from "./catalog";
 
 export function ServiceList({
   locale,
