@@ -26,7 +26,6 @@ import { PrismaService } from "../prisma/prisma.service";
 import {
   parseAdminUserInput,
   parseAdminUserPatch,
-  parseContactStatus,
   parseProjectInput,
   parseProjectPatch,
 } from "./admin-input";
@@ -41,6 +40,7 @@ import {
 } from "./admin-shapes";
 import { AuthService, hashPassword } from "./auth.service";
 import { StoryChaptersService } from "./story-chapters.service";
+import { MessagesService } from "./messages.service";
 import { TechGroupsService } from "./tech-groups.service";
 import { bearer } from "./bearer";
 import { can, type Permission } from "./permissions";
@@ -49,7 +49,6 @@ type Failure = { readonly ok: false; readonly error: string };
 
 /** Column allow-lists: the dashboard may order by these and by nothing else. */
 const projectSorts = ["sortOrder", "slug", "titleEn", "titleAr", "createdAt", "updatedAt"] as const;
-const messageSorts = ["createdAt", "name", "email", "status"] as const;
 const userSorts = ["createdAt", "email", "role", "name"] as const;
 
 /**
@@ -64,6 +63,7 @@ export class AdminResourcesController {
     private readonly prisma: PrismaService,
     private readonly chapters: StoryChaptersService,
     private readonly tech: TechGroupsService,
+    private readonly messages: MessagesService,
   ) {}
 
   /** The signed-in admin, or the failure that answers the request. */
@@ -537,47 +537,28 @@ export class AdminResourcesController {
     const actor = await this.actor(header, res);
     if (AdminResourcesController.isFailure(actor)) return actor;
 
-    const parsed = parsePageQuery(
-      { page: pageRaw, pageSize: pageSizeRaw ?? limitRaw, sort: sortRaw, order: orderRaw },
-      messageSorts,
-      { field: "createdAt", direction: "desc" },
-    );
-    if (!parsed.ok) {
-      res.status(400);
-      return { ok: false, error: parsed.error };
+    const result = await this.messages.list({
+      status: statusRaw,
+      page: pageRaw,
+      pageSize: pageSizeRaw,
+      limit: limitRaw,
+      sort: sortRaw,
+      order: orderRaw,
+      q: qRaw,
+    });
+    if (!result.ok) {
+      res.status(result.status);
+      return { ok: false, error: result.error };
     }
 
-    const status = statusRaw ? parseContactStatus(statusRaw) : null;
-    const where: Prisma.ContactMessageWhereInput = status ? { status } : {};
-    const search = qRaw?.trim();
-    if (search) {
-      where.OR = [
-        { name: { contains: search, mode: "insensitive" } },
-        { email: { contains: search, mode: "insensitive" } },
-        { subject: { contains: search, mode: "insensitive" } },
-        { message: { contains: search, mode: "insensitive" } },
-      ];
-    }
-
-    const [rows, total] = await Promise.all([
-      this.prisma.contactMessage.findMany({
-        where,
-        orderBy: [
-          { [parsed.value.sort.field]: parsed.value.sort.direction },
-        ] as Prisma.ContactMessageOrderByWithRelationInput[],
-        skip: parsed.value.skip,
-        take: parsed.value.take,
-      }),
-      this.prisma.contactMessage.count({ where }),
-    ]);
-
+    const page = result.value;
     return {
       ok: true,
-      messages: rows.map(toAdminMessage),
-      page: parsed.value.page,
-      pageSize: parsed.value.pageSize,
-      total,
-      totalPages: Math.max(1, Math.ceil(total / parsed.value.pageSize)),
+      messages: page.rows.map(toAdminMessage),
+      page: page.page,
+      pageSize: page.pageSize,
+      total: page.total,
+      totalPages: page.totalPages,
     };
   }
 
@@ -591,37 +572,12 @@ export class AdminResourcesController {
     const actor = await this.actor(header, res, "message:update");
     if (AdminResourcesController.isFailure(actor)) return actor;
 
-    const raw = (body ?? {}) as Record<string, unknown>;
-    const status = parseContactStatus(raw["status"]);
-    if (!status) {
-      res.status(400);
-      return { ok: false, error: "status_invalid" };
+    const result = await this.messages.updateStatus(actor, id, body);
+    if (!result.ok) {
+      res.status(result.status);
+      return { ok: false, error: result.error };
     }
-
-    const existing = await this.prisma.contactMessage.findUnique({ where: { id } });
-    if (!existing) {
-      res.status(404);
-      return { ok: false, error: "not_found" };
-    }
-
-    const row = await this.prisma.contactMessage.update({
-      where: { id },
-      data: {
-        status,
-        // The first time anyone opens it, the timestamp is set and never moved again.
-        ...(existing.readAt === null && status !== "NEW" ? { readAt: new Date() } : {}),
-      },
-    });
-
-    await this.auth.recordAudit({
-      adminUserId: actor.id,
-      action: "message.status",
-      entity: "ContactMessage",
-      entityId: id,
-      detail: { from: existing.status, to: status },
-    });
-
-    return { ok: true, message: toAdminMessage(row) };
+    return { ok: true, message: toAdminMessage(result.value) };
   }
 
   /* ---------- tech stack ---------- */
