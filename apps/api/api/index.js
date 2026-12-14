@@ -17,7 +17,8 @@ let serverPromise = null;
 
 async function buildServer() {
   const app = await NestFactory.create(AppModule, { cors: false, logger: ["error", "warn"] });
-  configureApiApp(app);
+  // Vercel sanitizes X-Forwarded-For at its edge; trust only its single forwarded hop.
+  configureApiApp(app, { trustProxyHops: 1 });
   await app.init();
   return app.getHttpAdapter().getInstance();
 }

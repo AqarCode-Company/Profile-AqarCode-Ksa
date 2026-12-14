@@ -51,13 +51,27 @@ describe("configureApiApp", () => {
     }
   });
 
-  test("trusts one proxy hop only when explicitly configured", () => {
+  test("trusts one proxy hop only when the long-running host opts in", () => {
     const previousTrustProxy = process.env["TRUST_PROXY"];
     process.env["TRUST_PROXY"] = "1";
 
     try {
       const configured = mockApplication();
       configureApiApp(configured.app);
+      expect(configured.proxySettings).toEqual([["trust proxy", 1]]);
+    } finally {
+      if (previousTrustProxy === undefined) delete process.env["TRUST_PROXY"];
+      else process.env["TRUST_PROXY"] = previousTrustProxy;
+    }
+  });
+
+  test("allows the Vercel adapter to configure its sanitized single proxy hop", () => {
+    const previousTrustProxy = process.env["TRUST_PROXY"];
+    delete process.env["TRUST_PROXY"];
+
+    try {
+      const configured = mockApplication();
+      configureApiApp(configured.app, { trustProxyHops: 1 });
       expect(configured.proxySettings).toEqual([["trust proxy", 1]]);
     } finally {
       if (previousTrustProxy === undefined) delete process.env["TRUST_PROXY"];
