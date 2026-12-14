@@ -1,0 +1,14 @@
+{
+  "name": "@ms-realestate/tokens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The AqarCode brand and semantic design tokens, as plain CSS custom properties.",
+  "exports": {
+    ".": "./tokens.css",
+    "./tokens.css": "./tokens.css"
+  },
+  "files": [
+    "tokens.css",
+    "README.md"
+  ]
+}
