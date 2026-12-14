@@ -1,4 +1,4 @@
-import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
+import { HttpException, HttpStatus, Injectable, Optional } from "@nestjs/common";
 
 import { FixedWindowLimiter, type RateLimitDecision } from "./fixed-window";
 
@@ -19,7 +19,7 @@ export interface RateLimitOptions {
 export class RateLimitService {
   private readonly limiters = new Map<string, FixedWindowLimiter>();
 
-  constructor(private readonly now: () => number = Date.now) {}
+  constructor(@Optional() private readonly now: () => number = Date.now) {}
 
   take(route: string, clientKey: string, options: RateLimitOptions): RateLimitDecision {
     return this.limiterFor(route, options).take(clientKey);

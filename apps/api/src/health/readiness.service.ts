@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, Optional } from "@nestjs/common";
 
 import { PrismaService } from "../prisma/prisma.service";
 
@@ -20,6 +20,7 @@ export class ReadinessService {
 
   constructor(
     private readonly prisma: PrismaService,
+    @Optional()
     private readonly timeoutMs: number = DEFAULT_READINESS_TIMEOUT_MS,
   ) {}
 
