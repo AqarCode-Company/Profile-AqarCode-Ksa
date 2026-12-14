@@ -45,7 +45,10 @@ published content, audit history, repository access, and deployment credentials.
   `apps/admin/lib/origin.ts`.
 - API CORS uses an explicit `CORS_ORIGINS` allow-list and disables credentialed CORS.
 - The API writes audit records for mutations inside the same transaction as the data change.
-  Its request context adds the client IP and user agent to audit detail.
+  Its request context adds the client IP and user agent to audit detail. Login, failed-login, and
+  logout events remain best-effort so an audit-store outage cannot block authentication; failed
+  writes emit a structured operational log containing only the action, entity type, and error type.
+  The log is a visibility fallback, not a durable copy of the audit event.
 
 ## Rate limits and client IP handling
 
