@@ -40,9 +40,9 @@ curl -s https://<api-url>/health                                          # {"st
 
 The API answers two probes, and they mean different things:
 
-| Endpoint          | Meaning                                                                                   |
-| ----------------- | ----------------------------------------------------------------------------------------- |
-| `GET /health`     | Liveness. The process is up. No database, no auth, nothing that can be slow.               |
+| Endpoint            | Meaning                                                                                                                                                              |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /health`       | Liveness. The process is up. No database, no auth, nothing that can be slow.                                                                                         |
 | `GET /health/ready` | Readiness. `200 {"status":"ready"}` while `SELECT 1` answers within 2s; otherwise `503 {"status":"not_ready","reason":"database_unreachable"}` or `"shutting_down"`. |
 
 Point a container or platform health check at `/health/ready` so a database outage stops
