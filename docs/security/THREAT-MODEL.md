@@ -91,7 +91,8 @@ are called out below as open rather than assumed safe.
    [CSRF-CORS-REVIEW.md](CSRF-CORS-REVIEW.md). The remaining question is the older
    Prisma-backed dashboard in `apps/web-next`, which keeps its own cookie and its own 30-day
    session.
-4. **Session lifetime** - 30 days with no rotation is generous for an admin surface.
+4. **Session lifetime** - now 7 days on both dashboards and the API, from one constant, but still
+   with no rotation and no "sign out everywhere".
 5. **Audit retention and access** - who can read the log, and for how long, is not defined.
 
 Each of these should become its own narrowly scoped issue rather than a paragraph here.

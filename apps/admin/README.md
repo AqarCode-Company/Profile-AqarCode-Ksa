@@ -6,7 +6,7 @@ database: every read and write goes through `apps/api` on a bearer token.
 ## What it does
 
 - **Sign in / sign out** — `POST /admin/login` answers a token, kept in an httpOnly cookie
-  (`aq_admin_token`). The password never reaches the browser again.
+  (`__Host-aq_admin_token`). The password never reaches the browser again.
 - **Overview** — the counters, the newest messages and the last audit lines.
 - **Projects** — list, search, filter, create, edit, delete, publish and unpublish, with
   the Arabic and English copy side by side.

@@ -110,7 +110,7 @@ export const helpCopy: Record<Locale, HelpCopy> = {
           ],
           [
             "Staff sign-in",
-            "The staff dashboard uses an authentication cookie named aq_admin_session after sign-in. It is not used for ordinary public browsing. Its configured lifetime is up to 30 days, and signing out clears the cookie.",
+            "The staff dashboard uses an authentication cookie named __Host-aq_admin_session after sign-in. It is not used for ordinary public browsing. Its configured lifetime is 7 days, and signing out clears the cookie.",
           ],
           [
             "Analytics and provider storage",
@@ -264,7 +264,7 @@ export const helpCopy: Record<Locale, HelpCopy> = {
           ],
           [
             "دخول فريق العمل",
-            "تستخدم لوحة الفريق ملف ارتباط باسم aq_admin_session بعد تسجيل الدخول. لا يُستخدم في التصفح العام. مدة الملف المضبوطة تصل إلى ٣٠ يومًا، ويُحذف عند تسجيل الخروج.",
+            "تستخدم لوحة الفريق ملف ارتباط باسم __Host-aq_admin_session بعد تسجيل الدخول. لا يُستخدم في التصفح العام. مدة الملف المضبوطة ٧ أيام، ويُحذف عند تسجيل الخروج.",
           ],
           [
             "التحليلات وتخزين المزوّدين",
