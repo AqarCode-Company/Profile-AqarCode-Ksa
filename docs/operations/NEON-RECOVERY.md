@@ -4,11 +4,9 @@ This runbook records the recovery objectives selected for production. It does no
 
 ## Approved objectives
 
-| Objective | Target | Evidence still required |
-| --- | --- | --- |
-| Recovery point objective (RPO) | At most 1 hour of data loss | Confirm the production Neon history window and alerting in the project console |
-| Recovery time objective (RTO) | Restore service within 4 hours | Record a timed isolated restore drill, including validation and application cutover |
-| Recovery history | 30 days | Configure 30 days in Neon; the current Neon documentation says 30 days requires the Scale plan |
+- **Recovery point objective (RPO):** At most 1 hour of data loss. Confirm the production Neon history window and alerting in the project console.
+- **Recovery time objective (RTO):** Restore service within 4 hours. Record a timed isolated restore drill, including validation and application cutover.
+- **Recovery history:** 30 days. Configure 30 days in Neon; the current Neon documentation says 30 days requires the Scale plan.
 
 Neon's history window is the period available for instant restore and historical branches. Neon currently documents instant restore history up to 6 hours on Free, 7 days on Launch, or 30 days on Scale. Confirm current plan limits and billing in the Neon console before relying on this target. A history window is not an independent export: maintain a separate encrypted logical backup if recovery must remain possible after project deletion, provider/account loss, or expiry of the history window.
 
