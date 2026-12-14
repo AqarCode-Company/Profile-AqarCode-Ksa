@@ -78,6 +78,17 @@ export class AuthService {
     this.attempts.delete(key);
   }
 
+  async findAdminByEmail(email: string): Promise<AdminUser | null> {
+    return this.prisma.adminUser.findUnique({ where: { email } });
+  }
+
+  async markLogin(adminUserId: string): Promise<void> {
+    await this.prisma.adminUser.update({
+      where: { id: adminUserId },
+      data: { lastLoginAt: new Date() },
+    });
+  }
+
   async createSession(
     adminUserId: string,
     meta: SessionMeta = {},
