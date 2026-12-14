@@ -6,10 +6,11 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
   const requested = request.nextUrl.searchParams.get("next") ?? "";
-  const safePath =
-    /^\/(ar|en)\/(services|contact|pricing\/(starter|mid|expanded|custom))$/.test(requested)
-      ? requested
-      : "/ar";
+  const safePath = /^\/(ar|en)\/(services|contact|pricing\/(starter|mid|expanded|custom))$/.test(
+    requested,
+  )
+    ? requested
+    : "/ar";
   const response = NextResponse.redirect(new URL(safePath, request.url), 303);
   response.cookies.set(CONTENT_PREVIEW_COOKIE, "", {
     httpOnly: true,
