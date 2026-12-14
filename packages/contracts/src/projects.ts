@@ -20,6 +20,17 @@ const storageCategorySlugs = {
   ACCESSORIES: "accessories",
 } as const satisfies Record<string, ProjectCategorySlug>;
 
+/**
+ * Every stored value a category slug still resolves from, so a filter keeps matching rows
+ * written before the taxonomy migration. The one row whose stored value disagrees with the
+ * slug the site shows (Al Marsa Yacht) is not covered here; it is a display mapping only.
+ */
+export function storedCategoriesFor(slug: ProjectCategorySlug): readonly string[] {
+  return Object.entries(storageCategorySlugs)
+    .filter(([, value]) => value === slug)
+    .map(([stored]) => stored);
+}
+
 /** Project existing rows without rewriting them while old readers still run. */
 export function resolveStoredProjectCategory(
   category: keyof typeof storageCategorySlugs,

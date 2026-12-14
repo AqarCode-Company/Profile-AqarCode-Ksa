@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty";
+import { Pager, withParams } from "@/components/ui/pager";
 import { PageHeader } from "@/components/ui/page-header";
 import { apiFetch, sessionToken } from "@/lib/api";
 import { formatDate } from "@/lib/format";
@@ -22,28 +23,27 @@ type Query = {
   readonly status?: string;
   readonly category?: string;
   readonly created?: string;
+  readonly sort?: string;
+  readonly order?: string;
+  readonly page?: string;
 };
 
-function matches(project: AdminProject, query: Query): boolean {
-  const q = (query.q ?? "").trim().toLowerCase();
-  if (q) {
-    const haystack = [project.titleAr, project.titleEn, project.slug, project.summaryAr]
-      .join(" ")
-      .toLowerCase();
-    if (!haystack.includes(q)) return false;
-  }
-  if (query.status && project.status !== query.status) return false;
-  if (query.category && project.category !== query.category) return false;
-  return true;
-}
+/** The API owns the filtering, so the page only decides how many rows to show. */
+const PAGE_SIZE = 20;
+
+const sortOptions: readonly { readonly value: string; readonly label: string }[] = [
+  { value: "sortOrder:asc", label: "الترتيب" },
+  { value: "titleAr:asc", label: "الاسم أ-ي" },
+  { value: "updatedAt:desc", label: "آخر تحديث" },
+  { value: "createdAt:desc", label: "الأحدث إنشاءً" },
+];
 
 function tabHref(query: Query, status: string): string {
-  const params = new URLSearchParams();
-  if (query.q) params.set("q", query.q);
-  if (query.category) params.set("category", query.category);
-  if (status) params.set("status", status);
-  const search = params.toString();
-  return search ? `/projects?${search}` : "/projects";
+  return withParams(
+    "/projects",
+    { q: query.q, category: query.category, sort: query.sort, order: query.order },
+    { status },
+  );
 }
 
 export default async function ProjectsPage({
@@ -55,13 +55,35 @@ export default async function ProjectsPage({
   const query = await searchParams;
   const token = await sessionToken();
 
-  const result = await apiFetch<{ ok: boolean; projects: readonly AdminProject[] }>(
-    "/admin/projects",
-    { token },
-  );
+  const requestedPage = Math.max(1, Number(query.page ?? "1") || 1);
+  // The sort control submits "field:order" in one value; older links use two parameters.
+  const rawSort = query.sort ?? "sortOrder";
+  const [sortField, sortOrder] = rawSort.includes(":")
+    ? rawSort.split(":")
+    : [rawSort, query.order ?? "asc"];
+  const apiQuery = new URLSearchParams({
+    page: String(requestedPage),
+    pageSize: String(PAGE_SIZE),
+    sort: sortField ?? "sortOrder",
+    order: sortOrder === "desc" ? "desc" : "asc",
+  });
+  if (query.q) apiQuery.set("q", query.q);
+  if (query.status) apiQuery.set("status", query.status);
+  if (query.category) apiQuery.set("category", query.category);
 
-  const all = result.data?.projects ?? [];
-  const projects = all.filter((project) => matches(project, query));
+  const result = await apiFetch<{
+    ok: boolean;
+    projects: readonly AdminProject[];
+    page: number;
+    pageSize: number;
+    total: number;
+    totalPages: number;
+  }>(`/admin/projects?${apiQuery.toString()}`, { token });
+
+  const projects = result.data?.projects ?? [];
+  const total = result.data?.total ?? 0;
+  const page = result.data?.page ?? requestedPage;
+  const totalPages = result.data?.totalPages ?? 1;
   const canDelete = admin.role === "OWNER";
 
   const tabs: readonly { label: string; value: string }[] = [
@@ -130,6 +152,7 @@ export default async function ProjectsPage({
           className="flex w-full flex-col gap-2 sm:flex-1 sm:flex-row sm:items-center"
         >
           {query.status ? <input type="hidden" name="status" value={query.status} /> : null}
+          <input type="hidden" name="page" value="1" />
           <div className="relative min-w-0 flex-1 sm:max-w-xs">
             <Search className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground" />
             <input
@@ -141,6 +164,18 @@ export default async function ProjectsPage({
             />
           </div>
           <div className="flex gap-2">
+            <select
+              name="sort"
+              defaultValue={query.sort ? `${query.sort}:${query.order ?? "asc"}` : "sortOrder:asc"}
+              aria-label="الترتيب"
+              className="h-10 flex-1 cursor-pointer rounded-full border border-border bg-card px-3 text-sm text-foreground focus-visible:border-primary focus-visible:outline-none sm:flex-none"
+            >
+              {sortOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
             <select
               name="category"
               defaultValue={query.category ?? ""}
@@ -161,24 +196,24 @@ export default async function ProjectsPage({
         </form>
       </div>
 
-      <p className="text-xs text-muted-foreground">
-        {projects.length === all.length
-          ? `${all.length} مشروع`
-          : `${projects.length} من ${all.length} مشروع`}
-      </p>
+      <p className="text-xs text-muted-foreground">{total} مشروع مطابق</p>
 
       {projects.length === 0 ? (
         <Card className="p-4">
           <EmptyState
             icon={<Building2 className="size-5" />}
-            title={all.length === 0 ? "مفيش مشاريع بعد" : "مفيش نتائج للتصفية دي"}
+            title={
+              total === 0 && !query.q && !query.status && !query.category
+                ? "مفيش مشاريع بعد"
+                : "مفيش نتائج للتصفية دي"
+            }
             description={
-              all.length === 0
+              total === 0 && !query.q && !query.status && !query.category
                 ? "ابدأ بإضافة أول مشروع، وحدّد حالته كمسودة لحد ما تجهز."
                 : "جرّب كلمة بحث تانية أو شيل التصفية."
             }
             action={
-              all.length === 0 ? (
+              total === 0 && !query.q && !query.status && !query.category ? (
                 <Link href="/projects/new" className={buttonClass("primary", "sm")}>
                   <Plus className="size-3.5" />
                   مشروع جديد
@@ -298,6 +333,21 @@ export default async function ProjectsPage({
           </ul>
         </>
       )}
+
+      <Pager
+        path="/projects"
+        params={{
+          q: query.q,
+          status: query.status,
+          category: query.category,
+          sort: query.sort,
+          order: query.order,
+        }}
+        page={page}
+        totalPages={totalPages}
+        total={total}
+        label="تنقّل بين صفحات المشاريع"
+      />
     </div>
   );
 }
