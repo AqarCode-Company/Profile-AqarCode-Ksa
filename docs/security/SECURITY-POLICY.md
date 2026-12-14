@@ -2,62 +2,28 @@
 
 ## Scope
 
-The implemented, deployed application is `apps/web`. `apps/api` and `apps/admin` are
-documentation-only placeholders and are not services. `packages/config` contains formatting
-configuration, and `packages/contracts` documents a future API boundary; neither executes at
-runtime.
+The repository contains executable code in `apps/web-next`, `apps/admin` and `apps/api`. The public site still has legacy direct-database routes and admin actions while issue #76's production cutover is pending. Shared authorization contracts are in `packages/contracts`.
 
-Security work for this repository covers:
-
-- the frontend runtime and SSR bundle in `apps/web`;
-- the root workspace toolchain and lockfile;
-- CI quality gates and build verification;
-- repository access and dependency supply chain.
+The current source review and deployment risks are in [THREAT-MODEL.md](THREAT-MODEL.md). Code review and green CI do not verify the production host.
 
 ## Reporting a vulnerability
 
-Report suspected vulnerabilities privately through the repository's GitHub Security Advisories
-"Report a vulnerability" flow. Do not open a public issue for an exploitable vulnerability.
+Report suspected vulnerabilities privately through this repository's GitHub Security Advisories “Report a vulnerability” flow. Do not open a public issue for an exploitable vulnerability.
 
-Include:
+Include the affected route, file or package, reproduction steps, preconditions and potential impact. Do not include secrets or live personal data.
 
-- affected route, file, package, or deployed URL;
-- reproduction steps and preconditions;
-- potential impact and suggested remediation if known.
+## Response
 
-Reports are triaged before any public disclosure. The reporter should receive an acknowledgement
-and a status update when a fix is released. Coordinate disclosure so that users have time to
-upgrade.
+1. Triage scope and severity; separate verified behavior from a hypothesis.
+2. Contain a deployed issue with the smallest safe host or code change.
+3. Add regression coverage where practical and run the affected workspace checks.
+4. Update [THREAT-MODEL.md](THREAT-MODEL.md) and the relevant operations document.
+5. Coordinate disclosure after a fix is available.
 
-## Response expectations
+Dependency checks run through `.github/workflows/security.yml` and `dependency-review.yml`. Passing scans do not replace runtime verification.
 
-1. **Triage** — confirm scope and severity; distinguish verified vulnerabilities from potential
-   risks that need investigation.
-2. **Contain** — for deployed issues, apply the fastest safe mitigation (configuration, routing,
-   or feature flag) without breaking the portfolio.
-3. **Fix and verify** — patch the root cause, add a regression test where practical, and run
-   `bun run check` plus `bun install --frozen-lockfile`.
-4. **Record** — update
-   [`SECURITY-RISK-ASSESSMENT.md`](SECURITY-RISK-ASSESSMENT.md) with severity, affected files,
-   impact, remediation, and status.
-5. **Disclose** — publish an advisory and changelog entry after the fix is available.
+## Development expectations
 
-## Development rules
-
-- Never commit secrets, tokens, or `.dev.vars`; `.env.example` documents that no variables are
-  required today.
-- Keep error output safe: static production pages must not interpolate captured error text.
-- Review any registered error sink against a redaction policy before enabling it in production.
-- Treat dependency advisories as release blockers until reviewed and either remediated or
-  explicitly accepted with rationale in the risk assessment.
-- Do not expose the Vite dev server publicly; development-only advisories are bounded by
-  localhost binding.
-- Add a reviewed CSP, `X-Content-Type-Options`, frame rules, and HSTS at the deployment layer
-  before production release.
-
-## Current assessment
-
-See [`SECURITY-RISK-ASSESSMENT.md`](SECURITY-RISK-ASSESSMENT.md) for the verified advisory and
-remediation history, protective controls, potential risks, and open debt. The short public-facing
-policy is also at
-[`../../SECURITY.md`](../../SECURITY.md).
+- Never commit credentials, session tokens or production data.
+- Keep error responses and logs free of secrets, bearer tokens, passwords and message content.
+- Check proxy trust, CORS, cookies, origin validation, authorization and database privileges against the actual deployment before claiming production readiness.
