@@ -9,6 +9,7 @@ import { Band } from "@/components/shared/Band";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { localizeDigits } from "@/i18n/format";
 import { useI18n } from "@/i18n/use-i18n";
+import type { PlanContent } from "@/lib/plans-content";
 
 import { CurrencySwitcher } from "./CurrencySwitcher";
 import { PlanPrice } from "./PlanPrice";
@@ -20,7 +21,7 @@ import { deliveryDays, planIds, type PlanId } from "./prices";
  * it cost and what am I committing to". The card flips on hover with a pointer, on tap with
  * a finger, and while it holds keyboard focus, so the price is never unreachable.
  */
-export function PricingSummary() {
+export function PricingSummary({ planContent }: { planContent?: PlanContent | undefined }) {
   const { locale, dir, t } = useI18n();
   const { pricing: copy, pages } = t.studio;
   const Arrow = dir === "rtl" ? ArrowLeft : ArrowRight;
@@ -45,6 +46,10 @@ export function PricingSummary() {
             const plan = copy.plans[id];
             const days = deliveryDays[id];
             const flipped = openPlan === id;
+            // A published record takes the plan's place; anything not published keeps the copy here.
+            const record = planContent?.copy[id];
+            const title = record?.title ?? plan.title;
+            const body = record?.body ?? plan.body;
             return (
               <li key={id} className="flip-card">
                 <div
@@ -56,7 +61,7 @@ export function PricingSummary() {
                     role="button"
                     tabIndex={0}
                     aria-expanded={flipped}
-                    aria-label={`${copy.showPrice}: ${plan.title}`}
+                    aria-label={`${copy.showPrice}: ${title}`}
                     onClick={(event) => {
                       if ((event.target as HTMLElement).closest("a,button")) return;
                       toggle(id);
@@ -69,11 +74,16 @@ export function PricingSummary() {
                     }}
                     className="flip-face flex h-full cursor-pointer flex-col rounded-3xl p-6 outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <h3 className="text-xl leading-snug">{plan.title}</h3>
+                    <h3 className="text-xl leading-snug">{title}</h3>
                     <p className="mt-2 min-h-[3.25rem] text-sm leading-relaxed text-primary-foreground/70">
-                      {plan.body}
+                      {body}
                     </p>
-                    {days ? (
+                    {record?.delivery ? (
+                      <p className="mt-4 text-sm text-primary-foreground/70">
+                        {copy.delivery}:{" "}
+                        <bdi className="font-medium text-primary-foreground">{record.delivery}</bdi>
+                      </p>
+                    ) : days ? (
                       <p className="mt-4 text-sm text-primary-foreground/70">
                         {copy.delivery}:{" "}
                         <bdi className="font-medium text-primary-foreground">
@@ -92,7 +102,7 @@ export function PricingSummary() {
                       </button>
                       <Link
                         href={`/${locale}/pricing/${id}`}
-                        aria-label={`${copy.details}: ${plan.title}`}
+                        aria-label={`${copy.details}: ${title}`}
                         className="inline-flex items-center gap-2 text-sm font-medium text-primary-foreground/70 transition-colors hover:text-primary-foreground"
                       >
                         {copy.details}
@@ -103,9 +113,14 @@ export function PricingSummary() {
 
                   {/* Back: the price, and what the fee does and does not cover. */}
                   <div className="flip-face flip-back absolute inset-0 flex flex-col rounded-3xl border border-primary-foreground/15 bg-primary-foreground/[0.07] p-6">
-                    <h3 className="text-sm text-primary-foreground/70">{plan.title}</h3>
+                    <h3 className="text-sm text-primary-foreground/70">{title}</h3>
                     <p className="mt-2 font-display text-2xl leading-tight">
-                      <PlanPrice plan={id} locale={locale} fromLabel={copy.from} />
+                      <PlanPrice
+                        plan={id}
+                        locale={locale}
+                        fromLabel={copy.from}
+                        prices={planContent?.prices}
+                      />
                     </p>
                     <p className="mt-3 text-xs leading-relaxed text-primary-foreground/70">
                       {copy.cardNote}

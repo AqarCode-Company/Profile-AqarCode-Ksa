@@ -5,16 +5,28 @@ import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 
 import { localizeDigits } from "@/i18n/format";
 import { useI18n } from "@/i18n/use-i18n";
+import type { PlanContent } from "@/lib/plans-content";
 
 import { CurrencySwitcher } from "./CurrencySwitcher";
 import { PlanPrice } from "./PlanPrice";
 import { deliveryDays, type PlanId } from "./prices";
 
-export function PlanDetails({ plan }: { plan: PlanId }) {
+export function PlanDetails({
+  plan,
+  planContent,
+}: {
+  plan: PlanId;
+  planContent?: PlanContent | undefined;
+}) {
   const { locale, dir, t } = useI18n();
   const { pricing: copy } = t.studio;
   const detail = copy.plans[plan];
   const days = deliveryDays[plan];
+  // A published record takes the plan's place; anything not published keeps the copy here.
+  const record = planContent?.copy[plan];
+  const title = record?.title ?? detail.title;
+  const body = record?.body ?? detail.body;
+  const includes = record?.includes.length ? record.includes : detail.includes;
   const Back = dir === "rtl" ? ArrowRight : ArrowLeft;
   const Forward = dir === "rtl" ? ArrowLeft : ArrowRight;
 
@@ -33,14 +45,12 @@ export function PlanDetails({ plan }: { plan: PlanId }) {
           <p className="text-xs font-medium tracking-[0.18em] text-accent uppercase rtl:tracking-normal">
             {copy.eyebrow}
           </p>
-          <h1 className="mt-3 text-balance text-[2.65rem] leading-[1.05] sm:text-6xl">
-            {detail.title}
-          </h1>
-          <p className="mt-4 max-w-prose leading-relaxed text-muted-foreground">{detail.body}</p>
+          <h1 className="mt-3 text-balance text-[2.65rem] leading-[1.05] sm:text-6xl">{title}</h1>
+          <p className="mt-4 max-w-prose leading-relaxed text-muted-foreground">{body}</p>
 
           <h2 className="mt-10 text-2xl">{copy.includes}</h2>
           <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-            {detail.includes.map((item) => (
+            {includes.map((item) => (
               <li
                 key={item}
                 className="flex items-start gap-3 rounded-2xl bg-card p-4 text-sm leading-relaxed edge-card"
@@ -57,10 +67,19 @@ export function PlanDetails({ plan }: { plan: PlanId }) {
             {copy.eyebrow}
           </p>
           <p className="mt-3 font-medium">
-            <PlanPrice plan={plan} locale={locale} fromLabel={copy.from} />
+            <PlanPrice
+              plan={plan}
+              locale={locale}
+              fromLabel={copy.from}
+              prices={planContent?.prices}
+            />
           </p>
           <CurrencySwitcher label={copy.currencyLabel} className="mt-5" />
-          {days ? (
+          {record?.delivery ? (
+            <p className="mt-5 text-sm text-muted-foreground">
+              {copy.delivery}: <bdi>{record.delivery}</bdi>
+            </p>
+          ) : days ? (
             <p className="mt-5 text-sm text-muted-foreground">
               {copy.delivery}: <bdi>{localizeDigits(days.join("–"), locale)}</bdi> {copy.days}
             </p>

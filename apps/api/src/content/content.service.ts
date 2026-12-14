@@ -7,7 +7,7 @@ import { parseServiceDraft, type ServiceDraft } from "./content-input";
 
 export type ContentRefusal = {
   readonly ok: false;
-  readonly status: 400 | 404;
+  readonly status: 400 | 403 | 404;
   readonly error: string;
 };
 
