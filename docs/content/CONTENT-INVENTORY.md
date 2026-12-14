@@ -1,32 +1,73 @@
 # Public content inventory
 
-Reviewed against the code on `main` at 2026-12-14. Service, plan/pricing and contact CMS entities now exist, including scoped public draft preview; general page copy and FAQ CMS work remain incomplete. Production parity and populated-record editorial review are not verified.
+Reviewed against the code on `main` at 2026-12-14. Service, plan/pricing and contact CMS entities exist, including scoped public draft preview. General page copy and FAQ CMS remain incomplete; production parity and populated-record editorial review are not verified.
 
-## Route inventory
+## Routes
 
-| Public route (both `en` and `ar`) | Visible content                                                               | Source of truth                                                                                                                                                                                                                   | Editing and publish behavior                                                                                                                                               | Review notes                                                                                                                                                                                             |
-| --------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/[locale]`                       | Hero, impact, project showcase, technology stack and shared page copy         | Current: locale dictionaries for marketing copy, published project records and dashboard technology groups. Target: a published bilingual page record for marketing copy; projects and technology stay in their existing records. | Until migration, marketing copy changes in Git. Target: dashboard draft/preview/publish, with route revalidation. Project and technology records remain dashboard-managed. | Home output depends on database content; review both locales with populated project and technology data. CMS must replace the whole marketing source for a migrated route, with no stale duplicate copy. |
-| `/[locale]/about`                 | About story and storyboard timeline                                           | Current: dictionaries for marketing story and database storyboard chapters/project titles. Target: marketing story in the bilingual page CMS; timeline remains in storyboard records.                                             | Until migration, story changes in Git. Target: bilingual dashboard draft/preview/publish; storyboard remains dashboard-managed.                                            | The fallback is explicit in code. Confirm the published Arabic and English chapter fields as a pair.                                                                                                     |
-| `/[locale]/services`              | Seven service descriptions, audience, process, deliverables and contact links | Current: published bilingual `ServiceCopy` records override code catalogue entries, with code fallback. Page headings and surrounding marketing copy remain in dictionaries; the page-level CMS record is not implemented.                                                                                                         | Until migration, code changes update both locales. Target: owner-reviewed dashboard preview/publish and public route revalidation.                                         | Include all seven services, audience, process, deliverables and links in the backfill; validate URL schemes and factual claims.                                                                          |
-| `/[locale]/projects`              | Published project cards, filters and pagination                               | Published project records for titles, summaries, images, categories and stacks; locale dictionaries for headings, filters and empty/error states                                                                                  | Project records are managed in the dashboard; static interface copy changes in Git.                                                                                        | Check records in both languages, including image and demo URLs, before publishing.                                                                                                                       |
-| `/[locale]/projects/[slug]`       | Project case study, media, technology, links and related-project navigation   | The published project record, localized by route locale; dictionaries supply shared labels and navigation                                                                                                                         | Dashboard-managed project content; unpublished or missing slugs return not found.                                                                                          | Metadata and structured data should use the same localized record fields shown in the page. Verify every external link against the approved project source.                                              |
-| `/[locale]/pricing`               | Redirect to the current plan entry point                                      | Route behavior remains code-owned; marketing page headings and metadata move to the bilingual CMS with the plan content.                                                                                                          | Redirect remains code-owned; migrated copy is dashboard-managed and revalidated on publish.                                                                                | Do not introduce a second price value in localized copy.                                                                                                                                                 |
-| `/[locale]/pricing/[plan]`        | Plan title, description, included work, delivery estimate and price           | Current: published bilingual `PlanCopy` records and typed prices override code values, with code fallback. Page-level headings and marketing metadata remain code-owned.                                                                                                                       | Until migration, code remains authoritative. Target: owner-approved pricing publication, with audit and route revalidation.                                                | Treat plan names and all price or delivery commitments as commercial claims; validate price/currency/period and require owner approval.                                                                  |
-| `/[locale]/contact`               | Contact channels, form labels, guidance and submission states                 | Current: published `ContactDetail` fields override code defaults; labels, form guidance and submission states remain code-owned. Contact submissions remain in the existing database message workflow.                                                             | Until migration, copy changes in Git. Target: dashboard draft/publish with route revalidation; form labels and submission states remain code-owned UI.                     | Verify email, phone and social links against the owner's current contact details. Do not include sensitive information in sample copy.                                                                   |
-| `/[locale]/help/[policy]`         | Terms, privacy, refunds, cookies, support and FAQ pages                       | Current: help content file. Target: FAQ/marketing answers in CMS; terms, privacy, refunds and policy copy remain code-owned pending explicit owner approval.                                                                      | FAQ may move to dashboard only after bilingual CMS workflow exists. Policy edits remain code-reviewed and owner-approved.                                                  | The current pages identify themselves as drafts and contain bracketed open decisions. Keep those notices until the owner approves final terms; do not describe them as final policies.                   |
+### `/[locale]`
+
+- Visible content: hero, impact, project showcase, technology stack and shared page copy.
+- Current sources: locale dictionaries for marketing copy; published project records and dashboard-managed technology groups.
+- CMS status: page-level copy is not migrated. Implement the complete bilingual record and renderer before changing the source of truth.
+- Review: inspect both locales with populated project and technology data; avoid stale duplicate copy.
+
+### `/[locale]/about`
+
+- Visible content: about story and storyboard timeline.
+- Current sources: dictionaries for story copy and database storyboard chapters/project titles.
+- CMS status: page marketing story remains in code; storyboard chapters remain database-managed.
+- Review: confirm the published Arabic and English chapter fields as a pair.
+
+### `/[locale]/services`
+
+- Visible content: seven service descriptions, audience, process, deliverables and contact links.
+- Current sources: published bilingual `ServiceCopy` records override code catalogue entries, with code fallback; page headings and surrounding marketing copy remain in dictionaries.
+- CMS status: service records can be saved, previewed and published. The page-level marketing record is not implemented.
+- Review: validate all seven services, URL schemes and factual claims.
+
+### `/[locale]/projects` and `/[locale]/projects/[slug]`
+
+- Visible content: project cards and case studies, media, technology, links and related navigation.
+- Current sources: published project records localized by route locale; dictionaries supply shared labels and UI states.
+- CMS status: project records are managed in the dashboard; unpublished or missing slugs return not found.
+- Review: verify titles, summaries, URLs, media and structured data against the approved project source.
+
+### `/[locale]/pricing`
+
+- Route behavior: code-owned redirect to the plan detail route.
+- CMS status: page-level heading and metadata remain code-owned.
+
+### `/[locale]/pricing/[plan]`
+
+- Visible content: plan title, description, included work, delivery estimate and price.
+- Current sources: published bilingual `PlanCopy` records and typed prices override code values, with code fallback; page headings and metadata remain code-owned.
+- CMS status: dashboard drafts use scoped public preview; publication validates both locales and recorded owner price approval.
+- Review: treat plan names, prices and delivery commitments as commercial claims.
+
+### `/[locale]/contact`
+
+- Visible content: contact channels, form labels, guidance and submission states.
+- Current sources: published `ContactDetail` fields override code defaults; labels/guidance remain code-owned and submissions use the existing database message workflow.
+- CMS status: contact channels and availability are edited as one dashboard record.
+- Review: confirm contact channels with the owner; do not put personal details in sample copy.
+
+### `/[locale]/help/[policy]`
+
+- Visible content: terms, privacy, refunds, cookies, support and FAQ pages.
+- Current sources: help content file.
+- CMS status: FAQ/marketing answers are planned for CMS; legal and policy copy remains code-owned unless the owner approves a workflow.
+- Review: keep draft notices and open decisions until legal wording is approved.
 
 ## Shared rules
 
-- Every public route is locale-prefixed. English and Arabic are peer versions. Before migration, code-owned copy updates both dictionaries in one pull request; CMS content must carry both locales and publish them together.
-- A database-managed field has one home: its dashboard record. Do not copy it into a static dictionary.
-- Project and storyboard routes require a live-data review as well as a source review. A local build with no database cannot prove the content shown to visitors.
-- The dictionary parity test checks missing keys, empty strings, drafting markers and placeholder parity. Keep it alongside type-checking; neither proves the Arabic and English copy mean the same thing.
-- The API and contracts define field validation for database records. A passing form validation does not prove a URL works or a claim is approved.
-- The code now previews persisted CMS drafts on the public renderer with a short-lived single-use token; live preview parity still requires deployed verification.
+- English and Arabic are peer versions. CMS records carry both locales and publish them together.
+- A database-managed field has one home; do not copy it into a static dictionary.
+- Project/story/technology and other dynamic records need a populated-data review as well as source review.
+- Dictionary parity checks catch missing UI keys, not semantic translation errors or unsupported claims.
+- Scoped public preview code exists for persisted service, plan and contact records. Live preview parity requires deployment verification.
 
 ## Audit status
 
-**Verified from source:** route-to-data ownership, bilingual service/plan/contact records and validation, public published-record readers with code fallback, project/storyboard/technology sources, scoped draft preview implementation, sitemap filtering and policy draft notices. The broader page-copy and FAQ CMS target is approved but not implemented.
+Verified from source: bilingual service/plan/contact records and validation, published-record readers with code fallback, existing project/storyboard/technology sources, scoped draft preview, sitemap filtering and policy draft notices. The broader page-copy and FAQ CMS target is approved but not implemented.
 
-**Needs a populated preview or evidence review:** every published project/story/technology record; URLs and media; Arabic/English meaning and terminology across the full site; contact details; final legal wording; exact dashboard-preview parity. The current static copy also contains numeric claims (16 shipped builds, 300% query-throughput improvement, and 1,000+ live endpoints); keep them only while their source evidence is available and aligned across both locales. Record reproducible findings separately before changing approved business facts.
+Needs populated or owner evidence review: every public project/story/technology record; media and external URLs; Arabic/English terminology; contact details; legal wording; and numeric claims (16 shipped builds, 300% query-throughput improvement, 1,000+ live endpoints). Do not change approved business facts without checking their source.
