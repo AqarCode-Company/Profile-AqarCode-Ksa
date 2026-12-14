@@ -1,73 +1,52 @@
 # AqarCode
 
-A Bun workspace for the AqarCode real-estate site, the dashboard that edits it, and the API
-behind both.
+A Bun monorepo for the Arabic and English public site, its CMS dashboard, and the NestJS API.
 
-## What runs where
+## Applications
 
-| Path                 | What it is                                                                 | Runs on                      |
-| -------------------- | -------------------------------------------------------------------------- | ---------------------------- |
-| `apps/web-next`      | The public site: Next.js App Router, Arabic and English, the live domain   | Vercel, root `apps/web-next` |
-| `apps/admin`         | The dashboard: its own Next.js app, sign-in and projects on a bearer token | Nothing yet                  |
-| `apps/api`           | The API: NestJS, projects, contact and admin, with Prisma inside it        | Nothing yet                  |
-| `packages/contracts` | Types the API and the apps share, compiled to `dist`                       | Library                      |
-| `packages/config`    | The shared Prettier configuration                                          | Library                      |
-| `docs`               | Architecture, development, security and quality notes                      | -                            |
+| Workspace | Responsibility | Current deployment status |
+| --- | --- | --- |
+| `apps/web-next` | Public Next.js site, public routes and legacy Prisma-backed routes/admin retained during cutover | Vercel project `ms-real-estate` is configured; the currently served production revision has not been verified against `main` |
+| `apps/admin` | Next.js dashboard; all reads and writes go through the API using a server-side bearer session | Dashboard code and Vercel project configuration exist; production login and API connectivity remain unverified |
+| `apps/api` | NestJS API, authentication, CMS/project/contact operations, Prisma schema and migrations | API code and Vercel project configuration exist; the latest owner-reported health check returned a function error |
+| `packages/contracts` | Shared request, response, permission and content rules | Workspace package |
+| `packages/config` | Shared Prettier configuration | Workspace package |
+| `packages/tokens` | Shared design tokens | Workspace package |
 
-## What is not done yet
+## Production status
 
-`apps/api` has no host. Until it has one, `apps/web-next` still serves its own `/api/projects`
-and `/api/contact` routes and its own `/admin` screens, talking to Postgres through Prisma
-directly. Those move to the API and to `apps/admin` once the API is deployed. Do not point the
-site at an API that is not running: that takes the projects list and the contact form down.
+The intended cutover is tracked by [issue #76](https://github.com/AqarCode-Company/Profile-AqarCode-Ksa/issues/76). As of 2026-12-14, the Vercel connection available to this repository could not access team `real-be8d`, Vercel checks reported the current plan's daily build-rate limit, and the maintainer reported `https://aqarcode-api.vercel.app/health` returning `FUNCTION_INVOCATION_FAILED`. These are blockers to production verification, not evidence that the latest code is deployed.
 
-## Working in the repo
+Until the API, dashboard, and public routes are verified together, `apps/web-next` still has direct Prisma access and legacy admin/contact paths. Keep them until cutover has a tested rollback; do not switch traffic or remove them based only on a successful build.
 
-```bash
-bun install --frozen-lockfile      # one install at the root covers every workspace
-```
+## Local development
 
-| Command                            | What it does                                        |
-| ---------------------------------- | --------------------------------------------------- |
-| `bun run --cwd apps/web-next dev`  | The site on <http://localhost:3001>                 |
-| `bun run --cwd apps/admin dev`     | The dashboard on <http://localhost:3004>            |
-| `bun run --cwd apps/api dev`       | The API on <http://localhost:3002>                  |
-| `bun run --cwd apps/web-next test` | The site's unit tests                               |
-| `bun run --cwd apps/api test`      | The API's unit tests                                |
-| `bun run format` / `format:check`  | Prettier with `packages/config/prettier.config.mjs` |
+~~~sh
+bun install --frozen-lockfile
+bun run --cwd apps/web-next dev   # http://localhost:3001
+bun run --cwd apps/api dev        # http://localhost:3002
+bun run --cwd apps/admin dev      # http://localhost:3004
+~~~
 
-The root package keeps only the formatting scripts. Everything else is run per app, as the table above shows.
+The API needs `DATABASE_URL` and `CORS_ORIGINS`. The dashboard needs `API_BASE_URL`. See [local setup](docs/development/LOCAL-SETUP.md) and [deployment](docs/development/deployment.md) for environment details. Never put secrets in tracked example files.
 
-## Where a new file belongs
+## Verification
 
-- A page, layout or route handler for the public site: `apps/web-next/app/`.
-- A screen, form or client for the dashboard: `apps/admin/app/`.
-- An endpoint, a service or a Prisma model: `apps/api/src/` and `apps/api/prisma/`.
-- A type two or more apps send to each other: `packages/contracts/`.
-- A tool both apps format with: `packages/config/`.
+The root package provides formatting scripts only; it does not define a `check` command.
 
-A new package is only justified when two or more apps need it. One app needing something is
-that app's own file.
+~~~sh
+bun run format:check
+bun run --cwd packages/contracts build
+bun run --cwd apps/api typecheck
+bun run --cwd apps/api test
+bun run --cwd apps/admin typecheck
+bun run --cwd apps/admin test
+bun run --cwd apps/web-next typecheck
+bun run --cwd apps/web-next test
+~~~
 
-## CI
+GitHub Actions also checks each app's build, dependency/security changes, and Prisma migrations against a scratch database. See [testing](docs/development/testing.md).
 
-One workflow per concern, each named for what it checks: `ci-web-next.yml`, `ci-admin.yml`,
-`ci-api.yml`, `ci-contracts.yml`, plus
-`security.yml`, `dependency-review.yml`, `labels.yml`, `pr-labeler.yml` and `release.yml`.
+## Documentation
 
-## Container image
-
-`Dockerfile` builds `apps/web-next` into a Next.js standalone image. Every push to `main`
-and every `v*` tag builds it and publishes it to GitHub Container Registry with
-`.github/workflows/docker.yml`, which also starts the pushed image and reads a page from it
-before the run is green.
-
-```bash
-docker run --rm -p 3000:3000 \
-  -e DATABASE_URL="postgresql://user:password@host:5432/db?schema=public" \
-  ghcr.io/aqarcode-company/profile-aqarcode-ksa:latest
-```
-
-The site is then on <http://localhost:3000/en> and <http://localhost:3000/ar>. Without
-`DATABASE_URL` the pages that are built ahead of time still render; the project list, the
-contact form and the dashboard need it.
+Start at [docs/README.md](docs/README.md). It indexes architecture, content ownership, API, security, development, operations and QA guidance.
