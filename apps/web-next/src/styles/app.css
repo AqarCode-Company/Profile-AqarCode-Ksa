@@ -7,6 +7,9 @@
 @source "..";
 @source "../../app";
 @import "tw-animate-css";
+/* Brand and semantic tokens: one source of truth, shared with anything else that paints in
+   these colours. Only the site's own layer stays in this file. */
+@import "@ms-realestate/tokens/tokens.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -49,46 +52,9 @@
 }
 
 :root {
-  --radius: 0.75rem;
-
-  /* AqarCode brand tokens */
-  --aq-midnight: #0b1220;
-  --aq-surface: #121b2e;
-  --aq-teal: #2dd4bf;
-  --aq-amber: #f5b544;
-  --aq-ice: #e8ecf4;
-  --aq-mist: #8a97b2;
-
-  /* LIGHT mode (toggle): background Ice, cards white, text Midnight */
-  --background: #e8ecf4;
-  --foreground: #0b1220;
-  --card: #ffffff;
-  --card-foreground: #0b1220;
-  --popover: #ffffff;
-  --popover-foreground: #0b1220;
-  --primary: #0f8f7e;
-  --primary-foreground: #ffffff;
-  --secondary: #dce3f0;
-  --secondary-foreground: #0b1220;
-  --muted: #dce3f0;
-  --muted-foreground: #4a5878;
-  --accent: #f5b544;
-  --accent-foreground: #0b1220;
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: #ffffff;
-  --border: #cbd3e3;
-  --input: #cbd3e3;
-  --ring: #0f8f7e;
-
-  --shadow-estate: 0 30px 70px -35px rgba(11, 18, 32, 0.18);
-  --shadow-soft: 0 12px 40px -20px rgba(11, 18, 32, 0.12);
-
-  /* Scrollbar (light) */
-  --scrollbar-size: 11px;
-  --scrollbar-track: #e8ecf4;
-  --scrollbar-thumb: rgba(15, 143, 126, 0.4);
-  --scrollbar-thumb-hover: #f5b544;
-  --scrollbar-thumb-active: #f5b544;
+  /* What is left here is the site's own layer: the section craft tokens (edges, grid, scrim)
+     and the media overlays. The palette, radii, shadows and scrollbar colours come from
+     @ms-realestate/tokens. */
 
   /* Section craft layer */
   --edge-line: oklch(0.885 0.018 85);
@@ -103,37 +69,7 @@
 }
 
 .dark {
-  /* AqarCode dark (default): Midnight background, Surface cards, Ice text */
-  --background: #0b1220;
-  --foreground: #e8ecf4;
-  --card: #121b2e;
-  --card-foreground: #e8ecf4;
-  --popover: #121b2e;
-  --popover-foreground: #e8ecf4;
-  --primary: #2dd4bf;
-  --primary-foreground: #0b1220;
-  --secondary: #1a2540;
-  --secondary-foreground: #e8ecf4;
-  --muted: #1a2540;
-  --muted-foreground: #8a97b2;
-  --accent: #f5b544;
-  --accent-foreground: #0b1220;
-  --destructive: oklch(0.62 0.21 27);
-  --destructive-foreground: #e8ecf4;
-  --border: #1f2a44;
-  --input: #1f2a44;
-  --ring: #2dd4bf;
-
-  --shadow-estate: 0 30px 70px -35px rgba(0, 0, 0, 0.6);
-  --shadow-soft: 0 12px 40px -20px rgba(0, 0, 0, 0.5);
-
-  /* Scrollbar (dark) */
-  --scrollbar-track: #0b1220;
-  --scrollbar-thumb: rgba(45, 212, 191, 0.4);
-  --scrollbar-thumb-active: #f5b544;
-  --scrollbar-thumb-hover: #f5b544;
-
-  /* Section craft layer */
+  /* The craft layer in the dark theme; the palette itself comes from the tokens package. */
   --edge-line: oklch(1 0 0 / 0.1);
   --edge-highlight: oklch(1 0 0 / 0.07);
   --edge-seam: oklch(1 0 0 / 0.12);
