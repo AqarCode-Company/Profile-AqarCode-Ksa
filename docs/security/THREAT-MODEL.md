@@ -58,7 +58,7 @@ instances. The API has:
 
 The legacy public site is still a separate path:
 
-- `apps/web-next/app/api/contact/route.ts` has no rate limit.
+- `apps/web-next/app/api/contact/route.ts` applies a best-effort process-local limit of 5 valid submissions per IP per 10 minutes and returns `429` with `Retry-After`. The address is hashed before it is used as a map key. The bounded map can evict its oldest entry at capacity; this does not provide a shared quota across serverless instances.
 - The legacy admin login uses an 8-failure email-and-IP in-memory counter, with no IP-wide limit.
 - Its Server Action reads the first `X-Forwarded-For` value directly. Whether the host overwrites
   or accepts a client-supplied value has not been verified.
