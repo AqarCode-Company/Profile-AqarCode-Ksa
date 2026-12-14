@@ -61,21 +61,25 @@ and the route, never the exception message, which can carry a connection string 
 
 ### Projects (`AdminProjectErrorCode`)
 
-| Code                 | Status | Meaning                                             |
-| -------------------- | ------ | --------------------------------------------------- |
-| `slug_required`      | 400    | No slug in the body                                 |
-| `slug_invalid`       | 400    | Slug has characters or a shape the URL cannot carry |
-| `slug_taken`         | 409    | Another project already has this slug               |
-| `title_required`     | 400    | A title is missing in one or both languages         |
-| `summary_required`   | 400    | A summary is missing in one or both languages       |
-| `category_invalid`   | 400    | Category is not one of the catalogue slugs          |
-| `cover_required`     | 400    | No cover image                                      |
-| `sort_order_invalid` | 400    | Sort order is not a whole number in range           |
-| `version_invalid`    | 400    | Version label has a shape the page cannot render    |
-| `component_invalid`  | 400    | A component entry is incomplete or too long         |
-| `relation_invalid`   | 400    | A related-project entry is malformed                |
-| `relation_self`      | 400    | A project cannot relate to itself                   |
-| `relation_missing`   | 400    | A related slug is not in the catalogue              |
+| Code                   | Status | Meaning                                             |
+| ---------------------- | ------ | --------------------------------------------------- |
+| `slug_required`        | 400    | No slug in the body                                 |
+| `slug_invalid`         | 400    | Slug has characters or a shape the URL cannot carry |
+| `slug_taken`           | 409    | Another project already has this slug               |
+| `title_required`       | 400    | A title is missing in one or both languages         |
+| `summary_required`     | 400    | A summary is missing in one or both languages       |
+| `category_invalid`     | 400    | Category is not one of the catalogue slugs          |
+| `cover_required`       | 400    | No cover image                                      |
+| `cover_invalid`        | 400    | Cover is not a safe local path or HTTP(S) URL       |
+| `url_invalid`          | 400    | Optional links must be valid HTTP(S) URLs           |
+| `description_too_long` | 400    | A description exceeds 8,000 characters              |
+| `stack_invalid`        | 400    | The stack exceeds its item or per-item limit        |
+| `sort_order_invalid`   | 400    | Sort order is not a whole number in range           |
+| `version_invalid`      | 400    | Version label has a shape the page cannot render    |
+| `component_invalid`    | 400    | A component entry is incomplete or too long         |
+| `relation_invalid`     | 400    | A related-project entry is malformed                |
+| `relation_self`        | 400    | A project cannot relate to itself                   |
+| `relation_missing`     | 400    | A related slug is not in the catalogue              |
 
 ### Story chapters (`StoryChapterErrorCode`)
 
