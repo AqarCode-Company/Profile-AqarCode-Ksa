@@ -44,10 +44,14 @@ export default async function PlansPage() {
       <div className="grid gap-4">
         {(
           await Promise.all(
-            PLAN_IDS.map(async (id) => ({
-              id,
-              previewHref: await createContentPreviewHref("PLAN", id),
-            })),
+            PLAN_IDS.map(async (id) => {
+              const record = byId.get(id);
+              return {
+                id,
+                record,
+                previewHref: record ? await createContentPreviewHref("PLAN", id) : null,
+              };
+            }),
           )
         ).map(({ id, previewHref }) => {
           const record = byId.get(id);
