@@ -6,6 +6,7 @@ const localized = {
     includes: "What you get",
     forWhom: "Who it is for",
     process: "How it runs",
+    details: "Service details",
     cta: "Talk about this service",
     rows: [
       [
@@ -132,6 +133,7 @@ const localized = {
     includes: "اللي بتاخده",
     forWhom: "لمن",
     process: "إزاي بيتم",
+    details: "تفاصيل الخدمة",
     cta: "ناقش هذه الخدمة",
     rows: [
       [
@@ -256,6 +258,7 @@ const localized = {
     includes: string;
     forWhom: string;
     process: string;
+    details: string;
     cta: string;
     rows: readonly (readonly [string, string, readonly string[]])[];
     answers: readonly (readonly [string, readonly string[]])[];
