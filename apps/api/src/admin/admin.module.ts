@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { AdminController } from "./admin.controller";
+import { AdminAuditService } from "./admin-audit.service";
 import { AdminResourcesController } from "./admin-resources.controller";
 import { AuthService } from "./auth.service";
 import { AdminOverviewService } from "./admin-overview.service";
@@ -14,6 +15,7 @@ import { TechGroupsService } from "./tech-groups.service";
   controllers: [AdminController, AdminResourcesController],
   providers: [
     AuthService,
+    AdminAuditService,
     AdminOverviewService,
     StoryChaptersService,
     TechGroupsService,
