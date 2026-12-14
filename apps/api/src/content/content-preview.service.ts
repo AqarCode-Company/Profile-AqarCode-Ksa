@@ -15,6 +15,16 @@ export class ContentPreviewService {
     private readonly auth: AuthService,
   ) {}
 
+  async targetExists(contentType: PreviewContentType, contentId: string): Promise<boolean> {
+    if (contentType === "SERVICE") {
+      return Boolean(await this.prisma.serviceCopy.findUnique({ where: { id: contentId } }));
+    }
+    if (contentType === "PLAN") {
+      return Boolean(await this.prisma.planCopy.findUnique({ where: { id: contentId } }));
+    }
+    return Boolean(await this.prisma.contactDetail.findUnique({ where: { id: contentId } }));
+  }
+
   async issue(
     adminUserId: string,
     contentType: PreviewContentType,
