@@ -244,18 +244,23 @@ html[lang="ar"] {
   }
 }
 
+/* Same reveal, started at paint rather than after hydration: this page's blocks are the
+   largest thing on it, and a state-driven reveal kept them out of the paint window. */
 .storyboard-enter {
-  opacity: 0;
-  transform: translate3d(0, 14px, 0);
-  transition:
-    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: storyboard-enter-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
   will-change: opacity, transform;
 }
 
-.storyboard-enter[data-visible="true"] {
-  opacity: 1;
-  transform: none;
+@keyframes storyboard-enter-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .storyboard-segment {
@@ -270,10 +275,18 @@ html[lang="ar"] {
     box-shadow 0.35s ease-out;
 }
 
-.storyboard-segment[data-filled="true"] {
-  background-color: var(--color-primary);
-  transform: scaleY(1);
-  box-shadow: 0 0 10px -2px color-mix(in oklab, var(--color-primary) 55%, transparent);
+/* The bar fills across the same window the story types, without a re-render per segment. */
+.storyboard-segment {
+  animation: storyboard-segment-fill 0.35s ease-out both;
+  animation-delay: calc(var(--typing-duration, 4s) / 16 * var(--segment-index, 0));
+}
+
+@keyframes storyboard-segment-fill {
+  to {
+    background-color: var(--color-primary);
+    transform: scaleY(1);
+    box-shadow: 0 0 10px -2px color-mix(in oklab, var(--color-primary) 55%, transparent);
+  }
 }
 
 @keyframes storyboard-caret-blink {
@@ -1160,6 +1173,7 @@ html {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
+    animation: none !important;
     background-color: var(--color-primary) !important;
   }
 
