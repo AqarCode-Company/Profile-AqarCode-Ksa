@@ -1062,6 +1062,17 @@ html {
   transform-style: preserve-3d;
 }
 
+/* The deck's reading spacer: the scroll length that keeps a pinned card on screen on its own
+   before the next card starts covering it. Zero unless the deck is pinning, so a deck that
+   cannot pin (a panel taller than the viewport, or reduced motion) is a plain stack. */
+.deck-read {
+  height: 0;
+}
+
+.deck-root[data-pin] .deck-read {
+  height: var(--deck-read, 0px);
+}
+
 /* The sticky deck, shared by the home projects section and the About storyboard: each layer
    pins under the header and steps down, and its panel enters once as it comes into view. */
 @media (prefers-reduced-motion: no-preference) {

@@ -9,15 +9,34 @@ import { cn } from "@/utils/cn";
 /** Used before the header is measured, and if it is missing. */
 const FALLBACK_NAV_BOTTOM = 76;
 
+/** How far a pinned card stays alone on screen before the next one starts covering it. */
+const READ_MIN = 320;
+const READ_MAX = 640;
+
+/**
+ * The scroll length a card gets to itself: the room left under it when it is pinned, so the
+ * next card sits at the bottom edge of the screen instead of leaving a gap, with a floor for
+ * cards that already fill the viewport.
+ */
+function readingDistance(panelHeight: number, top: number, bottomRoom: number, vh: number) {
+  return Math.round(Math.min(READ_MAX, Math.max(READ_MIN, vh - top - panelHeight - bottomRoom)));
+}
+
 /**
  * The sticky deck: one layer per item, each pinned under the header and stepped down by
  * `STICKY_STEP` so the stack shows its edges, entering once as it comes into view.
  *
  * This is the home projects deck's mechanism, lifted out so any section can use the same
  * one instead of a lookalike: the top offset is measured from the real header and the
- * consent banner rather than guessed, a layer only pins when its whole height fits between
- * them, and the entrance is a single IntersectionObserver writing `data-entered` that the
- * `deck-layer` rules in app.css animate. Reduced motion drops the reveal and the pinning.
+ * consent banner rather than guessed, and the entrance is a single IntersectionObserver
+ * writing `data-entered` that the `deck-layer` rules in app.css animate.
+ *
+ * The deck pins only when every panel fits the space between the header and the bottom of
+ * the viewport, and each layer then carries a reading spacer after its panel, so a card is
+ * fully on screen for a screen of scrolling before the next card starts covering it. If any
+ * panel is too tall for the viewport, nothing pins: the cards simply scroll past in order,
+ * because a card that cannot be shown whole must never be covered part way through. Reduced
+ * motion drops the reveal and the pinning, and the spacers with them.
  */
 export function StickyDeck<T>({
   items,
@@ -63,17 +82,21 @@ export function StickyDeck<T>({
         : 0;
 
       root.style.setProperty("--deck-top", `${pinnedTop(navBottom, 0)}px`);
-      for (const [index, card] of cards.entries()) {
-        card.toggleAttribute(
-          "data-fits",
-          fitsViewport(
-            card.offsetHeight,
-            pinnedTop(navBottom, index),
-            bottomRoom,
-            window.innerHeight,
-          ),
+      // A card is measured by its panel, not by its layer: the layer also carries the
+      // reading spacer, which is scroll length, not card.
+      const fits = cards.map((card, index) => {
+        const panel = card.querySelector<HTMLElement>(".deck-panel");
+        const height = panel ? panel.offsetHeight : card.offsetHeight;
+        const top = pinnedTop(navBottom, index);
+        card.style.setProperty(
+          "--deck-read",
+          `${readingDistance(height, top, bottomRoom, window.innerHeight)}px`,
         );
-      }
+        return fitsViewport(height, top, bottomRoom, window.innerHeight);
+      });
+      const pins = fits.every(Boolean) && !motion.matches;
+      root.toggleAttribute("data-pin", pins);
+      for (const card of cards) card.toggleAttribute("data-fits", pins);
     };
     const scheduleMeasure = () => {
       if (!frame) frame = requestAnimationFrame(measure);
@@ -95,7 +118,10 @@ export function StickyDeck<T>({
 
     updateMotion();
     measure();
-    motion.addEventListener("change", updateMotion);
+    motion.addEventListener("change", () => {
+      updateMotion();
+      scheduleMeasure();
+    });
     window.addEventListener("resize", scheduleMeasure);
     window.addEventListener("scroll", scheduleMeasure, { passive: true });
     // The banner appears a moment after mount, so measure once more after it lands.
@@ -116,7 +142,7 @@ export function StickyDeck<T>({
   }, [items]);
 
   return (
-    <div ref={deck} className={cn("relative mx-auto space-y-8", className)}>
+    <div ref={deck} className={cn("deck-root relative mx-auto space-y-8", className)}>
       {items.map((item, index) => (
         <div
           key={itemKey(item)}
@@ -124,6 +150,9 @@ export function StickyDeck<T>({
           style={{ top: `calc(var(--deck-top, 88px) + ${index * STICKY_STEP}px)` }}
         >
           {renderPanel(item, index, items.length)}
+          {/* Scroll length so this card is read before the next one covers it. The last
+              card has nothing behind it, so it needs none. */}
+          {index < items.length - 1 ? <div aria-hidden="true" className="deck-read" /> : null}
         </div>
       ))}
     </div>
