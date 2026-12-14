@@ -15,7 +15,6 @@ import type { AdminOverview, AdminUserRow } from "@ms-realestate/contracts";
 import type { AdminUser } from "@prisma/client";
 import type { Response } from "express";
 
-import { PrismaService } from "../prisma/prisma.service";
 import {
   toAdminMessage,
   toAdminProjectList,
@@ -25,6 +24,7 @@ import {
   toAdminUserRow,
 } from "./admin-shapes";
 import { AuthService } from "./auth.service";
+import { AdminOverviewService } from "./admin-overview.service";
 import { StoryChaptersService } from "./story-chapters.service";
 import { AdminUsersService } from "./admin-users.service";
 import { MessagesService } from "./messages.service";
@@ -46,7 +46,7 @@ type Failure = { readonly ok: false; readonly error: string };
 export class AdminResourcesController {
   constructor(
     private readonly auth: AuthService,
-    private readonly prisma: PrismaService,
+    private readonly overviewService: AdminOverviewService,
     private readonly chapters: StoryChaptersService,
     private readonly tech: TechGroupsService,
     private readonly messages: MessagesService,
@@ -86,23 +86,7 @@ export class AdminResourcesController {
     const actor = await this.actor(header, res);
     if (AdminResourcesController.isFailure(actor)) return actor;
 
-    const [total, published, featured, messages, unread, admins] = await Promise.all([
-      this.prisma.project.count(),
-      this.prisma.project.count({ where: { status: "PUBLISHED" } }),
-      this.prisma.project.count({ where: { featured: true } }),
-      this.prisma.contactMessage.count(),
-      this.prisma.contactMessage.count({ where: { status: "NEW" } }),
-      this.prisma.adminUser.count(),
-    ]);
-
-    return {
-      ok: true,
-      overview: {
-        projects: { total, published, drafts: total - published, featured },
-        messages: { total: messages, unread },
-        admins,
-      },
-    };
+    return { ok: true, overview: await this.overviewService.getOverview() };
   }
 
   /* ---------- projects ---------- */
