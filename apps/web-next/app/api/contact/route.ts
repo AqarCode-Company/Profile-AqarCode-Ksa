@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { parseContactPayload } from "@/lib/contact-input";
+import { consumeContactSubmission } from "@/lib/contact-rate-limit";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -56,6 +57,14 @@ export async function POST(request: Request) {
   const parsed = parseContactPayload(body.value);
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 422 });
   if (parsed.honeypot) return NextResponse.json({ ok: true }, { status: 201 });
+
+  const limit = consumeContactSubmission(request.headers);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "rate_limited" },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } },
+    );
+  }
 
   try {
     await prisma.contactMessage.create({
