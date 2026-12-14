@@ -2,7 +2,7 @@
 
 ## Scope
 
-The repository contains executable code in `apps/web-next`, `apps/admin` and `apps/api`. The public site still has legacy direct-database routes and admin actions while issue #76's production cutover is pending. Shared authorization contracts are in `packages/contracts`.
+The repository contains executable code in `apps/web-next`, `apps/admin` and `apps/api`. The duplicate admin actions in the public site have been removed; temporary public direct-database routes remain while issue #76's cutover is pending. Shared authorization contracts are in `packages/contracts`.
 
 The current source review and deployment risks are in [THREAT-MODEL.md](THREAT-MODEL.md). Code review and green CI do not verify the production host.
 

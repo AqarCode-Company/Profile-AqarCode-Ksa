@@ -5,7 +5,7 @@ import { locales } from "@/i18n";
 
 export const dynamic = "force-static";
 
-/** The dashboard lives under every locale, so it is disallowed in each of them. */
+/** Keep the removed dashboard URLs out of crawls while they resolve to the locale-aware 404. */
 const adminPaths = locales.map((locale) => `/${locale}/admin`);
 
 export default function robots(): MetadataRoute.Robots {

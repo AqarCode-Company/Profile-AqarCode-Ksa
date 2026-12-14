@@ -6,8 +6,9 @@ Two Next.js apps.
 
 Next.js App Router with `app/[locale]/` for Arabic and English. Pages are server components
 that read through Prisma; interactive pieces are client components under `src/features/`. The
-site also carries its own route handlers (`app/api/projects`, `app/api/contact`) and its own
-admin screens (`app/[locale]/admin/`) with server actions.
+site still carries temporary public route handlers (`app/api/projects`, `app/api/contact`) and
+direct Prisma reads while #76's API cutover is verified. The old `app/[locale]/admin/` screens
+and their Server Actions have been removed; admin UI belongs in `apps/admin`.
 
 Vercel builds it from the `apps/web-next` root directory. `apps/web-next/vercel.json` holds the
 build-skip command and the cache headers, because that is the directory Vercel reads it from.
