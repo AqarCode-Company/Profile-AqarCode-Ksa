@@ -8,6 +8,25 @@
 4. Open a pull request describing behavior, affected workspaces, and QA evidence; the
    `.github/pull_request_template.md` checklist covers the architecture invariants.
 
+### Patches built on an old base
+
+A patch carries the whole file, not just the change, so applying one built on a commit older
+than `main` silently restores whatever version of each file its base happened to carry. That
+is how a fix that had already landed was reverted once: a patch based on an older commit
+reinstated the previous component file, and the merge looked clean.
+
+Before applying any patch, check its base:
+
+```
+git merge-base --is-ancestor <patch-base> origin/main   # is the base on main?
+git log --oneline <patch-base>..origin/main -- <each file the patch touches>
+```
+
+If the base is behind `origin/main` and any file the patch touches has changed since that
+base, diff the patch's version of those files against `origin/main` and keep the newer work.
+Never apply a stale-base patch without that diff, and say in the pull request which files
+were reconciled and how.
+
 ## Code conventions
 
 - Keep route files thin; put page composition in `apps/web/src/app/layouts`.
