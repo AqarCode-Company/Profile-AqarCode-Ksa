@@ -5,6 +5,7 @@ import { PlanForm, type PlanRecord } from "@/components/plans/plan-form";
 import { PageHeader } from "@/components/ui/page-header";
 import { apiFetch, sessionToken } from "@/lib/api";
 import { requireAdmin } from "@/lib/session";
+import { createContentPreviewHref } from "@/lib/content-preview";
 
 export const metadata: Metadata = { title: "الخطط" };
 export const dynamic = "force-dynamic";
