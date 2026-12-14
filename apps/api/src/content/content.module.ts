@@ -13,6 +13,8 @@ import {
 import { ContentService } from "./content.service";
 import { PlansService } from "./plans.service";
 import { ContactDetailsService } from "./contact-details.service";
+import { AdminContentPreviewController } from "./content-preview.controller";
+import { ContentPreviewService } from "./content-preview.service";
 
 @Module({
   imports: [PrismaModule, AdminModule],
@@ -23,7 +25,8 @@ import { ContactDetailsService } from "./contact-details.service";
     AdminServicesController,
     AdminPlansController,
     AdminContactDetailsController,
+    AdminContentPreviewController,
   ],
-  providers: [ContentService, PlansService, ContactDetailsService],
+  providers: [ContentService, PlansService, ContactDetailsService, ContentPreviewService],
 })
 export class ContentModule {}

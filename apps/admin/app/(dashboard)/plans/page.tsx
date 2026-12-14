@@ -5,15 +5,10 @@ import { PlanForm, type PlanRecord } from "@/components/plans/plan-form";
 import { PageHeader } from "@/components/ui/page-header";
 import { apiFetch, sessionToken } from "@/lib/api";
 import { requireAdmin } from "@/lib/session";
+import { createContentPreviewHref } from "@/lib/content-preview";
 
 export const metadata: Metadata = { title: "الخطط" };
 export const dynamic = "force-dynamic";
-
-/** Where a plan's preview opens: the site's own plan page. */
-function previewHref(id: string): string {
-  const base = (process.env["SITE_BASE_URL"] ?? "http://127.0.0.1:3001").replace(/\/+$/, "");
-  return `${base}/ar/pricing/${id}`;
-}
 
 const label: Record<string, string> = {
   starter: "Starter",
@@ -47,13 +42,23 @@ export default async function PlansPage() {
       ) : null}
 
       <div className="grid gap-4">
-        {PLAN_IDS.map((id) => {
-          const record = byId.get(id);
+        {(
+          await Promise.all(
+            PLAN_IDS.map(async (id) => {
+              const record = byId.get(id);
+              return {
+                id,
+                record,
+                previewHref: record ? await createContentPreviewHref("PLAN", id) : null,
+              };
+            }),
+          )
+        ).map(({ id, record, previewHref }) => {
           return (
             <PlanForm
               key={id}
               role={admin.role}
-              previewHref={previewHref(id)}
+              previewHref={previewHref ?? undefined}
               record={
                 record ?? {
                   id,

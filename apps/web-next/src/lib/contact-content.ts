@@ -5,6 +5,7 @@ import { siteContactDetails } from "@/features/contact/content";
 import type { Locale } from "@/i18n/locales";
 
 import { prisma } from "./prisma";
+import { getContentPreview } from "./content-preview";
 
 /**
  * The contact page reads published details from the dashboard and falls back to the identity in
@@ -52,5 +53,14 @@ export const publishedContactRow = cache(async (): Promise<ContactRow | null> =>
 });
 
 export async function getContactDetails(locale: Locale): Promise<ContactDetails> {
+  const preview = await getContentPreview();
+  if (preview?.type === "CONTACT_DETAILS" && preview.id === "site") {
+    try {
+      const draft = await prisma.contactDetail.findUnique({ where: { id: "site" } });
+      if (draft) return toContactDetails(draft, locale);
+    } catch {
+      // Keep the published page available if preview data cannot be read.
+    }
+  }
   return toContactDetails(await publishedContactRow(), locale);
 }

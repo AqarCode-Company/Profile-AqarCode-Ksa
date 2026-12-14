@@ -10,6 +10,7 @@ import {
 import type { Locale } from "@/i18n/locales";
 
 import { prisma } from "./prisma";
+import { getContentPreview } from "./content-preview";
 
 /**
  * The pricing table reads published records from the dashboard, and falls back to the prices and
@@ -141,6 +142,15 @@ export const publishedPlanRows = cache(async (): Promise<readonly PlanRow[]> => 
 
 /** What the pricing surfaces render: the prices, and any copy a published record supplies. */
 export async function getPlanContent(locale: Locale): Promise<PlanContent> {
-  const rows = await publishedPlanRows();
+  const [published, preview] = await Promise.all([publishedPlanRows(), getContentPreview()]);
+  let rows = published;
+  if (preview?.type === "PLAN" && isPlanId(preview.id)) {
+    try {
+      const draft = await prisma.planCopy.findUnique({ where: { id: preview.id } });
+      if (draft) rows = [...published.filter((row) => row.id !== draft.id), draft];
+    } catch {
+      // A preview read failure falls back to the published page.
+    }
+  }
   return { prices: priceTableFrom(rows), copy: planCopyFrom(rows, locale) };
 }

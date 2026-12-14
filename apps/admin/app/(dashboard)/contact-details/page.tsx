@@ -7,6 +7,7 @@ import {
 import { PageHeader } from "@/components/ui/page-header";
 import { apiFetch, sessionToken } from "@/lib/api";
 import { requireAdmin } from "@/lib/session";
+import { createContentPreviewHref } from "@/lib/content-preview";
 
 export const metadata: Metadata = { title: "بيانات التواصل" };
 export const dynamic = "force-dynamic";
@@ -32,6 +33,7 @@ export default async function ContactDetailsPage() {
     { token },
   );
   const record = result.data?.details ?? fallback;
+  const previewHref = await createContentPreviewHref("CONTACT_DETAILS", "site");
 
   return (
     <div className="space-y-6">
@@ -49,7 +51,7 @@ export default async function ContactDetailsPage() {
         </p>
       ) : null}
 
-      <ContactDetailsForm record={record} />
+      <ContactDetailsForm record={record} previewHref={previewHref ?? undefined} />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { getServiceEntries, type ServiceEntry } from "@/features/services/catalo
 import type { Locale } from "@/i18n/locales";
 
 import { prisma } from "./prisma";
+import { getContentPreview } from "./content-preview";
 
 /**
  * The services page reads published records from the dashboard, and falls back to the copy in
@@ -96,29 +97,20 @@ export function mergeServiceEntries(
   return merged;
 }
 
-/** The catalogue for one locale: code copy, with any published record taking its place. */
-export async function getServiceEntriesWithContent(
-  locale: Locale,
-): Promise<readonly ServiceEntry[]> {
-  return mergeServiceEntries(getServiceEntries(locale), await publishedServiceRows(), locale);
-}
+/** Published catalogue, with only the record bound to the preview cookie overlaid. */
+export const getServiceEntriesWithContent = cache(
+  async (locale: Locale): Promise<readonly ServiceEntry[]> => {
+    const [published, preview] = await Promise.all([publishedServiceRows(), getContentPreview()]);
+    if (preview?.type !== "SERVICE") {
+      return mergeServiceEntries(getServiceEntries(locale), published, locale);
+    }
 
-/**
- * Drafts, for a signed-in admin previewing the page. Not a public read: the caller has to have
- * proved who they are before it is asked for, and nothing here decides that.
- */
-export const draftServiceRows = cache(async (): Promise<readonly ServiceRow[]> => {
-  try {
-    return await prisma.serviceCopy.findMany({
-      orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
-    });
-  } catch {
-    return [];
-  }
-});
-
-export async function getServiceEntriesForPreview(
-  locale: Locale,
-): Promise<readonly ServiceEntry[]> {
-  return mergeServiceEntries(getServiceEntries(locale), await draftServiceRows(), locale);
-}
+    try {
+      const draft = await prisma.serviceCopy.findUnique({ where: { id: preview.id } });
+      const rows = draft ? [...published.filter((row) => row.id !== draft.id), draft] : published;
+      return mergeServiceEntries(getServiceEntries(locale), rows, locale);
+    } catch {
+      return mergeServiceEntries(getServiceEntries(locale), published, locale);
+    }
+  },
+);
