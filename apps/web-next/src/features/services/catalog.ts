@@ -265,7 +265,6 @@ const localized = {
   }
 >;
 
-
 export const serviceIds = [
   "business-websites",
   "property-search",
