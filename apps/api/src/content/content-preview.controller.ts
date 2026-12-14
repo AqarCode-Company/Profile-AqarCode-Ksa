@@ -36,21 +36,23 @@ export class AdminContentPreviewController {
     const contentType = input["contentType"];
     const contentId = typeof input["contentId"] === "string" ? input["contentId"] : "";
 
-    if (
+    const validTarget =
       (contentType === "SERVICE" && isServiceId(contentId)) ||
       (contentType === "PLAN" && isPlanId(contentId)) ||
-      (contentType === "CONTACT_DETAILS" && contentId === "site")
-    ) {
-      const issued = await this.previews.issue(
-        admin.id,
-        contentType as PreviewContentType,
-        contentId,
-      );
-      res.status(201);
-      return { ok: true, ...issued, expiresAt: issued.expiresAt.toISOString() };
+      (contentType === "CONTACT_DETAILS" && contentId === "site");
+    if (!validTarget) {
+      res.status(400);
+      return { ok: false, error: "invalid_preview_target" };
     }
 
-    res.status(400);
-    return { ok: false, error: "invalid_preview_target" };
+    const typedContentType = contentType as PreviewContentType;
+    if (!(await this.previews.targetExists(typedContentType, contentId))) {
+      res.status(404);
+      return { ok: false, error: "preview_target_not_found" };
+    }
+
+    const issued = await this.previews.issue(admin.id, typedContentType, contentId);
+    res.status(201);
+    return { ok: true, ...issued, expiresAt: issued.expiresAt.toISOString() };
   }
 }
