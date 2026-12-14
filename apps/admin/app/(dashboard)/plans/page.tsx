@@ -54,7 +54,6 @@ export default async function PlansPage() {
             }),
           )
         ).map(({ id, previewHref }) => {
-          const record = byId.get(id);
           return (
             <PlanForm
               key={id}
