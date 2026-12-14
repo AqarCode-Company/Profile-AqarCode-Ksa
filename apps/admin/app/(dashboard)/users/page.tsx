@@ -1,4 +1,4 @@
-import type { AdminUserRow } from "@ms-realestate/contracts";
+import { can, type AdminUserRow } from "@ms-realestate/contracts";
 import { ShieldCheck, Users } from "lucide-react";
 import type { Metadata } from "next";
 
@@ -28,7 +28,7 @@ export default async function UsersPage({
 }) {
   const admin = await requireAdmin();
   const token = await sessionToken();
-  const isOwner = admin.role === "OWNER";
+  const isOwner = can(admin.role, "admin:manage");
 
   const { q, page: pageRaw } = await searchParams;
   const requestedPage = Math.max(1, Number(pageRaw ?? "1") || 1);
