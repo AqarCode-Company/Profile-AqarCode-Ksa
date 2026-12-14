@@ -61,9 +61,10 @@ retention and access-control work.
 
 ## Current exceptions and remaining #80 work
 
-- `AdminResourcesController` still performs direct Prisma reads for some dashboard listings and
-  overview counts. These are query orchestration, not multi-write use cases; move them only when a
-  focused query service makes the boundary easier to test or maintain.
+- Dashboard resource reads and mutations now pass through focused services; the overview
+  aggregation is owned by `AdminOverviewService`. Authentication/session/audit routes remain in
+  `AdminController`, which directly performs the auth-user and audit queries at the HTTP boundary.
+  Extract those only when a dedicated authentication or audit query boundary improves verification.
 - Controllers still own some transport-level authorization checks, status selection, and mapping.
   This is intentional at the HTTP boundary, but the implementation should continue to be reviewed
   for duplicated mapping or business rules.
