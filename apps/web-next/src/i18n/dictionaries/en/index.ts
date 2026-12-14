@@ -2,7 +2,6 @@ import { about } from "./about";
 import { consent } from "./consent";
 import { contact } from "./contact";
 import { errors } from "./errors";
-import { expertise } from "./expertise";
 import { experience } from "./experience";
 import { footer } from "./footer";
 import { hero } from "./hero";
@@ -29,12 +28,11 @@ export const en = {
   hero,
   impact,
   projects,
-  expertise,
   studio,
   techStack,
-  experience,
   about,
   contact,
+  experience,
   footer,
   errors,
 };
