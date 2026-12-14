@@ -64,16 +64,26 @@ What this review changed: a failed sign-in against an address with no account us
 `entityId: null`, which made a run through a list of emails invisible. It now records the attempted
 address, whether the account exists, and the client IP, so the trail shows what was tried.
 
-### Open, and for a decision rather than a fix
+### Closed, decided, and open
 
-1. **Audit rows carry no client address** except the two login actions, which put it in `detail`.
-   A mutation's row says who, not from where. Adding it means threading the request through every
-   service; worth doing only if the trail is going to be read forensically.
-2. **No retention policy.** The table grows without bound. A monthly job, or a documented manual
-   step, is a deployment decision.
-3. **Any signed-in admin can read `/admin/audit`.** That is deliberate: `permissions.ts` says reads
-   are open to any signed-in admin and only mutations are role-gated. If an EDITOR should not see
-   the trail, that is a product call, not a bug.
-4. **Contact submissions are not audited.** They are stored as messages and read there, and the
-   honeypot deliberately writes nothing at all, so a bot leaves no row. The trade is that a
-   submission refused by the new rate limit is invisible too.
+1. **Closed: audit rows carried no client address.** A mutation's row said who, not from where.
+   The request context (`AsyncLocalStorage`, opened by a middleware registered first in
+   `main.ts`) now supplies the client address and user agent to `auditData`, so every row carries
+   them without threading `ip` through six service signatures. The cost is honest: a row written
+   outside a request - a seed, a script - has no address.
+
+2. **Decided: an EDITOR keeps read access to `/admin/audit`.** `permissions.ts` documents the
+   model in its own words: "Reads are open to any signed-in admin; the mutations below are the
+   ones that change data or other accounts." The audit screen is a read. Closing it would mean a
+   new permission (`audit:read`) that contradicts that sentence, and an EDITOR is trusted staff
+   whose own changes are already in the trail - hiding it from them protects nothing the role
+   model claims to protect. If the owner wants the trail to be owner-only, that is a policy
+   change with a one-line implementation, and the sentence in `permissions.ts` should change with
+   it.
+
+3. **Open, and a policy call: no retention policy.** The table grows without bound. A monthly job,
+   or a documented manual step, is a deployment decision.
+
+4. **Open by design: contact submissions are not audited.** They are stored as messages and read
+   there, and the honeypot deliberately writes nothing at all, so a bot leaves no row. The trade
+   is that a submission refused by the rate limit is invisible too.

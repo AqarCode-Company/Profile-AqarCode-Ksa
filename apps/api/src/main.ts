@@ -5,11 +5,15 @@ import { NestFactory } from "@nestjs/core";
 import { AppModule } from "./app.module";
 import { ReadinessService } from "./health/readiness.service";
 import { HttpExceptionFilter } from "./observability/http-exception.filter";
+import { requestContextMiddleware } from "./observability/request-context";
 import { RequestLoggerMiddleware } from "./observability/request-logger.middleware";
 
 /** Cloud hosts hand the port in PORT; 3002 keeps clear of the site on 3001. */
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule, { cors: false });
+
+  // First, so the audit trail of anything below can say where the request came from.
+  app.use(requestContextMiddleware);
 
   // Registered before routing so every request, including a 404, is logged once.
   const requestLogger = new RequestLoggerMiddleware();
