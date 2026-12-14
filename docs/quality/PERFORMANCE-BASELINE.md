@@ -82,10 +82,10 @@ as AVIF/WebP with a 768w candidate, the storyboard metadata row moved from a pos
 reveal to a CSS animation that starts at paint, and the typewriter's per-frame re-render batched
 to 40 ms.
 
-| Route | Performance | LCP | Total transfer |
-| --- | --- | --- | --- |
+| Route       | Performance | LCP                | Total transfer   |
+| ----------- | ----------- | ------------------ | ---------------- |
 | `/en/about` | 78 -> 84-87 | 4.5 s -> 2.9-3.0 s | 592 KB -> 400 KB |
-| `/ar/about` | 73 -> 83 | 4.8 s -> 3.0 s | 605 KB -> 414 KB |
+| `/ar/about` | 73 -> 83    | 4.8 s -> 3.0 s     | 605 KB -> 414 KB |
 
 Total blocking time did not move: 270-390 ms before, 310-440 ms across three runs after. The
 long tasks are hydration of the storyboard's client chunk (278 ms of script in one chunk, plus
