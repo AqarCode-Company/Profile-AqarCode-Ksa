@@ -2,18 +2,20 @@
 
 This Bun workspace contains the public site, a separate dashboard, a NestJS API, shared contracts and shared design/configuration packages.
 
-`apps/web-next`   Next.js public site, Arabic + English; legacy direct-Prisma routes remain during cutover
-`apps/admin`      Next.js dashboard; calls the API through a server-side bearer-token client
-`apps/api`        NestJS API; owns authentication, business endpoints, Prisma schema and migrations
-`packages/contracts`  Shared API, permissions and CMS rules
-`packages/tokens`     Shared design tokens
-`packages/config`     Shared formatting configuration
+- `apps/web-next` — Next.js public site, Arabic and English; legacy direct-Prisma routes remain during cutover.
+- `apps/admin` — Next.js dashboard; calls the API through a server-side bearer-token client.
+- `apps/api` — NestJS API; owns authentication, business endpoints, Prisma schema and migrations.
+- `packages/contracts` — shared API, permissions and CMS rules.
+- `packages/tokens` — shared design tokens.
+- `packages/config` — shared formatting configuration.
 
 ## Code paths and deployment status
 
-The public app reads CMS content from PostgreSQL and still owns project/contact route handlers and legacy admin actions. The standalone dashboard uses the NestJS API. These code paths coexist until the production cutover; deleting the legacy path before verification risks project availability and contact submissions.
+The maintainer reports deployments at [aqarcode.vercel.app](https://aqarcode.vercel.app/en), [aqarcode-admin.vercel.app](https://aqarcode-admin.vercel.app) and [aqarcode-api.vercel.app](https://aqarcode-api.vercel.app). The current GitHub connection cannot inspect their active deployment revisions, environment variables or logs.
 
-As of 2026-12-14, the repository's Vercel connection could not access team `real-be8d`. The latest owner-reported API `/health` request returned `FUNCTION_INVOCATION_FAILED`, so deployment behavior and traffic routing remain unverified. See [deployment](../development/deployment.md) and [issue #76](https://github.com/AqarCode-Company/Profile-AqarCode-Ksa/issues/76).
+The public app reads CMS content from PostgreSQL and still owns project/contact route handlers and legacy admin actions. The standalone dashboard uses the NestJS API. These code paths coexist until production cutover; deleting the legacy path before verification risks project availability and contact submissions.
+
+As of 2026-12-14, this connection could not access Vercel team `real-be8d`; CI also reported the plan's daily build limit. An earlier report said the API `/health` route returned `FUNCTION_INVOCATION_FAILED`, but no current runtime response has been verified. See [deployment](../development/deployment.md) and [issue #76](https://github.com/AqarCode-Company/Profile-AqarCode-Ksa/issues/76).
 
 ## Intended target flow
 
