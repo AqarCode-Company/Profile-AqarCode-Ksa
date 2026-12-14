@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { parsePlanDraft } from "./plan-input";
-import { planPublishBlockers, priceSnapshot } from "./plans.service";
+import { planPublishBlockers, planSaveWithdrawal, priceSnapshot } from "./plans.service";
 
 const complete = {
   nameEn: "Starter",
@@ -62,5 +62,25 @@ describe("publishing a plan", () => {
   test("a plan missing a language or a price cannot be published by anyone", () => {
     expect(planPublishBlockers({ ...approved, nameAr: "" }, "OWNER")).toBe("name_required");
     expect(planPublishBlockers({ ...approved, priceUsd: 0 }, "OWNER")).toBe("price_required");
+  });
+});
+
+describe("saving a published plan", () => {
+  const published = { ...approved, status: "PUBLISHED" as const };
+
+  test("a copy edit that leaves the approved prices alone stays published", () => {
+    expect(planSaveWithdrawal({ ...published, nameEn: "Starter, reworded" })).toBeNull();
+  });
+
+  test("an editor's price change takes the record out of published", () => {
+    expect(planSaveWithdrawal({ ...published, priceEgp: 12000 })).toBe("owner_approval_required");
+  });
+
+  test("clearing a language on a published record takes it out of published", () => {
+    expect(planSaveWithdrawal({ ...published, nameAr: "" })).toBe("name_required");
+  });
+
+  test("a draft is never published by a save, so nothing to withdraw", () => {
+    expect(planSaveWithdrawal({ ...approved, status: "DRAFT", priceEgp: 99000 })).toBeNull();
   });
 });

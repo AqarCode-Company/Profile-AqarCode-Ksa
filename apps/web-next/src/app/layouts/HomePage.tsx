@@ -14,15 +14,18 @@ import { SiteNav } from "@/components/layout/SiteNav";
 
 import type { TechStackModel } from "@/features/tech-stack/data";
 import type { Locale } from "@/i18n";
+import type { PlanContent } from "@/lib/plans-content";
 
 export function HomePage({
   projects,
   locale,
   stack,
+  planContent,
 }: {
   projects: readonly Project[] | null;
   locale: Locale;
   stack: TechStackModel | null;
+  planContent: PlanContent;
 }) {
   // The hero figures follow the catalogue: no published rows means no number to show.
   const covered = new Set((projects ?? []).map((project) => project.category));
@@ -50,7 +53,7 @@ export function HomePage({
         <div className="defer-paint">
           <Services />
           {stack ? <TechStack model={stack} /> : null}
-          <PricingSummary />
+          <PricingSummary planContent={planContent} />
         </div>
         <Testimonials locale={locale} />
       </main>

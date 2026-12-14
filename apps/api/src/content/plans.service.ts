@@ -52,6 +52,16 @@ export function planPublishBlockers(row: PlanRow, actorRole: "OWNER" | "EDITOR")
 }
 
 /**
+ * Why a save has to take a published record out of published, or null when it may stay.
+ *
+ * The editor's rules are the test: if an editor could not publish the record as it now stands,
+ * a published record may not stay published as it now stands either.
+ */
+export function planSaveWithdrawal(row: PlanRow & { status: string }): string | null {
+  return row.status === "PUBLISHED" ? planPublishBlockers(row, "EDITOR") : null;
+}
+
+/**
  * The pricing table as content.
  *
  * Same shape as the services catalogue, with one addition: publishing a price needs the owner.
@@ -88,14 +98,30 @@ export class PlansService {
         create: { id, ...draftData(parsed.value) },
         update: draftData(parsed.value),
       });
+
+      // A save that would leave a published record unpublishable takes it out of published in
+      // the same transaction. An editor changing a price, or clearing a language, therefore
+      // cannot put it on the site: the plan falls back to the copy and prices in code until an
+      // owner publishes again. Without this, the price gate would only hold at publish time and
+      // an edit would walk straight past it.
+      const blocker = planSaveWithdrawal(saved);
+      const row = blocker
+        ? await tx.planCopy.update({
+            where: { id },
+            data: { status: "DRAFT", publishedAt: null },
+          })
+        : saved;
+
       await this.auth.recordAuditStrict(tx, {
         adminUserId: actor.id,
-        action: "plan.draft",
+        action: blocker ? "plan.withdraw" : "plan.draft",
         entity: "PlanCopy",
         entityId: id,
-        detail: { status: saved.status, prices: priceSnapshot(saved) },
+        detail: blocker
+          ? { reason: blocker, prices: priceSnapshot(row) }
+          : { status: row.status, prices: priceSnapshot(row) },
       });
-      return saved;
+      return row;
     });
 
     return { ok: true, value: row };

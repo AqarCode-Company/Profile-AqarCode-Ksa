@@ -34,3 +34,8 @@ export const deliveryDays: Readonly<Record<PlanId, readonly [number, number?]>> 
   expanded: [15, 20],
   custom: [25],
 };
+
+/** Whether a value is one of the four plans the site has routes for. */
+export function isPlanId(value: string): value is PlanId {
+  return (planIds as readonly string[]).includes(value);
+}

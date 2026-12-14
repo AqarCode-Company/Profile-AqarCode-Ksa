@@ -3,19 +3,27 @@
 import { useMemo } from "react";
 
 import type { Locale } from "@/i18n";
+import type { PlanPriceTable } from "@/lib/plans-content";
 
 import { useCurrency } from "./currency-store";
 import { priceIn, type PlanId } from "./prices";
 
-/** One plan's price in the currency the visitor picked. */
+/**
+ * One plan's price in the currency the visitor picked.
+ *
+ * The table comes from the page, which resolves published records against the prices in code.
+ * Without one, the code table stands - so a caller that does not pass it keeps today's price.
+ */
 export function PlanPrice({
   plan,
   locale,
   fromLabel,
+  prices,
 }: {
   plan: PlanId;
   locale: Locale;
   fromLabel: string;
+  prices?: PlanPriceTable | undefined;
 }) {
   const currency = useCurrency();
   const formatted = useMemo(
@@ -24,8 +32,8 @@ export function PlanPrice({
         style: "currency",
         currency,
         maximumFractionDigits: 0,
-      }).format(priceIn(plan, currency)),
-    [currency, locale, plan],
+      }).format(prices ? prices[currency][plan] : priceIn(plan, currency)),
+    [currency, locale, plan, prices],
   );
 
   return (
