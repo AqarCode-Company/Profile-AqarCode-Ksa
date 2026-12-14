@@ -1,6 +1,6 @@
 "use client";
 
-import { Save, Upload } from "lucide-react";
+import { Eye, Save, Upload } from "lucide-react";
 import { useActionState } from "react";
 import { contactPublishBlockers } from "@ms-realestate/contracts";
 
@@ -44,7 +44,7 @@ function blockersFor(record: ContactDetailsRecord): string[] {
   return blocker ? [labels[blocker] ?? "البيانات ناقصة"] : [];
 }
 
-export function ContactDetailsForm({ record }: { record: ContactDetailsRecord }) {
+export function ContactDetailsForm({ record, previewHref }: { record: ContactDetailsRecord; previewHref?: string }) {
   const [saveState, save] = useActionState(saveContactDetailsAction, initial);
   const [publishState, publish] = useActionState(publishContactDetailsAction, initial);
   const [unpublishState, unpublish] = useActionState(unpublishContactDetailsAction, initial);
@@ -58,11 +58,14 @@ export function ContactDetailsForm({ record }: { record: ContactDetailsRecord })
     <Card>
       <CardHeader
         title="بيانات التواصل"
-        description={`${published ? "منشورة على الموقع" : "مسودة - الموقع شايف البيانات اللي في الكود"}${
-          blockers.length ? ` · النشر محتاج: ${blockers.join("، ")}` : ""
-        }`}
+        description={`${published ? "منشورة على الموقع" : "مسودة - الموقع شايف البيانات اللي في الكود"}${blockers.length ? ` · النشر محتاج: ${blockers.join("، ")}` : ""}`}
+        action={previewHref ? (
+          <a href={previewHref} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground underline-offset-4 hover:underline">
+            <Eye className="size-3.5" />
+            معاينة صفحة التواصل
+          </a>
+        ) : null}
       />
-
       <form action={save} className="space-y-4 p-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="الإيميل">
