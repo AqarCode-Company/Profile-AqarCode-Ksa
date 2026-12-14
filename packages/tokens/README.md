@@ -25,8 +25,8 @@ this package for the palette underneath.
 
 - `apps/web-next/src/styles/app.css` imports it and keeps only its own layer on top: the font
   stacks, the section "craft" layer (edges, grid, scrim) and the page styles.
-- `apps/admin/app/globals.css` still carries its own copy of the same values. The dashboard's look
-  is the owner's design call, so it moves onto this package when he decides, not before.
+- `apps/admin/app/globals.css` imports this package too. It keeps the dashboard's Arabic-first
+  font order and its own component and edge styles; the site's English-first order stays local.
 
 ## Adding a token
 
