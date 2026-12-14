@@ -18,7 +18,13 @@ import { SubmitButton } from "@/components/ui/submit-button";
 const initialState: ChapterFormState = {};
 
 /** One storyboard chapter: the year, the sector, both locales, the projects and the stack. */
-export function ChapterForm({ chapter, canDelete = false }: { readonly chapter?: AdminStoryChapter; readonly canDelete?: boolean }) {
+export function ChapterForm({
+  chapter,
+  canDelete = false,
+}: {
+  readonly chapter?: AdminStoryChapter;
+  readonly canDelete?: boolean;
+}) {
   const action = chapter ? updateChapterAction.bind(null, chapter.id) : createChapterAction;
   const [state, formAction] = useActionState(action, initialState);
 
