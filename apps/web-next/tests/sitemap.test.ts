@@ -78,3 +78,42 @@ describe("sitemap entries", () => {
     expect(entries[0]?.priority).toBe(1);
   });
 });
+
+describe("sitemap and robots validation", () => {
+  test("every sitemap url is absolute on the site host, and none is an admin route", () => {
+    const entries = sitemapEntries(base, ["duset-hotels"]);
+    for (const entry of entries) {
+      expect(entry.url.startsWith(`${base}/`)).toBe(true);
+      expect(entry.url).not.toContain("/admin");
+      expect(entry.url).not.toContain("?");
+    }
+    expect(new Set(entries.map((entry) => entry.url)).size).toBe(entries.length);
+  });
+
+  test("every sitemap url carries both locales and x-default for its own path", () => {
+    const entries = sitemapEntries(base, ["duset-hotels"]);
+    for (const entry of entries) {
+      const languages = entry.alternates.languages;
+      expect(Object.keys(languages).sort()).toEqual(["ar", "en", "x-default"]);
+      const path = entry.url.slice(base.length);
+      expect(languages["en"]).toBe(`${base}${path.replace(/^\/ar(?=\/|$)/, "/en")}`);
+      expect(languages["ar"]).toBe(`${base}${path.replace(/^\/en(?=\/|$)/, "/ar")}`);
+      expect(languages["x-default"]).toBe(languages["en"]);
+    }
+  });
+
+  test("robots allows the public site, closes the admin routes and points at the sitemap", async () => {
+    const { default: robots } = await import("../app/robots");
+    const result = robots();
+    const rules = Array.isArray(result.rules) ? result.rules : [result.rules];
+
+    for (const rule of rules) {
+      expect(rule.allow).toBe("/");
+      expect(rule.disallow).toEqual(["/en/admin", "/ar/admin"]);
+      const disallowed = String(rule.disallow);
+      expect(disallowed).not.toContain("/_next");
+      expect(disallowed).not.toContain("/images");
+    }
+    expect(result.sitemap).toBe(`${base}/sitemap.xml`);
+  });
+});

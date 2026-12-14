@@ -97,3 +97,50 @@ export function projectJsonLd(
     isPartOf: { "@id": `${routeUrl(locale, "")}#website` },
   };
 }
+
+/**
+ * One pricing plan as a Service with its price. The amount comes from the same table the page
+ * renders (`planPrices`), in the currency the page shows before anyone touches the switcher,
+ * so structured data cannot drift from the visible price. A plan priced "from" carries a
+ * minimum price instead of a fixed one.
+ */
+export function serviceJsonLd(
+  locale: Locale,
+  plan: {
+    readonly id: string;
+    readonly name: string;
+    readonly description: string;
+    readonly price: number;
+    readonly currency: string;
+    readonly from: boolean;
+  },
+): JsonLdNode {
+  const url = routeUrl(locale, `/pricing/${plan.id}`);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "@id": `${url}#service`,
+    name: plan.name,
+    description: plan.description,
+    serviceType: plan.name,
+    url,
+    inLanguage: intlLocales[locale],
+    provider: { "@id": `${siteConfig.url}/#organization` },
+    areaServed: ["EG", "SA"],
+    offers: {
+      "@type": "Offer",
+      url,
+      priceCurrency: plan.currency,
+      availability: "https://schema.org/InStock",
+      ...(plan.from
+        ? {
+            priceSpecification: {
+              "@type": "PriceSpecification",
+              minPrice: plan.price,
+              priceCurrency: plan.currency,
+            },
+          }
+        : { price: plan.price }),
+    },
+  };
+}

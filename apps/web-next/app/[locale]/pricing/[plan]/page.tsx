@@ -1,10 +1,13 @@
 import { notFound } from "next/navigation";
 
+import { JsonLd } from "@/components/shared/JsonLd";
+
 import { PlanDetails } from "@/features/pricing/PlanDetails";
-import { planIds, type PlanId } from "@/features/pricing/prices";
+import { defaultCurrency, planIds, priceIn, type PlanId } from "@/features/pricing/prices";
 import { projectsMetadata } from "@/features/projects/metadata";
 import { ProjectsShell } from "@/features/projects/ProjectsShell";
 import { getDictionary, isLocale, locales } from "@/i18n";
+import { serviceJsonLd } from "@/lib/structured-data";
 
 export const dynamicParams = false;
 
@@ -29,8 +32,20 @@ export default async function PlanPage({ params }: PlanPageProps) {
   const { locale, plan } = await params;
   if (!isLocale(locale) || !isPlanId(plan)) notFound();
 
+  const detail = getDictionary(locale).studio.pricing.plans[plan];
+
   return (
     <ProjectsShell innerPath={`/pricing/${plan}`}>
+      <JsonLd
+        data={serviceJsonLd(locale, {
+          id: plan,
+          name: detail.title,
+          description: detail.body,
+          price: priceIn(plan, defaultCurrency),
+          currency: defaultCurrency,
+          from: plan === "custom",
+        })}
+      />
       <PlanDetails plan={plan} />
     </ProjectsShell>
   );
