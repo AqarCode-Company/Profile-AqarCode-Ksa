@@ -23,12 +23,7 @@ import type { Response } from "express";
 
 import { parsePageQuery } from "../pagination/page-query";
 import { PrismaService } from "../prisma/prisma.service";
-import {
-  parseAdminUserInput,
-  parseAdminUserPatch,
-  parseProjectInput,
-  parseProjectPatch,
-} from "./admin-input";
+import { parseProjectInput, parseProjectPatch } from "./admin-input";
 import {
   categoryFromSlug,
   toAdminMessage,
@@ -38,8 +33,9 @@ import {
   toAdminTechGroup,
   toAdminUserRow,
 } from "./admin-shapes";
-import { AuthService, hashPassword } from "./auth.service";
+import { AuthService } from "./auth.service";
 import { StoryChaptersService } from "./story-chapters.service";
+import { AdminUsersService } from "./admin-users.service";
 import { MessagesService } from "./messages.service";
 import { TechGroupsService } from "./tech-groups.service";
 import { bearer } from "./bearer";
@@ -49,7 +45,6 @@ type Failure = { readonly ok: false; readonly error: string };
 
 /** Column allow-lists: the dashboard may order by these and by nothing else. */
 const projectSorts = ["sortOrder", "slug", "titleEn", "titleAr", "createdAt", "updatedAt"] as const;
-const userSorts = ["createdAt", "email", "role", "name"] as const;
 
 /**
  * Everything the dashboard reads and writes beyond the session itself. Every method
@@ -64,6 +59,7 @@ export class AdminResourcesController {
     private readonly chapters: StoryChaptersService,
     private readonly tech: TechGroupsService,
     private readonly messages: MessagesService,
+    private readonly users: AdminUsersService,
   ) {}
 
   /** The signed-in admin, or the failure that answers the request. */
@@ -739,40 +735,26 @@ export class AdminResourcesController {
     const actor = await this.actor(header, res);
     if (AdminResourcesController.isFailure(actor)) return actor;
 
-    const parsed = parsePageQuery(
-      { page: pageRaw, pageSize: pageSizeRaw, sort: sortRaw, order: orderRaw },
-      userSorts,
-      { field: "createdAt", direction: "asc" },
-    );
-    if (!parsed.ok) {
-      res.status(400);
-      return { ok: false, error: parsed.error };
+    const result = await this.users.list({
+      page: pageRaw,
+      pageSize: pageSizeRaw,
+      sort: sortRaw,
+      order: orderRaw,
+      q: qRaw,
+    });
+    if (!result.ok) {
+      res.status(result.status);
+      return { ok: false, error: result.error };
     }
 
-    const search = qRaw?.trim();
-    const where: Prisma.AdminUserWhereInput = search
-      ? { email: { contains: search, mode: "insensitive" } }
-      : {};
-
-    const [rows, total] = await Promise.all([
-      this.prisma.adminUser.findMany({
-        where,
-        orderBy: [
-          { [parsed.value.sort.field]: parsed.value.sort.direction },
-        ] as Prisma.AdminUserOrderByWithRelationInput[],
-        skip: parsed.value.skip,
-        take: parsed.value.take,
-      }),
-      this.prisma.adminUser.count({ where }),
-    ]);
-
+    const page = result.value;
     return {
       ok: true,
-      users: rows.map(toAdminUserRow),
-      page: parsed.value.page,
-      pageSize: parsed.value.pageSize,
-      total,
-      totalPages: Math.max(1, Math.ceil(total / parsed.value.pageSize)),
+      users: page.rows.map(toAdminUserRow),
+      page: page.page,
+      pageSize: page.pageSize,
+      total: page.total,
+      totalPages: page.totalPages,
     };
   }
 
@@ -786,37 +768,12 @@ export class AdminResourcesController {
     const actor = await this.actor(header, res, "admin:manage");
     if (AdminResourcesController.isFailure(actor)) return actor;
 
-    const parsed = parseAdminUserInput(body);
-    if (!parsed.ok) {
-      res.status(400);
-      return { ok: false, error: parsed.error };
+    const result = await this.users.create(actor, body);
+    if (!result.ok) {
+      res.status(result.status);
+      return { ok: false, error: result.error };
     }
-
-    const input = parsed.value;
-    const existing = await this.prisma.adminUser.findUnique({ where: { email: input.email } });
-    if (existing) {
-      res.status(409);
-      return { ok: false, error: "email_taken" };
-    }
-
-    const row = await this.prisma.adminUser.create({
-      data: {
-        email: input.email,
-        name: input.name,
-        role: input.role,
-        passwordHash: await hashPassword(input.password),
-      },
-    });
-
-    await this.auth.recordAudit({
-      adminUserId: actor.id,
-      action: "admin.create",
-      entity: "AdminUser",
-      entityId: row.id,
-      detail: { email: row.email, role: row.role },
-    });
-
-    return { ok: true, user: toAdminUserRow(row) };
+    return { ok: true, user: toAdminUserRow(result.value) };
   }
 
   @Patch("users/:id")
@@ -829,50 +786,12 @@ export class AdminResourcesController {
     const actor = await this.actor(header, res, "admin:manage");
     if (AdminResourcesController.isFailure(actor)) return actor;
 
-    const parsed = parseAdminUserPatch(body);
-    if (!parsed.ok) {
-      res.status(400);
-      return { ok: false, error: parsed.error };
+    const result = await this.users.update(actor, id, body);
+    if (!result.ok) {
+      res.status(result.status);
+      return { ok: false, error: result.error };
     }
-
-    const existing = await this.prisma.adminUser.findUnique({ where: { id } });
-    if (!existing) {
-      res.status(404);
-      return { ok: false, error: "not_found" };
-    }
-
-    const patch = parsed.value;
-    if (patch.role !== undefined && patch.role !== "OWNER" && existing.role === "OWNER") {
-      if (id === actor.id) {
-        res.status(409);
-        return { ok: false, error: "self_demote" };
-      }
-      const owners = await this.prisma.adminUser.count({ where: { role: "OWNER" } });
-      if (owners <= 1) {
-        res.status(409);
-        return { ok: false, error: "last_owner" };
-      }
-    }
-
-    const data: Prisma.AdminUserUpdateInput = {};
-    if (patch.name !== undefined) data.name = patch.name;
-    if (patch.role !== undefined) data.role = patch.role;
-    if (patch.password !== undefined) data.passwordHash = await hashPassword(patch.password);
-
-    const row = await this.prisma.adminUser.update({ where: { id }, data });
-
-    await this.auth.recordAudit({
-      adminUserId: actor.id,
-      action: patch.password !== undefined ? "admin.password" : "admin.update",
-      entity: "AdminUser",
-      entityId: id,
-      detail: {
-        ...(patch.name !== undefined ? { name: row.name } : {}),
-        ...(patch.role !== undefined ? { role: row.role } : {}),
-      },
-    });
-
-    return { ok: true, user: toAdminUserRow(row) };
+    return { ok: true, user: toAdminUserRow(result.value) };
   }
 
   @Delete("users/:id")
@@ -884,34 +803,11 @@ export class AdminResourcesController {
     const actor = await this.actor(header, res, "admin:manage");
     if (AdminResourcesController.isFailure(actor)) return actor;
 
-    if (id === actor.id) {
-      res.status(409);
-      return { ok: false, error: "self_delete" };
+    const result = await this.users.remove(actor, id);
+    if (!result.ok) {
+      res.status(result.status);
+      return { ok: false, error: result.error };
     }
-
-    const existing = await this.prisma.adminUser.findUnique({ where: { id } });
-    if (!existing) {
-      res.status(404);
-      return { ok: false, error: "not_found" };
-    }
-
-    if (existing.role === "OWNER") {
-      const owners = await this.prisma.adminUser.count({ where: { role: "OWNER" } });
-      if (owners <= 1) {
-        res.status(409);
-        return { ok: false, error: "last_owner" };
-      }
-    }
-
-    await this.prisma.adminUser.delete({ where: { id } });
-    await this.auth.recordAudit({
-      adminUserId: actor.id,
-      action: "admin.delete",
-      entity: "AdminUser",
-      entityId: id,
-      detail: { email: existing.email },
-    });
-
     return { ok: true };
   }
 }

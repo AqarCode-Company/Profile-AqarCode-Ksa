@@ -6,6 +6,7 @@ import { AdminResourcesController } from "./admin-resources.controller";
 import type { AuthService } from "./auth.service";
 import { PERMISSIONS } from "./permissions";
 import type { StoryChaptersService } from "./story-chapters.service";
+import type { AdminUsersService } from "./admin-users.service";
 import type { MessagesService } from "./messages.service";
 import type { TechGroupsService } from "./tech-groups.service";
 
@@ -103,6 +104,7 @@ async function attempt(route: string, token: string) {
         forbidden<StoryChaptersService>(),
         forbidden<TechGroupsService>(),
         forbidden<MessagesService>(),
+        forbidden<AdminUsersService>(),
       ),
       token ? `Bearer ${token}` : "",
       res,
