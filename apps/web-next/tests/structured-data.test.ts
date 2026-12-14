@@ -4,6 +4,7 @@ import {
   breadcrumbJsonLd,
   organizationJsonLd,
   projectJsonLd,
+  serviceJsonLd,
   serializeJsonLd,
   websiteJsonLd,
   type JsonLdNode,
@@ -112,5 +113,62 @@ describe("structured data completeness", () => {
     });
     expect("sameAs" in node).toBe(false);
     assertComplete(node);
+  });
+});
+
+describe("pricing structured data", () => {
+  test("a fixed-price plan carries its price in the currency the page shows", () => {
+    const node = serviceJsonLd("en", {
+      id: "mid",
+      name: "Mid",
+      description: "The plan most projects start on.",
+      price: 20000,
+      currency: "EGP",
+      from: false,
+    });
+
+    assertComplete(node);
+    expect(node["@type"]).toBe("Service");
+    expect(node["url"]).toBe("https://aqarcode.vercel.app/en/pricing/mid");
+    expect(node["provider"]).toEqual({ "@id": "https://aqarcode.vercel.app/#organization" });
+    const offers = node["offers"] as Record<string, unknown>;
+    expect(offers["price"]).toBe(20000);
+    expect(offers["priceCurrency"]).toBe("EGP");
+    expect("priceSpecification" in offers).toBe(false);
+  });
+
+  test("a plan priced from a minimum carries a minimum, not a fixed price", () => {
+    const node = serviceJsonLd("ar", {
+      id: "custom",
+      name: "خطة مخصصة",
+      description: "للمشاريع الكبيرة.",
+      price: 75000,
+      currency: "EGP",
+      from: true,
+    });
+
+    assertComplete(node);
+    const offers = node["offers"] as Record<string, unknown>;
+    expect("price" in offers).toBe(false);
+    expect(offers["priceSpecification"]).toEqual({
+      "@type": "PriceSpecification",
+      minPrice: 75000,
+      priceCurrency: "EGP",
+    });
+  });
+
+  test("every plan the site renders gets the same shape", async () => {
+    const { planIds, planPrices, defaultCurrency } = await import("@/features/pricing/prices");
+    for (const plan of planIds) {
+      const node = serviceJsonLd("en", {
+        id: plan,
+        name: plan,
+        description: "plan",
+        price: planPrices[defaultCurrency][plan],
+        currency: defaultCurrency,
+        from: plan === "custom",
+      });
+      assertComplete(node);
+    }
   });
 });
