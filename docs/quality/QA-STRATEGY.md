@@ -2,24 +2,22 @@
 
 ## Current quality gates
 
-GitHub Actions is the source of truth for checks. The root workflow verifies formatting and shared contracts; app workflows run their own typechecks, tests and builds. Security/dependency workflows and a scratch-database migration/content smoke test run separately.
+GitHub Actions is the source of truth. The root workflow verifies formatting and shared contracts; app workflows run typechecks, tests and builds. Security/dependency workflows and a scratch-database migration/content smoke test run separately.
 
-| Gate | Command or workflow | Scope |
-| --- | --- | --- |
-| Install | `bun install --frozen-lockfile` | All Bun workspaces |
-| Format | `bun run format:check` | Shared Prettier config |
-| Contracts | `ci-contracts.yml` | Shared type package |
-| API | `ci-api.yml` | NestJS typecheck, tests and production build |
-| Dashboard | `ci-admin.yml` | Next.js dashboard typecheck, tests and production build |
-| Public site | `ci-web-next.yml` | Next.js site typecheck, tests and production build |
-| Database | `ci-db.yml` | Prisma migrations and content smoke test on a scratch database |
-| Security | `security.yml` and `dependency-review.yml` | Dependency audit and pull-request dependency review |
+- Install all workspaces with `bun install --frozen-lockfile`.
+- Run shared formatting with `bun run format:check`.
+- `ci-contracts.yml` checks shared contract types.
+- `ci-api.yml` checks NestJS typecheck, tests and production build.
+- `ci-admin.yml` checks dashboard typecheck, tests and production build.
+- `ci-web-next.yml` checks public-site typecheck, tests and production build.
+- `ci-db.yml` applies Prisma migrations and content smoke checks to a scratch database.
+- `security.yml` and `dependency-review.yml` check dependencies and security changes.
 
-The root package does not define `bun run check` or `bun run lint`. See [testing](../development/testing.md) for exact commands. The CI database is isolated; no production credentials are required.
+The root package does not define `bun run check` or `bun run lint`. See [testing](../development/testing.md) for exact commands. The scratch database uses no production credentials.
 
 ## Existing automated coverage
 
-Current suites cover API authentication/session lifecycle, authorization, validation, CMS publish rules, project/content operations, public-site metadata/content helpers, and dashboard origin/session behavior. CI checks actual app builds. The full responsive and accessibility matrix is not automated across every route and viewport.
+Current suites cover API authentication/session lifecycle, authorization, validation, CMS publish rules, project/content operations, public-site metadata/content helpers, and dashboard origin/session behavior. CI checks each app's build. The full responsive and accessibility matrix is not automated across every route and viewport.
 
 ## Manual regression and production evidence
 
