@@ -53,7 +53,7 @@ export default async function PlansPage() {
               };
             }),
           )
-        ).map(({ id, previewHref }) => {
+        ).map(({ id, record, previewHref }) => {
           return (
             <PlanForm
               key={id}
