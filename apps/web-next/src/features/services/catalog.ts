@@ -3,7 +3,9 @@ import type { Locale } from "@/i18n";
 const localized = {
   en: {
     picker: "Browse services",
-    includes: "Scope examples",
+    includes: "What you get",
+    forWhom: "Who it is for",
+    process: "How it runs",
     cta: "Talk about this service",
     rows: [
       [
@@ -66,10 +68,70 @@ const localized = {
         ],
       ],
     ],
+    answers: [
+      [
+        "Small and mid-sized businesses that need a credible presence, or that have a site which is slow, out of date, or English-only.",
+        [
+          "A short discovery to agree the pages and the message.",
+          "A build with content review at each section.",
+          "Launch with analytics, then a handover.",
+        ],
+      ],
+      [
+        "Developers, brokerages and property managers with more inventory than a page of cards can carry.",
+        [
+          "The inventory and its rules first.",
+          "Then the search and filters.",
+          "Then the publishing workflow the staff will use daily.",
+        ],
+      ],
+      [
+        "Hotels, hostels and experience operators who take reservations directly and want to keep owning the guest relationship.",
+        [
+          "The catalogue and availability rules.",
+          "Then the reservation flow.",
+          "Then the connection to the booking provider or payment route you already use.",
+        ],
+      ],
+      [
+        "Brokerages, agencies and operators whose work is spread across spreadsheets, messages and one person's memory.",
+        [
+          "Map the current process.",
+          "Agree the roles and the rules.",
+          "Build the workflow one stage at a time with the people who will use it.",
+        ],
+      ],
+      [
+        "Facilities and operations teams running buildings with sensors, access systems or energy meters already installed.",
+        [
+          "Agree the events that matter.",
+          "Connect the feeds.",
+          "Design the views around what the operator does when something looks wrong.",
+        ],
+      ],
+      [
+        "Teams with a product in production that has become slow, expensive to run, or risky to release.",
+        [
+          "Measure before touching anything.",
+          "Name the cause with evidence and fix it in order of impact.",
+          "Leave the numbers behind so the next change is held to them.",
+        ],
+      ],
+      [
+        "Founders and teams shipping software without a senior technical decision-maker, or with one who is stretched across too much.",
+        [
+          "A review of what exists.",
+          "A delivery plan with the decisions that need making.",
+          "A standing rhythm of review and unblocking.",
+        ],
+      ],
+    ],
   },
   ar: {
     picker: "تصفّح الخدمات",
-    includes: "أمثلة على نطاق العمل",
+    includes: "اللي بتاخده",
+    forWhom: "لمن",
+    process: "إزاي بيتم",
     cta: "ناقش هذه الخدمة",
     rows: [
       [
@@ -128,14 +190,75 @@ const localized = {
         ],
       ],
     ],
+    answers: [
+      [
+        "الشركات الصغيرة والمتوسطة اللي محتاجة حضور محترم، أو عندها موقع بطيء أو قديم أو إنجليزي بس.",
+        [
+          "جلسة قصيرة نتفق فيها على الصفحات والرسالة.",
+          "تنفيذ مع مراجعة المحتوى قسم قسم.",
+          "إطلاق مع التحليلات، وبعدها تسليم.",
+        ],
+      ],
+      [
+        "المطوّرين والوسطاء ومديري العقارات اللي عندهم مخزون أكبر من إنه يتحط في صفحة كروت.",
+        [
+          "المخزون وقواعده الأول.",
+          "بعدها البحث والفلاتر.",
+          "وبعدها دورة النشر اللي الفريق هيستخدمها كل يوم.",
+        ],
+      ],
+      [
+        "الفنادق والهوستلات ومشغّلي التجارب اللي بياخدوا حجوزات مباشرة وعايزين يفضلوا ماسكين علاقتهم بالضيف.",
+        [
+          "الكتالوج وقواعد الإتاحة.",
+          "بعدها مسار الحجز.",
+          "وبعدها الربط بمزوّد الحجز أو طريقة الدفع اللي بتستخدمها أصلًا.",
+        ],
+      ],
+      [
+        "مكاتب الوساطة والوكالات والمشغّلين اللي شغلهم متفرّق بين شيتات ورسايل وذاكرة شخص واحد.",
+        [
+          "نرسم العملية الحالية.",
+          "نتفق على الأدوار والقواعد.",
+          "نبني المسار مرحلة مرحلة مع الناس اللي هتستخدمه.",
+        ],
+      ],
+      [
+        "فرق التشغيل وإدارة المرافق اللي عندها مبانٍ فيها حساسات أو أنظمة دخول أو عدادات طاقة بالفعل.",
+        [
+          "نتفق على الأحداث المهمة.",
+          "نوصّل المصادر.",
+          "نصمّم الشاشات على حسب اللي المشغّل بيعمله لما حاجة تبان غلط.",
+        ],
+      ],
+      [
+        "الفرق اللي عندها منتج في الإنتاج بقى بطيء أو مكلف في التشغيل أو خطر إنه يتنشر.",
+        [
+          "نقيس قبل ما نلمس أي حاجة.",
+          "نسمّي السبب بدليل ونصلّح بالترتيب حسب التأثير.",
+          "نسيب الأرقام عشان أي تغيير جديد يتحاسب عليها.",
+        ],
+      ],
+      [
+        "المؤسسين والفرق اللي بتطلّع سوفتوير من غير صاحب قرار تقني كبير، أو اللي عنده واحد مشغول أكتر من طاقته.",
+        [
+          "مراجعة اللي موجود.",
+          "خطة تسليم بالقرارات اللي محتاجة تتحاد.",
+          "إيقاع ثابت من المراجعة وإزالة العوائق.",
+        ],
+      ],
+    ],
   },
 } as const satisfies Record<
   Locale,
   {
     picker: string;
     includes: string;
+    forWhom: string;
+    process: string;
     cta: string;
     rows: readonly (readonly [string, string, readonly string[]])[];
+    answers: readonly (readonly [string, readonly string[]])[];
   }
 >;
 
