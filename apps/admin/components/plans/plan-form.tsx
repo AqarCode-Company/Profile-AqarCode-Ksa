@@ -77,7 +77,7 @@ export function PlanForm({
 }: {
   record: PlanRecord;
   role: AdminRole;
-  previewHref?: string;
+  previewHref?: string | undefined;
 }) {
   const plan = record.id ? record : empty;
   const [saveState, save] = useActionState(savePlanAction.bind(null, record.id), initial);
@@ -100,12 +100,19 @@ export function PlanForm({
         description={`${published ? "منشورة على الموقع" : "مسودة - مش ظاهرة للزوار"} · ${
           approved ? "الأسعار معتمدة من المالك" : "الأسعار مش معتمدة"
         }${blockers.length ? ` · النشر محتاج: ${blockers.join("، ")}` : ""}`}
-        action={previewHref ? (
-          <a href={previewHref} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground underline-offset-4 hover:underline">
-            <Eye className="size-3.5" />
-            معاينة الخطة
-          </a>
-        ) : null}
+        action={
+          previewHref ? (
+            <a
+              href={previewHref}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs text-muted-foreground underline-offset-4 hover:underline"
+            >
+              <Eye className="size-3.5" />
+              معاينة الخطة
+            </a>
+          ) : null
+        }
       />
       <form action={save} className="space-y-4 p-4">
         <div className="grid gap-4 sm:grid-cols-2">
