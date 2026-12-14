@@ -3,9 +3,9 @@ import type { AdminIdentity } from "@ms-realestate/contracts";
 import type { AdminUser } from "@prisma/client";
 import type { Request, Response } from "express";
 
-import { PrismaService } from "../prisma/prisma.service";
 import { RateLimit } from "../rate-limit/rate-limit.guard";
 import { toAuditEntry } from "./admin-shapes";
+import { AdminAuditService } from "./admin-audit.service";
 import { AuthService, verifyPassword } from "./auth.service";
 import { bearer } from "./bearer";
 
@@ -18,7 +18,7 @@ export function toIdentity(user: AdminUser): AdminIdentity {
 export class AdminController {
   constructor(
     private readonly auth: AuthService,
-    private readonly prisma: PrismaService,
+    private readonly auditService: AdminAuditService,
   ) {}
 
   /**
@@ -54,7 +54,7 @@ export class AdminController {
       return { ok: false, error: "credentials_required" };
     }
 
-    const admin = await this.prisma.adminUser.findUnique({ where: { email } });
+    const admin = await this.auth.findAdminByEmail(email);
     const valid = admin ? await verifyPassword(admin.passwordHash, password) : false;
 
     if (!admin || !valid) {
@@ -77,10 +77,7 @@ export class AdminController {
       ip: req.ip ?? null,
       userAgent: req.header("user-agent") ?? null,
     });
-    await this.prisma.adminUser.update({
-      where: { id: admin.id },
-      data: { lastLoginAt: new Date() },
-    });
+    await this.auth.markLogin(admin.id);
     await this.auth.recordAudit({
       adminUserId: admin.id,
       action: "admin.login",
@@ -159,19 +156,7 @@ export class AdminController {
     const parsed = Number(limitRaw ?? 50);
     const take = Number.isFinite(parsed) ? Math.min(Math.max(Math.trunc(parsed), 1), 200) : 50;
 
-    const entries = await this.prisma.auditLog.findMany({
-      orderBy: { createdAt: "desc" },
-      take,
-      select: {
-        id: true,
-        action: true,
-        entity: true,
-        entityId: true,
-        createdAt: true,
-        adminUserId: true,
-        adminUser: { select: { name: true } },
-      },
-    });
+    const entries = await this.auditService.list(take);
 
     return { ok: true, entries: entries.map(toAuditEntry) };
   }
