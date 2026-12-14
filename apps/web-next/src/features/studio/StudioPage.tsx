@@ -9,6 +9,7 @@ import { projectsMetadata } from "@/features/projects/metadata";
 import { ProjectsShell } from "@/features/projects/ProjectsShell";
 import { ServicesPage } from "@/features/services/ServicesPage";
 import { getDictionary, isLocale } from "@/i18n";
+import { getContactDetails } from "@/lib/contact-content";
 import { getServiceEntriesWithContent, getServiceEntriesForPreview } from "@/lib/services-content";
 import { getCurrentAdmin } from "@/lib/admin-session";
 import { breadcrumbJsonLd } from "@/lib/structured-data";
@@ -45,6 +46,8 @@ export async function StudioPage({
     }
   }
 
+  const contactDetails = page === "contact" ? await getContactDetails(locale) : null;
+
   const copy = getDictionary(locale);
 
   return (
@@ -58,7 +61,7 @@ export async function StudioPage({
       {page === "about" && storyboard ? (
         <About chapters={storyboard.chapters} copy={copy.about} locale={locale} />
       ) : page === "contact" ? (
-        <Contact />
+        <Contact details={contactDetails ?? undefined} />
       ) : page === "services" ? (
         <ServicesPage locale={locale} entries={serviceEntries ?? []} />
       ) : null}

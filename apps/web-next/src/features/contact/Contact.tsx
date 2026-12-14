@@ -5,11 +5,14 @@ import { WhatsAppLink } from "@/components/shared/WhatsAppLink";
 import { useI18n } from "@/i18n/use-i18n";
 
 import { ContactForm } from "./ContactForm";
-import { contactChannels, contactEmailHref, contactPhoneHref } from "./content";
+import { channelsFrom, siteContactDetails, type ContactDetails } from "./content";
 
-export function Contact() {
+export function Contact({ details }: { details?: ContactDetails | undefined }) {
   const { t } = useI18n();
   const copy = t.contact;
+  const shown = details ?? siteContactDetails;
+  const channels = channelsFrom(shown);
+  const emailHref = `mailto:${shown.email}`;
 
   return (
     <section id="contact">
@@ -33,20 +36,20 @@ export function Contact() {
                       <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-70" />
                       <span className="relative inline-flex size-1.5 rounded-full bg-accent" />
                     </span>
-                    {copy.availability}
+                    {shown.availability ?? copy.availability}
                   </span>
                 </div>
                 <h1 className="mt-5 text-balance text-4xl sm:text-5xl">{copy.title}</h1>
                 <p className="mt-5 leading-relaxed text-primary-foreground/70">{copy.body}</p>
                 <div className="mt-9 flex flex-wrap items-stretch gap-4">
                   <a
-                    href={contactEmailHref}
+                    href={emailHref}
                     className="sheen inline-flex rounded-full bg-accent px-8 py-4 text-sm font-medium text-accent-foreground transition-transform duration-300 hover:-translate-y-0.5"
                   >
                     {copy.primaryCta}
                   </a>
                   <a
-                    href={contactPhoneHref}
+                    href={shown.phoneHref}
                     className="inline-flex rounded-full border border-primary-foreground/25 px-7 py-4 text-sm transition-colors duration-300 hover:border-accent hover:text-accent"
                   >
                     {copy.secondaryCta}
@@ -81,7 +84,7 @@ export function Contact() {
             </div>
 
             <dl className="relative mt-10 grid sm:mt-12 gap-8 border-t border-primary-foreground/15 pt-10 sm:grid-cols-2 lg:grid-cols-4">
-              {contactChannels.map((c) => (
+              {channels.map((c) => (
                 <div key={c.key}>
                   <dt className="text-[0.72rem] tracking-[0.22em] uppercase text-primary-foreground/55 rtl:tracking-normal rtl:normal-case">
                     {copy.channels[c.key]}

@@ -23,6 +23,7 @@ import type { AdminUser } from "@prisma/client";
 import { AuthService } from "../src/admin/auth.service";
 import { ContentService } from "../src/content/content.service";
 import { PlansService } from "../src/content/plans.service";
+import { ContactDetailsService } from "../src/content/contact-details.service";
 
 const url = process.env["DATABASE_URL"] ?? "";
 
@@ -39,6 +40,7 @@ const prisma = new PrismaClient();
 const auth = new AuthService(prisma as never);
 const content = new ContentService(prisma as never, auth);
 const plans = new PlansService(prisma as never, auth);
+const contact = new ContactDetailsService(prisma as never, auth);
 
 let failures = 0;
 function check(label: string, condition: boolean, detail = ""): void {
@@ -142,6 +144,7 @@ async function main(): Promise<void> {
   check("nothing is left behind", leftovers === 0, `rows=${leftovers}`);
 
   await plansPath(admin);
+  await contactPath(admin);
 
   await prisma.adminUser.deleteMany({ where: { id: admin.id } });
 }
@@ -275,3 +278,80 @@ if (failures > 0) {
   process.exit(1);
 }
 console.log("\nall assertions passed");
+
+/**
+ * The contact details: one row, and the same four steps as the other content, with the extra that a
+ * published record whose channel breaks on a later save comes off the site in the same save.
+ */
+async function contactPath(owner: AdminUser): Promise<void> {
+  const complete = {
+    email: "m.ssaid356@gmail.com",
+    phone: "+20 10 2629 6173",
+    phoneHref: "tel:+201026296173",
+    whatsappHref: "https://wa.me/201026296173",
+    linkedinHref: "https://linkedin.com/in/mostafasamirsaid",
+    githubHref: "https://github.com/Mostafa-SAID7",
+    availabilityEn: "Replies within one working day.",
+    availabilityAr: "برد خلال يوم عمل.",
+  };
+
+  // 1. A draft missing its Arabic line, which the public read does not return.
+  const saved = await contact.saveDraft(owner, { ...complete, availabilityAr: "" });
+  check("contact draft saved", saved.ok === true);
+  check(
+    "the public contact read is empty while the record is a draft",
+    (await contact.published()) === null,
+  );
+
+  // 2. Publishing an incomplete record is refused.
+  const refused = await contact.publish(owner);
+  check(
+    "publishing the contact details without both languages is refused",
+    refused.ok === false && refused.error === "availability_required",
+    refused.ok ? "it published" : refused.error,
+  );
+
+  // 3. Complete it and publish.
+  await contact.saveDraft(owner, complete);
+  const published = await contact.publish(owner);
+  check("publishing complete contact details succeeds", published.ok === true);
+
+  const live = await contact.published();
+  check("the published contact details are returned by the public read", live !== null);
+  check(
+    "both languages are present",
+    Boolean(live?.availabilityEn.trim() && live?.availabilityAr.trim()),
+  );
+  check(
+    "the email and phone survived the round trip",
+    live?.email === complete.email && live?.phone === complete.phone,
+  );
+
+  const audited = await prisma.auditLog.findFirst({
+    where: { entityId: "site", action: "contact.publish" },
+  });
+  check("the publish is audited", audited !== null, `actor=${audited?.adminUserId}`);
+
+  // 4. A later save that breaks a channel takes the record off the site in the same save.
+  await contact.saveDraft(owner, { ...complete, email: "not-an-email" });
+  const withdrawn = await prisma.contactDetail.findUnique({ where: { id: "site" } });
+  check(
+    "a broken channel takes the contact details out of published",
+    withdrawn?.status === "DRAFT",
+    `status=${withdrawn?.status}`,
+  );
+  check("the site falls back while the record is a draft", (await contact.published()) === null);
+
+  // 5. Unpublish, delete, nothing left behind.
+  await contact.saveDraft(owner, complete);
+  const republished = await contact.publish(owner);
+  check("publishing again after the fix succeeds", republished.ok === true);
+  const unpublished = await contact.unpublish(owner);
+  check("unpublishing the contact details succeeds", unpublished.ok === true);
+  check("the public read is empty after unpublishing", (await contact.published()) === null);
+
+  await prisma.contactDetail.deleteMany({ where: { id: "site" } });
+  await prisma.auditLog.deleteMany({ where: { entityId: "site" } });
+  const leftovers = await prisma.contactDetail.count();
+  check("no contact rows are left behind", leftovers === 0, `rows=${leftovers}`);
+}

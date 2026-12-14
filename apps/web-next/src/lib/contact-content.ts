@@ -1,0 +1,56 @@
+import { cache } from "react";
+
+import type { ContactDetails } from "@/features/contact/content";
+import { siteContactDetails } from "@/features/contact/content";
+import type { Locale } from "@/i18n/locales";
+
+import { prisma } from "./prisma";
+
+/**
+ * The contact page reads published details from the dashboard and falls back to the identity in
+ * code, exactly as the services and pricing screens do. An unreachable database is the same as no
+ * record: the page shows what it shows today.
+ */
+
+export type ContactRow = {
+  email: string;
+  phone: string;
+  phoneHref: string;
+  whatsappHref: string;
+  linkedinHref: string;
+  githubHref: string;
+  availabilityEn: string;
+  availabilityAr: string;
+};
+
+const clean = (value: string | null | undefined): string => (value ?? "").trim();
+
+/** One published record as the page shows it, or the code copy when a field is empty. */
+export function toContactDetails(row: ContactRow | null, locale: Locale): ContactDetails {
+  if (!row) return siteContactDetails;
+
+  const availability = locale === "ar" ? clean(row.availabilityAr) : clean(row.availabilityEn);
+
+  return {
+    email: clean(row.email) || siteContactDetails.email,
+    phone: clean(row.phone) || siteContactDetails.phone,
+    phoneHref: clean(row.phoneHref) || siteContactDetails.phoneHref,
+    whatsappHref: clean(row.whatsappHref) || siteContactDetails.whatsappHref,
+    linkedinHref: clean(row.linkedinHref) || siteContactDetails.linkedinHref,
+    githubHref: clean(row.githubHref) || siteContactDetails.githubHref,
+    availability: availability || clean(row.availabilityEn) || null,
+  };
+}
+
+export const publishedContactRow = cache(async (): Promise<ContactRow | null> => {
+  try {
+    const row = await prisma.contactDetail.findUnique({ where: { id: "site" } });
+    return row && row.status === "PUBLISHED" ? row : null;
+  } catch {
+    return null;
+  }
+});
+
+export async function getContactDetails(locale: Locale): Promise<ContactDetails> {
+  return toContactDetails(await publishedContactRow(), locale);
+}
