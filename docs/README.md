@@ -22,5 +22,6 @@
 
 - [Security policy](security/SECURITY-POLICY.md)
 - [Security risk assessment](security/SECURITY-RISK-ASSESSMENT.md)
+- [Threat model](security/THREAT-MODEL.md)
 - [QA strategy](quality/QA-STRATEGY.md)
 - [Public reporting policy](../SECURITY.md)
