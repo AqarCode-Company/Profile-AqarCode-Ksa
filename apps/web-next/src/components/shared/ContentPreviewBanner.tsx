@@ -8,9 +8,10 @@ export function ContentPreviewBanner({
   exitHref: string;
 }) {
   const arabic = locale === "ar";
-  const message = arabic
-    ? "معاينة مسودة — المحتوى غير منشور للزوار."
-    : "Draft preview — this content is not published.";
+  const message =
+    arabic
+      ? "معاينة مسودة — المحتوى غير منشور للزوار."
+      : "Draft preview — this content is not published.";
   return (
     <aside
       role="status"
