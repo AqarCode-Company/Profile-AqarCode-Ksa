@@ -68,7 +68,7 @@ export function ServiceForm({
   previewHref,
 }: {
   record?: ServiceRecord;
-  previewHref?: string;
+  previewHref?: string | undefined;
 }) {
   const service = record ?? empty;
   const [saveState, save] = useActionState(saveServiceAction.bind(null, service.id), initial);
@@ -92,12 +92,19 @@ export function ServiceForm({
         description={`${published ? "منشورة على الموقع" : "مسودة - مش ظاهرة للزوار"}${
           missing.length ? ` · ناقص: ${missing.join("، ")}` : ""
         }`}
-        action={previewHref ? (
-          <a href={previewHref} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground underline-offset-4 hover:underline">
-            <Eye className="size-3.5" />
-            معاينة الصفحة
-          </a>
-        ) : null}
+        action={
+          previewHref ? (
+            <a
+              href={previewHref}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs text-muted-foreground underline-offset-4 hover:underline"
+            >
+              <Eye className="size-3.5" />
+              معاينة الصفحة
+            </a>
+          ) : null
+        }
       />
       <form action={save} className="space-y-4 p-4">
         <input type="hidden" name="sortOrder" value={String(service.sortOrder)} />
