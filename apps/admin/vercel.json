@@ -1,5 +1,5 @@
 {
-  "buildCommand": "cd ../.. && bun install --frozen-lockfile && bun run --cwd apps/admin build",
-  "installCommand": "echo skip-install",
+  "buildCommand": "cd ../.. && bun run --cwd apps/admin build",
+  "installCommand": "cd ../.. && bun install --frozen-lockfile",
   "ignoreCommand": "bash ../../scripts/vercel-ignore-changed.sh apps/admin packages/contracts packages/tokens bun.lock bunfig.toml package.json"
 }
