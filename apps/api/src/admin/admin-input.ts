@@ -1,3 +1,4 @@
+import { oneOf, slugOf, text, wholeNumber } from "../validation/primitives";
 import { projectCategorySlugs } from "@ms-realestate/contracts";
 import type {
   AdminProjectErrorCode,
@@ -11,8 +12,6 @@ import type {
 
 export type Parse<T, E extends string> =
   { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: E };
-
-const SLUG_SHAPE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export const MAX_SLUG = 80;
 export const MAX_TITLE = 160;
@@ -46,15 +45,6 @@ export type UserErrorCode =
   | "last_owner"
   | "self_delete"
   | "self_demote";
-
-function text(raw: unknown): string {
-  return typeof raw === "string" ? raw.trim() : "";
-}
-
-function oneOf<T extends string>(raw: unknown, allowed: readonly T[]): T | null {
-  const value = text(raw);
-  return (allowed as readonly string[]).includes(value) ? (value as T) : null;
-}
 
 /** A stack arrives as a list or as one comma-separated line; both mean the same thing. */
 export function parseStack(raw: unknown): readonly string[] {
@@ -133,10 +123,10 @@ export function parseRelated(raw: unknown):
           ? (item as Record<string, unknown>)
           : null;
     if (!entry) return null;
-    const slug = text(entry["slug"]).toLowerCase();
+    const slug = slugOf(entry["slug"], MAX_SLUG);
     const labelAr = text(entry["labelAr"]);
     const labelEn = text(entry["labelEn"]);
-    if (!slug || slug.length > MAX_SLUG || !SLUG_SHAPE.test(slug)) return null;
+    if (!slug) return null;
     if (labelAr.length > MAX_RELATION_LABEL || labelEn.length > MAX_RELATION_LABEL) return null;
     if (parsed.some((existing) => existing.slug === slug)) continue;
     parsed.push({ slug, labelAr: labelAr || null, labelEn: labelEn || null });
@@ -159,9 +149,9 @@ function safeJson(raw: string): unknown {
 export function parseProjectInput(raw: unknown): Parse<AdminProjectInput, AdminProjectErrorCode> {
   const body = (raw ?? {}) as Record<string, unknown>;
 
-  const slug = text(body["slug"]).toLowerCase();
+  const slug = slugOf(body["slug"], MAX_SLUG);
   if (!slug) return { ok: false, error: "slug_required" };
-  if (slug.length > MAX_SLUG || !SLUG_SHAPE.test(slug)) return { ok: false, error: "slug_invalid" };
+  if (!slug) return { ok: false, error: "slug_invalid" };
 
   const titleEn = text(body["titleEn"]);
   const titleAr = text(body["titleAr"]);
@@ -183,10 +173,8 @@ export function parseProjectInput(raw: unknown): Parse<AdminProjectInput, AdminP
   const coverImage = text(body["coverImage"]);
   if (!coverImage || coverImage.length > MAX_URL) return { ok: false, error: "cover_required" };
 
-  const sortOrderRaw = body["sortOrder"];
-  const sortOrder =
-    typeof sortOrderRaw === "number" ? sortOrderRaw : Number.parseInt(text(sortOrderRaw), 10);
-  if (!Number.isFinite(sortOrder) || Math.abs(sortOrder) > 100000) {
+  const sortOrder = wholeNumber(body["sortOrder"]);
+  if (sortOrder === null) {
     return { ok: false, error: "sort_order_invalid" };
   }
 

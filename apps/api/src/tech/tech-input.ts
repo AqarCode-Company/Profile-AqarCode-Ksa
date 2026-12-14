@@ -1,3 +1,4 @@
+import { text } from "../validation/primitives";
 import type { AdminTechGroupInput, TechErrorCode } from "@ms-realestate/contracts";
 
 /** Rules for the tech stack section, applied on the server before any query. */
@@ -10,10 +11,6 @@ export const MAX_TECH_DESCRIPTION = 240;
 export const MAX_TECH_ITEMS = 40;
 export const MAX_TECH_ITEM_NAME = 60;
 export const MAX_TECH_ICON = 40;
-
-function text(raw: unknown): string {
-  return typeof raw === "string" ? raw.trim() : "";
-}
 
 function items(raw: unknown): AdminTechGroupInput["items"] | null {
   if (raw === undefined) return [];
