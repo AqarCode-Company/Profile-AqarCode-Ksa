@@ -14,7 +14,7 @@ lockfile, so commit it with the change.
 
 | Workspace            | Owns                                                                    | Must not own                       |
 | -------------------- | ----------------------------------------------------------------------- | ---------------------------------- |
-| `apps/web-next`      | Public pages, i18n and temporary public route handlers                 | Dashboard screens, shared DTOs    |
+| `apps/web-next`      | Public pages, i18n and temporary public route handlers  | Another app's screens, shared DTOs |
 | `apps/admin`         | Dashboard screens, the API client, the bearer-token session             | Site pages, Prisma models          |
 | `apps/api`           | Controllers, services, Prisma schema, migrations and seeds              | UI, dashboard code                 |
 | `packages/contracts` | Types two or more apps exchange, built to `dist` for CommonJS consumers | Business logic, Prisma models      |
