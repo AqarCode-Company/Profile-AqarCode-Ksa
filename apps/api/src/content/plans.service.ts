@@ -1,65 +1,11 @@
 import { Injectable } from "@nestjs/common";
 import type { AdminUser } from "@prisma/client";
+import { planPublishBlockers, planSaveWithdrawal, priceSnapshot } from "@ms-realestate/contracts";
 
 import { AuthService } from "../admin/auth.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { parsePlanDraft, type PlanDraft } from "./plan-input";
 import type { ContentResult } from "./content.service";
-
-type PlanRow = {
-  nameEn: string;
-  nameAr: string;
-  descriptionEn: string;
-  descriptionAr: string;
-  featuresEn: string;
-  featuresAr: string;
-  priceEgp: number;
-  priceSar: number;
-  priceUsd: number;
-  approvedPrices: string | null;
-};
-
-/** The price triplet as one string, so a change is one comparison. */
-export function priceSnapshot(row: Pick<PlanRow, "priceEgp" | "priceSar" | "priceUsd">): string {
-  return `${row.priceEgp},${row.priceSar},${row.priceUsd}`;
-}
-
-/**
- * What stops a plan from being published, or null when nothing does.
- *
- * Two rules, and the second is the one that matters: both languages complete, and any price the
- * owner has not approved cannot go live on an editor's authority. The approval is a recorded
- * snapshot of the price triplet - not a flag someone ticks - so editing a price after approval
- * makes the record unapproved again by construction.
- */
-export function planPublishBlockers(row: PlanRow, actorRole: "OWNER" | "EDITOR"): string | null {
-  const pairs: readonly (readonly [string, string, string])[] = [
-    ["name", row.nameEn, row.nameAr],
-    ["description", row.descriptionEn, row.descriptionAr],
-    ["features", row.featuresEn, row.featuresAr],
-  ];
-  for (const [field, en, ar] of pairs) {
-    if (!en.trim() || !ar.trim()) return `${field}_required`;
-  }
-
-  if (row.priceEgp <= 0 || row.priceSar <= 0 || row.priceUsd <= 0) return "price_required";
-
-  const approved = row.approvedPrices?.trim();
-  const current = priceSnapshot(row);
-  if (actorRole !== "OWNER" && approved !== current) return "owner_approval_required";
-
-  return null;
-}
-
-/**
- * Why a save has to take a published record out of published, or null when it may stay.
- *
- * The editor's rules are the test: if an editor could not publish the record as it now stands,
- * a published record may not stay published as it now stands either.
- */
-export function planSaveWithdrawal(row: PlanRow & { status: string }): string | null {
-  return row.status === "PUBLISHED" ? planPublishBlockers(row, "EDITOR") : null;
-}
 
 /**
  * The pricing table as content.
