@@ -25,11 +25,11 @@ export const contactStatusLabel: Record<ContactStatus, string> = {
 };
 
 export const categoryLabel: Record<ProjectCategorySlug, string> = {
-  hotels: "هوتيل",
-  travel: "ترفيل",
-  "real-estate": "ريال إستيت",
+  hotels: "فنادق",
+  travel: "سفر",
+  "real-estate": "عقارات",
   services: "خدمات",
-  accessories: "اكسسوارات",
+  accessories: "إكسسوارات",
 };
 
 export const entityLabel: Record<string, string> = {
