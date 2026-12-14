@@ -91,7 +91,7 @@ export function Contact() {
                       href={c.href}
                       target={c.href.startsWith("http") ? "_blank" : undefined}
                       rel="noreferrer"
-                      className="text-sm transition-colors hover:text-accent"
+                      className="inline-flex min-h-6 items-center text-sm transition-colors hover:text-accent"
                     >
                       {c.value}
                     </a>
