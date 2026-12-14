@@ -1,3 +1,4 @@
+import { text, tooLong } from "../validation/primitives";
 import type { ContactErrorCode, ContactInput, ContactParse } from "@ms-realestate/contracts";
 
 /** Rules for the public contact form, applied on the server. */
@@ -12,14 +13,6 @@ export const MIN_MESSAGE = 10;
 const EMAIL_SHAPE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
 
 export type { ContactErrorCode, ContactInput, ContactParse };
-
-function text(raw: unknown): string {
-  return typeof raw === "string" ? raw.trim() : "";
-}
-
-function tooLong(value: string, max: number): boolean {
-  return value.length > max;
-}
 
 /** Validate a contact submission; a filled honeypot is silently accepted. */
 export function parseContactPayload(raw: unknown): ContactParse & { honeypot?: boolean } {
