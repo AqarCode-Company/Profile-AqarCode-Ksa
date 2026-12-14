@@ -1,16 +1,26 @@
 # Testing guide
 
-Unit tests run on `bun test`, inside the app that owns them.
+Unit tests run with Bun inside the app that owns them. CI also runs app typechecks/builds, security and dependency checks, and a scratch database migration/content smoke test.
 
-| Suite | Command                        | What it covers                                        |
-| ----- | ------------------------------ | ----------------------------------------------------- |
-| API   | `bun test --cwd apps/api`      | Admin auth, the permission matrix, input parsing      |
-| Site  | `bun test --cwd apps/web-next` | Projects shaping, contact validation, route behaviour |
+| Suite | Command | Coverage |
+| --- | --- | --- |
+| API | `bun test --cwd apps/api` | Authentication, authorization, admin operations, input rules, CMS and public endpoints |
+| Dashboard | `bun test --cwd apps/admin` | Session-cookie and Server Action origin behavior |
+| Public site | `bun test --cwd apps/web-next` | Content shaping, route behavior, metadata, SEO and accessibility helpers |
 
-`apps/admin` has no suite yet; its gate is `typecheck` and `build` in `ci-admin.yml`.
+Run formatting and checks for each changed app:
 
-Put a test next to the app it tests, under that app's `tests/` directory. Tests do not reach for
-a live database: stub the Prisma call.
+`@
+bun run format:check
+bun run --cwd packages/contracts build
+bun run --cwd apps/api typecheck
+bun run --cwd apps/api test
+bun run --cwd apps/admin typecheck
+bun run --cwd apps/admin test
+bun run --cwd apps/web-next typecheck
+bun run --cwd apps/web-next test
+`@
 
-Each app has its own workflow, so a failure names the app: `ci-api.yml`, `ci-web-next.yml`,
-`ci-admin.yml`, `ci-contracts.yml`.
+Run each app's production build when changing its build path. Database changes must pass the CI scratch-migration workflow. Tests do not use production credentials or a live production database.
+
+CI does not prove production health, Vercel routing, browser behavior against the deployed revision, live CMS parity or recovery objectives; those remain tracked under issues #76, #81, #83, #85 and #89.
