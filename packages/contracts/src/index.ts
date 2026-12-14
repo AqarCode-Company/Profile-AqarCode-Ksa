@@ -1,5 +1,6 @@
 export * from "./admin";
 export * from "./contact";
+export * from "./contact-details";
 export * from "./pagination";
 export * from "./plans";
 export * from "./permissions";
