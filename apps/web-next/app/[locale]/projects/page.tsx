@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
 
+import { JsonLd } from "@/components/shared/JsonLd";
+
 import { projectsMetadata } from "@/features/projects/metadata";
 import { localizedProjectPath, projectsPath } from "@/features/projects/paths";
 import { ProjectCard } from "@/features/projects/ProjectCard";
@@ -13,6 +15,7 @@ import {
   selectProjects,
 } from "@/features/projects/selection";
 import { projectFilters } from "@/features/projects/types";
+import { breadcrumbJsonLd } from "@/lib/structured-data";
 import { getDictionary, isLocale } from "@/i18n";
 import { listPublishedProjects } from "@/lib/published-projects";
 
@@ -44,8 +47,16 @@ export default async function ProjectsPage({ params, searchParams }: ProjectsPag
     parseProjectPage(query["page"]),
   );
 
+  const nav = getDictionary(locale).nav;
+
   return (
     <ProjectsShell innerPath={projectsPath(active, current)}>
+      <JsonLd
+        data={breadcrumbJsonLd(locale, [
+          { name: nav.name, path: "" },
+          { name: copy.listTitle, path: projectsPath() },
+        ])}
+      />
       <h1 className="text-balance text-[2.65rem] leading-[1.05] sm:text-6xl">{copy.listTitle}</h1>
       <p className="mt-4 max-w-xl text-muted-foreground">{copy.listDescription}</p>
       <div className="mt-8">

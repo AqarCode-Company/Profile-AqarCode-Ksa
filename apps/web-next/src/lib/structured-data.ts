@@ -71,3 +71,29 @@ export function breadcrumbJsonLd(locale: Locale, crumbs: readonly Crumb[]): Json
 export function serializeJsonLd(nodes: JsonLdNode | readonly JsonLdNode[]): string {
   return JSON.stringify(nodes).replace(/</g, "\\u003c");
 }
+
+/** One shipped project as a CreativeWork, tied to the site that lists it. */
+export function projectJsonLd(
+  locale: Locale,
+  project: {
+    readonly slug: string;
+    readonly title: string;
+    readonly summary: string;
+    readonly coverImage: string;
+    readonly demoUrl?: string | null;
+  },
+): JsonLdNode {
+  const url = routeUrl(locale, `/projects/${project.slug}`);
+  return {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    "@id": `${url}#project`,
+    name: project.title,
+    description: project.summary,
+    image: absoluteUrl(project.coverImage),
+    url,
+    inLanguage: intlLocales[locale],
+    ...(project.demoUrl ? { sameAs: project.demoUrl } : {}),
+    isPartOf: { "@id": `${routeUrl(locale, "")}#website` },
+  };
+}

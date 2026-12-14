@@ -9,6 +9,7 @@ export function projectsMetadata(
   path: string,
   title: string,
   description: string,
+  image?: string,
 ): Metadata {
   return {
     title: `${title} | AqarCode`,
@@ -26,10 +27,14 @@ export function projectsMetadata(
       title,
       description,
       url: localizedProjectPath(locale, path),
+      ...(image ? { images: [{ url: image, alt: title }] } : {}),
       locale: localeTags[locale],
       alternateLocale: locales
         .filter((candidate) => candidate !== locale)
         .map((candidate) => localeTags[candidate]),
     },
+    ...(image
+      ? { twitter: { card: "summary_large_image" as const, title, description, images: [image] } }
+      : {}),
   };
 }
