@@ -2,7 +2,7 @@
 
 Part of #86. This is a read-through of how a browser request turns into an authorised API call,
 and what stops someone else's page from making that call on a signed-in admin's behalf.
-Verified against `main` at 21c8e11.
+Reviewed against `main` on 2026-12-14.
 
 ## What the chain actually is
 
