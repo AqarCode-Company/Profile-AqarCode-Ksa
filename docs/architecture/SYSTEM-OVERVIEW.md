@@ -1,33 +1,30 @@
 # Architecture overview
 
-Three applications, one shared type package and one shared formatting package, in a Bun
-workspace. `apps/web-next` is the public site. `apps/admin`
-is the dashboard and `apps/api` is the service it talks to; neither has a host yet.
+This Bun workspace contains the public site, a separate dashboard, a NestJS API, shared contracts and shared design/configuration packages.
 
-```
-apps/web-next   Next.js site, Arabic + English, Vercel root directory
-apps/admin      Next.js dashboard, bearer-token session against the API
-apps/api        NestJS service, Prisma schema and migrations inside it
-packages/contracts  shared request and response types, built to dist
-packages/config     shared Prettier configuration
-```
+- `apps/web-next` — Next.js public site, Arabic and English; legacy direct-Prisma routes remain during cutover.
+- `apps/admin` — Next.js dashboard; calls the API through a server-side bearer-token client.
+- `apps/api` — NestJS API; owns authentication, business endpoints, Prisma schema and migrations.
+- `packages/contracts` — shared API, permissions and CMS rules.
+- `packages/tokens` — shared design tokens.
+- `packages/config` — shared formatting configuration.
 
-## How the pieces talk today
+## Code paths and deployment status
 
-- The browser loads `apps/web-next` from Vercel.
-- `apps/web-next` reads and writes Postgres through Prisma, in its own route handlers and its
-  own `/admin` server actions. The API is not in that path yet.
-- `apps/admin` calls `apps/api` over HTTP with a bearer token, but neither is deployed, so this
-  only runs locally.
+The maintainer reports deployments at [aqarcode.vercel.app](https://aqarcode.vercel.app/en), [aqarcode-admin.vercel.app](https://aqarcode-admin.vercel.app) and [aqarcode-api.vercel.app](https://aqarcode-api.vercel.app). The current GitHub connection cannot inspect their active deployment revisions, environment variables or logs.
 
-## How they are meant to talk
+The public app reads CMS content from PostgreSQL and still owns project/contact route handlers and legacy admin actions. The standalone dashboard uses the NestJS API. These code paths coexist until production cutover; deleting the legacy path before verification risks project availability and contact submissions.
 
-```
+As of 2026-12-14, this connection could not access Vercel team `real-be8d`; CI also reported the plan's daily build limit. An earlier report said the API `/health` route returned `FUNCTION_INVOCATION_FAILED`, but no current runtime response has been verified. See [deployment](../development/deployment.md) and [issue #76](https://github.com/AqarCode-Company/Profile-AqarCode-Ksa/issues/76).
+
+## Intended target flow
+
+`@
 browser -> apps/web-next (public pages)
-browser -> apps/admin    (dashboard)
-apps/admin -> apps/api   (projects, contact, admin sessions, audit log)
-apps/api  -> Postgres    (Prisma)
-```
+browser -> apps/admin (dashboard)
+apps/admin -> apps/api (admin and CMS operations)
+apps/api -> PostgreSQL (Prisma)
+apps/web-next -> PostgreSQL (temporary direct reads until cutover)
+`@
 
-The move happens once the API has a host. Until then the site keeps working exactly as it does
-now, and the duplication is deliberate rather than accidental.
+The final line describes current code debt; remove it only after the API path is deployed and verified.

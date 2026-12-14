@@ -1,5 +1,7 @@
 # Security Risk Assessment
 
+> Historical snapshot dated 2026-11-28. Its scope and placeholder-app conclusions are obsolete: `apps/web` is retired, and the current executable applications are `apps/web-next`, `apps/admin` and `apps/api`. Use [THREAT-MODEL.md](THREAT-MODEL.md) for the current source review and open deployment risks. This historical dependency table is retained for audit history; it is not a production verification.
+
 **Assessment date:** 2026-11-28
 **Scope:** migrated Bun workspace, with emphasis on `apps/web` runtime code and installed
 dependencies. `apps/api` and `apps/admin` were reviewed only as documentation placeholders.

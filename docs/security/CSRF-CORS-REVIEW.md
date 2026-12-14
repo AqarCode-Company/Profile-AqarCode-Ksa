@@ -2,14 +2,14 @@
 
 Part of #86. This is a read-through of how a browser request turns into an authorised API call,
 and what stops someone else's page from making that call on a signed-in admin's behalf.
-Verified against `main` at 21c8e11.
+Reviewed against `main` on 2026-12-14.
 
 ## What the chain actually is
 
 1. The dashboard signs in by posting credentials to the API from a **Server Action**
    (`apps/admin/app/actions/auth.ts`). The password never reaches the browser.
 2. The API answers with a bearer token. The dashboard puts it in a cookie named `__Host-aq_admin_token`
-   with `httpOnly`, `sameSite: "lax"`, `secure` in production, `path: "/"`, `maxAge` 7 days.
+   with `httpOnly`, `SameSite=Lax`, `Secure`, `Path=/` and `maxAge` 7 days.
 3. Every later dashboard request reads that cookie **on the server** (`apps/admin/lib/api.ts`)
    and sends it to the API as `Authorization: Bearer ...`. The browser never sees the token, and
    the API never sees a cookie.

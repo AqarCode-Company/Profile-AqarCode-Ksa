@@ -1,56 +1,38 @@
 # Deployment
 
-Three Vercel projects on the same repository, one per app. Vercel reads `vercel.json` from a
-project's Root Directory, never from the repository root.
+The maintainer reports three deployed Vercel applications. Vercel reads each app's `vercel.json` from its configured Root Directory.
 
-| Project          | Root Directory  | What it serves                                 |
-| ---------------- | --------------- | ---------------------------------------------- |
-| `ms-real-estate` | `apps/web-next` | the public site, <https://aqarcode.vercel.app> |
-| `aqarcode-api`   | `apps/api`      | the API as a serverless function               |
-| (later)          | `apps/admin`    | the dashboard                                  |
+- Public site — project `ms-real-estate`, Root Directory `apps/web-next`, [https://aqarcode.vercel.app/en](https://aqarcode.vercel.app/en).
+- API — project `aqarcode-api`, Root Directory `apps/api`, [https://aqarcode-api.vercel.app](https://aqarcode-api.vercel.app).
+- Dashboard — project `aqarcode-admin`, Root Directory `apps/admin`, [https://aqarcode-admin.vercel.app](https://aqarcode-admin.vercel.app).
 
-## The site
+The URLs are owner-provided. The GitHub connection cannot read the Vercel team's active deployments, environment variables or runtime logs, and the direct web verification tool could not fetch these hosts. Do not claim a live build or health check from those URLs alone.
 
-`apps/web-next/vercel.json` holds the build-skip command and the cache headers.
+## Build filtering
 
-- `ignoreCommand`: `git diff --quiet HEAD^ HEAD -- .`. Vercel skips the build when the command
-  exits 0, so a commit that touches nothing under `apps/web-next` spends no deployment. The
-  free plan counts deployments per day.
-- `headers`: immutable cache headers for `/images/*`, `/favicon.svg` and `/og-image.jpg`.
+Each app configuration has an `ignoreCommand` that skips a deployment when changed files do not affect that app or its shared dependencies:
 
-## The API
+- Site: `apps/web-next`, `packages/tokens`, workspace files and lockfile.
+- API: `apps/api`, `packages/contracts`, workspace files and lockfile.
+- Dashboard: `apps/admin`, `packages/contracts`, `packages/tokens`, workspace files and lockfile.
 
-`apps/api/vercel.json` builds the workspace, the contracts package, the Prisma client and the
-compiled API, then rewrites every path to `api/index.js`, which boots the Nest app once per warm
-lambda. `DATABASE_URL` must be the pooled Neon connection string with `?schema=aqarcode`.
+The current filters are in the three checked-in Vercel configs. Their effect in the live Vercel team has not been confirmed because this connection cannot access `real-be8d` and recent checks reported the current plan's daily build limit.
 
-## Database
+## API build and database
 
-Neon project `AqarCode-Company`, branch `production`, schema `aqarcode`. Migrations are applied
-with `bun run --cwd apps/api db:migrate`.
+The API build compiles workspace contracts, generates Prisma, applies migrations only for the production environment, and builds NestJS. Release migrations run with `prisma migrate deploy`; preview builds must not mutate the production database.
 
-## After a deploy
+The expected production database is Neon PostgreSQL with the `aqarcode` schema and a pooled runtime connection. Store `DATABASE_URL` in the API project's private environment settings. `CORS_ORIGINS` is a comma-separated allow-list; verify the exact dashboard and public origins before enabling traffic. `apps/admin` reads `API_BASE_URL` server-side.
 
-```bash
-curl -sI https://aqarcode.vercel.app/favicon.svg | grep -i cache-control   # immutable expected
-curl -s https://<api-url>/health                                          # {"status":"ok"}
-```
+## Cutover status (2026-12-14)
 
-## API health and shutdown
+The maintainer confirms that all three apps have deployment URLs. An earlier report recorded `FUNCTION_INVOCATION_FAILED` from the API health route; that result is not a current health check. Vercel access and the daily build limit remain unresolved through this repository connection.
 
-The API answers two probes, and they mean different things:
+Do not remove the public app's legacy Prisma routes/admin actions or switch traffic until API, dashboard, site, migration path and rollback pass the production-like checks in [issue #76](https://github.com/AqarCode-Company/Profile-AqarCode-Ksa/issues/76).
 
-| Endpoint            | Meaning                                                                                                                                                              |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /health`       | Liveness. The process is up. No database, no auth, nothing that can be slow.                                                                                         |
-| `GET /health/ready` | Readiness. `200 {"status":"ready"}` while `SELECT 1` answers within 2s; otherwise `503 {"status":"not_ready","reason":"database_unreachable"}` or `"shutting_down"`. |
+## Health checks
 
-Point a container or platform health check at `/health/ready` so a database outage stops
-traffic reaching the process without restarting it. On `SIGTERM` or `SIGINT` the API fails
-readiness first, then stops accepting connections, drains in-flight requests and disconnects
-Prisma before exiting.
+- `GET /health` — process liveness; should not depend on the database.
+- `GET /health/ready` — readiness; checks database reachability and shutdown state.
 
-Every request logs one JSON line to stdout with `requestId`, `method`, `route` (path only),
-`status` and `durationMs`. The same `requestId` is returned in the `x-request-id` response
-header and in error bodies, which carry `{ ok: false, error, requestId }` and never a stack
-trace, a message or a query string.
+The API handles termination by failing readiness before closing the application and Prisma connection. After a deployment, verify both probes, localized public routes, project reads, contact submission, admin login and CMS publishing. For recovery steps, see [the Neon runbook](../operations/NEON-RECOVERY.md).
