@@ -68,8 +68,9 @@ retention and access-control work.
 - Controllers still own some transport-level authorization checks, status selection, and mapping.
   This is intentional at the HTTP boundary, but the implementation should continue to be reviewed
   for duplicated mapping or business rules.
-- The public Next.js app still contains Prisma-backed legacy contact/admin routes. Remove them only
-  after the production cutover, parity checks, and rollback plan in #76.
+- The public Next.js app still contains Prisma-backed project/contact routes and page data reads.
+  The duplicate locale-prefixed dashboard has been removed. Move the remaining public data paths
+  only after the production cutover, parity checks, and rollback plan in #76.
 - Unit and integration coverage for all controller/service boundaries, every role, and transaction
   rollback remains incomplete. CI results alone do not establish those acceptance criteria.
 - Production CORS, database permissions, proxy behavior, and the API/dashboard deployment remain

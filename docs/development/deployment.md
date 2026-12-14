@@ -28,7 +28,7 @@ The expected production database is Neon PostgreSQL with the `aqarcode` schema a
 
 The maintainer confirms that all three apps have deployment URLs. An earlier report recorded `FUNCTION_INVOCATION_FAILED` from the API health route; that result is not a current health check. Vercel access and the daily build limit remain unresolved through this repository connection.
 
-Do not remove the public app's legacy Prisma routes/admin actions or switch traffic until API, dashboard, site, migration path and rollback pass the production-like checks in [issue #76](https://github.com/AqarCode-Company/Profile-AqarCode-Ksa/issues/76).
+The duplicate locale-prefixed admin routes have been removed from `apps/web-next`; they now resolve to the locale-aware not-found page. Keep remaining direct Prisma public routes until API, dashboard, site, migration path and rollback pass the production-like checks in [issue #76](https://github.com/AqarCode-Company/Profile-AqarCode-Ksa/issues/76).
 
 ## Health checks
 

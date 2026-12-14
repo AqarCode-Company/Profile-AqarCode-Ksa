@@ -4,7 +4,7 @@ A Bun monorepo for the Arabic and English public site, its CMS dashboard, and th
 
 ## Applications
 
-- `apps/web-next` — public Next.js site, including legacy Prisma-backed routes/admin retained during cutover.
+- `apps/web-next` — public Next.js site with temporary Prisma-backed public routes; its duplicate dashboard has been removed.
 - `apps/admin` — Next.js dashboard; reads and writes through the API using a server-side bearer session.
 - `apps/api` — NestJS API, authentication, CMS/project/contact operations, Prisma schema and migrations.
 - `packages/contracts` — shared request, response, permission and content rules.
@@ -20,7 +20,7 @@ The deployments exist, but this repository connection cannot inspect the Vercel 
 
 ## Production cutover
 
-The intended cutover is tracked by [issue #76](https://github.com/AqarCode-Company/Profile-AqarCode-Ksa/issues/76). Vercel CI checks have reported the current plan's daily build-rate limit, and this connection cannot access team `real-be8d`. Keep the public app's direct Prisma and legacy admin/contact paths until the API, dashboard and public routes are verified together with a tested rollback.
+The intended cutover is tracked by [issue #76](https://github.com/AqarCode-Company/Profile-AqarCode-Ksa/issues/76). The locale-prefixed dashboard in `apps/web-next` has been removed; management belongs in `apps/admin`. The public app still uses direct Prisma reads and project/contact handlers until API parity and rollback are verified. Vercel deployment revisions and runtime logs remain unverified from this connection.
 
 ## Local development
 
