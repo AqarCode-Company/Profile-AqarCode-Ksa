@@ -33,18 +33,18 @@ generic repository layer.
 
 ## Module ownership
 
-| Module | Owns |
-| --- | --- |
-| `projects` | Public, published-project queries and response data; admin project validation, relation resolution, and transactional create/update/delete operations live in `admin/ProjectsService`. |
-| `contact` | Submission parsing, honeypot handling, throttling boundary, and persistence for the public contact form. |
-| `admin` | Session authentication, role authorization, admin reads, account/message operations, and audit views. Mutating workflows are delegated to focused services where present. |
-| `story` | Story chapter API module and persistence wiring; admin chapter mutations are owned by `StoryChaptersService`. |
-| `tech` | Technology API module and persistence wiring; admin group replacement is owned by `TechGroupsService`. |
-| `health` | Process and database readiness reporting. |
-| `rate-limit` | The opt-in global guard and process-local counters used by routes with `@RateLimit`. |
-| `prisma` | Prisma client lifecycle and database access shared by API feature modules. |
-| `packages/contracts` | Shared public/admin response types, permissions, and cross-app contract constants. It does not own database access. |
-| `validation` | Shared parsing primitives. Feature parsers retain their own schemas and field-specific limits. |
+| Module               | Owns                                                                                                                                                                                   |
+| ---                  | ---                                                                                                                                                                                    |
+| `projects`           | Public, published-project queries and response data; admin project validation, relation resolution, and transactional create/update/delete operations live in `admin/ProjectsService`. |
+| `contact`            | Submission parsing, honeypot handling, throttling boundary, and persistence for the public contact form.                                                                               |
+| `admin`              | Session authentication, role authorization, admin reads, account/message operations, and audit views. Mutating workflows are delegated to focused services where present.              |
+| `story`              | Story chapter API module and persistence wiring; admin chapter mutations are owned by `StoryChaptersService`.                                                                          |
+| `tech`               | Technology API module and persistence wiring; admin group replacement is owned by `TechGroupsService`.                                                                                 |
+| `health`             | Process and database readiness reporting.                                                                                                                                              |
+| `rate-limit`         | The opt-in global guard and process-local counters used by routes with `@RateLimit`.                                                                                                   |
+| `prisma`             | Prisma client lifecycle and database access shared by API feature modules.                                                                                                             |
+| `packages/contracts` | Shared public/admin response types, permissions, and cross-app contract constants. It does not own database access.                                                                    |
+| `validation`         | Shared parsing primitives. Feature parsers retain their own schemas and field-specific limits.                                                                                         |
 
 ## Authorization and audit
 
