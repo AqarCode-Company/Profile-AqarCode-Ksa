@@ -98,17 +98,19 @@ export function mergeServiceEntries(
 }
 
 /** Published catalogue, with only the record bound to the preview cookie overlaid. */
-export const getServiceEntriesWithContent = cache(async (locale: Locale): Promise<readonly ServiceEntry[]> => {
-  const [published, preview] = await Promise.all([publishedServiceRows(), getContentPreview()]);
-  if (preview?.type !== "SERVICE") {
-    return mergeServiceEntries(getServiceEntries(locale), published, locale);
-  }
+export const getServiceEntriesWithContent = cache(
+  async (locale: Locale): Promise<readonly ServiceEntry[]> => {
+    const [published, preview] = await Promise.all([publishedServiceRows(), getContentPreview()]);
+    if (preview?.type !== "SERVICE") {
+      return mergeServiceEntries(getServiceEntries(locale), published, locale);
+    }
 
-  try {
-    const draft = await prisma.serviceCopy.findUnique({ where: { id: preview.id } });
-    const rows = draft ? [...published.filter((row) => row.id !== draft.id), draft] : published;
-    return mergeServiceEntries(getServiceEntries(locale), rows, locale);
-  } catch {
-    return mergeServiceEntries(getServiceEntries(locale), published, locale);
-  }
-});
+    try {
+      const draft = await prisma.serviceCopy.findUnique({ where: { id: preview.id } });
+      const rows = draft ? [...published.filter((row) => row.id !== draft.id), draft] : published;
+      return mergeServiceEntries(getServiceEntries(locale), rows, locale);
+    } catch {
+      return mergeServiceEntries(getServiceEntries(locale), published, locale);
+    }
+  },
+);
