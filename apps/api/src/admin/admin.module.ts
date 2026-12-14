@@ -6,6 +6,7 @@ import { AuthService } from "./auth.service";
 import { StoryChaptersService } from "./story-chapters.service";
 import { AdminUsersService } from "./admin-users.service";
 import { MessagesService } from "./messages.service";
+import { ProjectsService } from "./projects.service";
 import { TechGroupsService } from "./tech-groups.service";
 
 @Module({
@@ -16,6 +17,7 @@ import { TechGroupsService } from "./tech-groups.service";
     TechGroupsService,
     MessagesService,
     AdminUsersService,
+    ProjectsService,
   ],
   exports: [AuthService],
 })

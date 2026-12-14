@@ -8,6 +8,7 @@ import { PERMISSIONS } from "./permissions";
 import type { StoryChaptersService } from "./story-chapters.service";
 import type { AdminUsersService } from "./admin-users.service";
 import type { MessagesService } from "./messages.service";
+import type { ProjectsService } from "./projects.service";
 import type { TechGroupsService } from "./tech-groups.service";
 
 /**
@@ -105,6 +106,7 @@ async function attempt(route: string, token: string) {
         forbidden<TechGroupsService>(),
         forbidden<MessagesService>(),
         forbidden<AdminUsersService>(),
+        forbidden<ProjectsService>(),
       ),
       token ? `Bearer ${token}` : "",
       res,
