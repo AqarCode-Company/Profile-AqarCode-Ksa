@@ -44,6 +44,18 @@ export const navItems: readonly NavItem[] = [
     icon: Sparkles,
   },
   {
+    href: "/plans",
+    label: "الخطط",
+    description: "جدول الأسعار: الأسعار التلاتة والكلام، بالعربي والإنجليزي.",
+    icon: Layers,
+  },
+  {
+    href: "/contact-details",
+    label: "بيانات التواصل",
+    description: "الإيميل والتليفون واللينكات اللي صفحة التواصل بتعرضها.",
+    icon: Inbox,
+  },
+  {
     href: "/storyboard",
     label: "الستوري بورد",
     description: "لقطات صفحة «عنّي»: القطاعات والمشاريع والتقنيات.",
