@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { projectsMetadata } from "@/features/projects/metadata";
 import { localizedProjectPath, projectPath, projectsPath } from "@/features/projects/paths";
 import { ProjectsNotice } from "@/features/projects/ProjectsNotice";
+import { coverSrcSet } from "@/features/projects/covers";
 import { ProjectsShell } from "@/features/projects/ProjectsShell";
 import { breadcrumbJsonLd, projectJsonLd } from "@/lib/structured-data";
 import { getDictionary, isLocale } from "@/i18n";
@@ -135,10 +136,16 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         <div className="mt-8 overflow-hidden rounded-4xl bg-card edge-card">
           <img
             src={project.coverImage}
+            srcSet={coverSrcSet(project.coverImage)}
+            sizes={
+              coverSrcSet(project.coverImage) ? "(min-width: 1024px) 1024px, 100vw" : undefined
+            }
             alt={`${project.title} ${copy.imageAltSuffix}`}
             className="aspect-[1400/826] w-full object-cover"
             width={1400}
             height={826}
+            decoding="async"
+            fetchPriority="high"
           />
         </div>
 
@@ -223,6 +230,12 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                     {item.coverImage ? (
                       <img
                         src={item.coverImage}
+                        srcSet={coverSrcSet(item.coverImage)}
+                        sizes={
+                          coverSrcSet(item.coverImage)
+                            ? "(max-width: 768px) 100vw, 540px"
+                            : undefined
+                        }
                         alt={`${item.title} ${copy.imageAltSuffix}`}
                         className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
                         loading="lazy"
