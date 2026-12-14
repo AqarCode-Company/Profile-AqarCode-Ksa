@@ -1,6 +1,7 @@
 import { Body, Controller, HttpCode, Post, Res } from "@nestjs/common";
 import type { Response } from "express";
 
+import { RateLimit } from "../rate-limit/rate-limit.guard";
 import { parseContactPayload } from "./contact-input";
 import { ContactService } from "./contact.service";
 
@@ -20,9 +21,14 @@ function unsavedId(): string {
 export class ContactController {
   constructor(private readonly contact: ContactService) {}
 
-  /** A rejected submission answers 400 with the contract's error code, never a stack trace. */
+  /**
+   * A rejected submission answers 400 with the contract's error code, never a stack trace.
+   * Five submissions per ten minutes per client: enough for a person correcting a typo,
+   * far short of what a form-filling script wants.
+   */
   @Post()
   @HttpCode(201)
+  @RateLimit({ limit: 5, windowMs: 10 * 60 * 1000 })
   async submit(
     @Body() body: unknown,
     @Res({ passthrough: true }) res: Response,

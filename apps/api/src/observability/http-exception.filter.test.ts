@@ -3,6 +3,8 @@ import { describe, expect, test } from "bun:test";
 import type { ArgumentsHost } from "@nestjs/common";
 import { NotFoundException } from "@nestjs/common";
 
+import { RateLimitedException } from "../rate-limit/rate-limit.service";
+
 import { HttpExceptionFilter } from "./http-exception.filter";
 
 type Captured = { status?: number; body?: Record<string, unknown> };
@@ -43,5 +45,17 @@ describe("http exception filter", () => {
 
     expect(captured.status).toBe(404);
     expect(captured.body).toEqual({ ok: false, error: "request_failed", requestId: "req-123" });
+  });
+
+  test("a code the thrower named on purpose survives, and a framework message does not", () => {
+    const limited: Captured = {};
+    new HttpExceptionFilter().catch(new RateLimitedException(30), hostFor(limited));
+
+    expect(limited.status).toBe(429);
+    expect(limited.body).toEqual({ ok: false, error: "rate_limited", requestId: "req-123" });
+
+    const notFound: Captured = {};
+    new HttpExceptionFilter().catch(new NotFoundException("Project not found"), hostFor(notFound));
+    expect(notFound.body).toEqual({ ok: false, error: "request_failed", requestId: "req-123" });
   });
 });

@@ -24,6 +24,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const status =
       exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
     const requestId = request.requestId ?? null;
+    const named = clientErrorCode(exception);
 
     if (status >= 500) {
       process.stdout.write(
@@ -40,8 +41,23 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
     response.status(status).json({
       ok: false,
-      error: status >= 500 ? "internal_error" : "request_failed",
+      error: status >= 500 ? "internal_error" : (named ?? "request_failed"),
       requestId,
     });
   }
+}
+
+/**
+ * A code the thrower named on purpose, such as `rate_limited`. Only an exception body that says
+ * `ok: false` qualifies: a framework exception's body has no `ok` field, so its message can
+ * never reach a client through here.
+ */
+function clientErrorCode(exception: unknown): string | null {
+  if (!(exception instanceof HttpException)) return null;
+
+  const body = exception.getResponse();
+  if (typeof body !== "object" || body === null) return null;
+
+  const record = body as Record<string, unknown>;
+  return record["ok"] === false && typeof record["error"] === "string" ? record["error"] : null;
 }
