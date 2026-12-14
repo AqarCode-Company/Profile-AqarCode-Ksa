@@ -41,12 +41,11 @@
 
 :root {
   /* Dashboard-specific panel edges; the brand and semantic palette come from packages/tokens. */
-  --edge-line: #cbd3e3;
+  --edge-line: var(--border);
   --edge-highlight: oklch(1 0 0 / 0.75);
 }
 
 .dark {
-  --edge-line: #1f2a44;
   --edge-highlight: oklch(1 0 0 / 0.06);
 }
 
