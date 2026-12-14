@@ -7,11 +7,13 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty";
 import { PageHeader } from "@/components/ui/page-header";
 import { apiFetch, sessionToken } from "@/lib/api";
+import { requireAdmin } from "@/lib/session";
 
 export const metadata: Metadata = { title: "الستوري بورد" };
 export const dynamic = "force-dynamic";
 
 export default async function StoryboardPage() {
+  const admin = await requireAdmin();
   const token = await sessionToken();
   const result = await apiFetch<{ ok: boolean; chapters: readonly AdminStoryChapter[] }>(
     "/admin/story-chapters",
@@ -47,7 +49,7 @@ export default async function StoryboardPage() {
 
       <div className="grid gap-4 xl:grid-cols-2">
         {chapters.map((chapter) => (
-          <ChapterForm key={chapter.id} chapter={chapter} />
+          <ChapterForm key={chapter.id} chapter={chapter} canDelete={admin.role === "OWNER"} />
         ))}
         <ChapterForm />
       </div>
