@@ -10,8 +10,13 @@ import { LoginForm } from "./login-form";
 export const metadata: Metadata = { title: "تسجيل الدخول" };
 export const dynamic = "force-dynamic";
 
-export default async function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ session_revocation_failed?: string }>;
+}) {
   if (await currentAdmin()) redirect("/overview");
+  const { session_revocation_failed: revocationFailed } = await searchParams;
 
   // A sign-in that cannot reach the API is not a wrong password; say which it is.
   const health = await apiFetch<{ status: string }>("/health");
@@ -33,6 +38,16 @@ export default async function LoginPage() {
           <p className="mt-1 text-sm text-muted-foreground">
             ادخل ببريد العضو وكلمة المرور لإدارة مشاريع الموقع والرسائل.
           </p>
+
+          {revocationFailed === "1" ? (
+            <p
+              role="alert"
+              className="mt-4 rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+            >
+              تعذّر تأكيد إلغاء الجلسة على الخادم. أُزيلت الجلسة من هذا الجهاز، لكن قد يظل التوكن
+              القديم صالحًا. اطلب من مالك النظام إبطال الوصول.
+            </p>
+          ) : null}
 
           {!health.ok ? (
             <p
