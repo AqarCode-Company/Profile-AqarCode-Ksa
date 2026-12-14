@@ -9,12 +9,12 @@ import { validateCredentials } from "@/lib/auth-input";
 import { can } from "@/lib/permissions";
 import {
   SESSION_COOKIE,
-  SESSION_TTL_DAYS,
   clearAttempts,
   createSession,
   deleteSession,
   noteFailedAttempt,
   recordAudit,
+  sessionCookieOptions,
   tooManyAttempts,
   verifyPassword,
 } from "@/lib/auth";
@@ -78,13 +78,7 @@ export async function signIn(
   });
 
   const store = await cookies();
-  store.set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: SESSION_TTL_DAYS * 24 * 60 * 60,
-  });
+  store.set(SESSION_COOKIE, token, sessionCookieOptions());
 
   redirect(`/${locale}/admin/projects`);
 }

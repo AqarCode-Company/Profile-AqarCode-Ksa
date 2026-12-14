@@ -1,11 +1,15 @@
 import { describe, expect, test } from "bun:test";
 
+import { ADMIN_SESSION_TTL_DAYS } from "@ms-realestate/contracts";
+
 import {
+  SESSION_COOKIE,
   clearAttempts,
   generateSessionToken,
   hashPassword,
   hashSessionToken,
   noteFailedAttempt,
+  sessionCookieOptions,
   tooManyAttempts,
   verifyPassword,
 } from "../src/lib/auth";
@@ -53,5 +57,27 @@ describe("login throttle", () => {
     expect(tooManyAttempts(key)).toBe(true);
     clearAttempts(key);
     expect(tooManyAttempts(key)).toBe(false);
+  });
+});
+
+describe("session cookie", () => {
+  test("carries the __Host- prefix, which requires Secure, Path=/ and no Domain", () => {
+    expect(SESSION_COOKIE.startsWith("__Host-")).toBe(true);
+
+    const options = sessionCookieOptions();
+    expect(options.secure).toBe(true);
+    expect(options.path).toBe("/");
+    expect("domain" in options).toBe(false);
+  });
+
+  test("is unreadable to script and withheld from cross-site posts", () => {
+    const options = sessionCookieOptions();
+    expect(options.httpOnly).toBe(true);
+    expect(options.sameSite).toBe("lax");
+  });
+
+  test("lives as long as the API's admin session, from the shared constant", () => {
+    expect(sessionCookieOptions().maxAge).toBe(ADMIN_SESSION_TTL_DAYS * 24 * 60 * 60);
+    expect(ADMIN_SESSION_TTL_DAYS).toBe(7);
   });
 });

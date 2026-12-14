@@ -1,13 +1,46 @@
 import { createHash, randomBytes } from "node:crypto";
 
+import { ADMIN_SESSION_TTL_DAYS } from "@ms-realestate/contracts";
 import { hash, verify } from "@node-rs/argon2";
 import type { Prisma } from "@prisma/client";
 
 import { prisma } from "./prisma";
 
-export const SESSION_COOKIE = "aq_admin_session";
-export const SESSION_TTL_DAYS = 30;
+/**
+ * The dashboard's session cookie.
+ *
+ * The `__Host-` prefix is enforced by the browser: the cookie must be set with `Secure`,
+ * with `Path=/`, and without a `Domain`, and in return no sibling subdomain can write a
+ * cookie of the same name over it. There is no environment switch, because a prefix a flag
+ * can turn off would silently depend on which environment someone believed they were in.
+ *
+ * The one cost: a dev server reached over plain HTTP on anything other than a local host
+ * will not receive the cookie. Use `localhost`.
+ */
+export const SESSION_COOKIE = "__Host-aq_admin_session";
+
+/** The cookie's life, from the same constant the API's admin session uses. */
+export const SESSION_TTL_DAYS = ADMIN_SESSION_TTL_DAYS;
 const SESSION_TTL_MS = SESSION_TTL_DAYS * 24 * 60 * 60 * 1000;
+
+export interface SessionCookieOptions {
+  readonly httpOnly: true;
+  readonly secure: true;
+  readonly sameSite: "lax";
+  readonly path: "/";
+  readonly maxAge: number;
+}
+
+/** What every set of the session cookie uses, so the flags cannot drift between callers. */
+export function sessionCookieOptions(): SessionCookieOptions {
+  return {
+    httpOnly: true,
+    secure: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: SESSION_TTL_DAYS * 24 * 60 * 60,
+  };
+}
 
 /**
  * argon2id, the current default for password storage. The library default algorithm is
