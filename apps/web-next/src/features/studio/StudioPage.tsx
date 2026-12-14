@@ -37,7 +37,7 @@ export async function StudioPage({ params, page }: StudioPageProps & { page: Pag
         ])}
       />
       {page === "about" && storyboard ? (
-        <About chapters={storyboard.chapters} />
+        <About chapters={storyboard.chapters} copy={copy.about} locale={locale} />
       ) : page === "contact" ? (
         <Contact />
       ) : page === "services" ? (

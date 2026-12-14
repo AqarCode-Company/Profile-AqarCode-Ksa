@@ -1,15 +1,15 @@
-"use client";
+import type { CSSProperties } from "react";
 
 import { yearsOfPractice } from "@/app/config/studio";
-import { useReveal } from "@/hooks/use-reveal";
+import type { Dictionary } from "@/i18n";
 import { localizeDigits } from "@/i18n/format";
-import { useI18n } from "@/i18n/use-i18n";
+import type { Locale } from "@/i18n/locales";
 
-import { usePointerTilt, useTypewriter } from "./motion";
+import { PortraitTilt } from "./PortraitTilt";
+import { StoryTyping } from "./StoryTyping";
 
 const SEGMENTS = 16;
 const META_STAGGER = 90;
-const SEGMENT_STAGGER = 80;
 const TYPE_MS = 6;
 
 /**
@@ -17,40 +17,26 @@ const TYPE_MS = 6;
  * the art board, and the studio's story in a terminal panel. Kept on the brand's midnight
  * surface in both themes, because the section is meant to read as a studio file, not a page.
  *
- * Motion starts when the section first comes into view: the metadata row staggers in, the
- * story types itself out with one caret at the end, and the bar fills to sixteen builds
- * while it types. The panel reserves the height of the finished text, so nothing moves as
- * the words land. Everything here is off under prefers-reduced-motion.
+ * The reveal is CSS that starts at paint, so the page's largest element no longer waits for
+ * hydration. The two pieces that genuinely need the browser are small islands: the typing
+ * panel and the portrait's pointer tilt. The panel reserves the height of the finished text,
+ * so nothing moves as the words land, and all of it is off under prefers-reduced-motion.
  */
-export function Storyboard() {
-  const { locale, t } = useI18n();
-  const copy = t.about;
+export function Storyboard({
+  copy,
+  locale,
+}: {
+  readonly copy: Dictionary["about"];
+  readonly locale: Locale;
+}) {
   const board = copy.storyboard;
   const years = localizeDigits(copy.years.replace("{years}", String(yearsOfPractice())), locale);
-
-  const { ref: frameRef, visible } = useReveal<HTMLDivElement>();
-  const tilt = usePointerTilt<HTMLDivElement>(5);
-  const { count, done } = useTypewriter(board.story, visible, TYPE_MS);
-
-  let cursor = 0;
-  const typed = board.story.map((paragraph) => {
-    const start = cursor;
-    cursor += paragraph.length;
-    return paragraph.slice(0, Math.max(0, Math.min(paragraph.length, count - start)));
-  });
-  const typingIndex = done
-    ? board.story.length - 1
-    : Math.max(
-        0,
-        board.story.findIndex((paragraph, index) => (typed[index] ?? "").length < paragraph.length),
-      );
+  const typingDurationMs =
+    board.story.reduce((sum, paragraph) => sum + paragraph.length, 0) * TYPE_MS;
 
   return (
     <section id="about" className="relative">
-      <div
-        ref={frameRef}
-        className="relative overflow-hidden rounded-4xl bg-card text-card-foreground shadow-[var(--shadow-estate)] edge-card"
-      >
+      <div className="relative overflow-hidden rounded-4xl bg-card text-card-foreground shadow-[var(--shadow-estate)] edge-card">
         <span
           aria-hidden="true"
           className="grid-paper pointer-events-none absolute inset-0 opacity-40"
@@ -77,15 +63,9 @@ export function Storyboard() {
           <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] lg:gap-14">
             <div
               className="storyboard-enter mx-auto w-full max-w-[30rem] lg:mx-0"
-              data-visible={visible}
-              style={{ transitionDelay: "120ms" }}
+              style={{ animationDelay: "120ms" }}
             >
-              <div
-                ref={tilt.ref}
-                onPointerMove={tilt.onPointerMove}
-                onPointerLeave={tilt.onPointerLeave}
-                className="storyboard-tilt relative overflow-hidden rounded-3xl border border-border bg-secondary"
-              >
+              <PortraitTilt>
                 <picture className="block h-full w-full">
                   <source
                     type="image/avif"
@@ -135,7 +115,7 @@ export function Storyboard() {
                   <span>+</span>
                   <span>+</span>
                 </span>
-              </div>
+              </PortraitTilt>
 
               <div dir="ltr" className="mt-4 flex flex-wrap items-center gap-2">
                 {board.keycaps.map((key) => (
@@ -150,11 +130,7 @@ export function Storyboard() {
               </p>
             </div>
 
-            <div
-              className="storyboard-enter lg:pt-1"
-              data-visible={visible}
-              style={{ transitionDelay: "220ms" }}
-            >
+            <div className="storyboard-enter lg:pt-1" style={{ animationDelay: "220ms" }}>
               <p className="text-[0.62rem] tracking-[0.3em] uppercase text-accent rtl:tracking-normal rtl:normal-case">
                 {board.eyebrow}
               </p>
@@ -185,16 +161,7 @@ export function Storyboard() {
                       <p key={paragraph}>{paragraph}</p>
                     ))}
                   </div>
-                  <div aria-hidden="true" className="absolute inset-0 space-y-3 p-4">
-                    {typed.map((text, index) => (
-                      <p key={board.story[index]}>
-                        {text}
-                        {index === typingIndex ? (
-                          <span className="storyboard-caret" data-done={done} />
-                        ) : null}
-                      </p>
-                    ))}
-                  </div>
+                  <StoryTyping paragraphs={board.story} msPerCharacter={TYPE_MS} />
                 </div>
               </figure>
 
@@ -202,13 +169,16 @@ export function Storyboard() {
                 <span className="shrink-0 font-mono text-[0.64rem] tracking-[0.16em] text-primary">
                   &gt; {board.progressLabel}
                 </span>
-                <span aria-hidden="true" className="flex flex-1 gap-1">
+                <span
+                  aria-hidden="true"
+                  className="flex flex-1 gap-1"
+                  style={{ "--typing-duration": `${typingDurationMs}ms` } as CSSProperties}
+                >
                   {Array.from({ length: SEGMENTS }, (_, index) => (
                     <span
                       key={index}
                       className="storyboard-segment"
-                      data-filled={visible}
-                      style={{ transitionDelay: `${index * SEGMENT_STAGGER}ms` }}
+                      style={{ "--segment-index": index } as CSSProperties}
                     />
                   ))}
                 </span>
