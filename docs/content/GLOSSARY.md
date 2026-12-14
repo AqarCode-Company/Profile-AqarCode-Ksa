@@ -15,6 +15,25 @@ Editorial guidance for public copy. Update both locales in the same pull request
 | Draft               | مسودة                | Keep visible on unfinished policies and legal copy until owner approval.                                                     |
 | Published           | منشور / منشورة       | Use for content visible on the public site; distinguish it from saved or draft dashboard records.                            |
 
+
+## Property and software terms
+
+Use these terms for recurring concepts in the property and product copy:
+
+- **Real estate:** عقارات
+- **Property listing:** إعلان عقاري
+- **Property search:** البحث العقاري
+- **Brokerage:** وساطة عقارية; use وسيط عقاري for a person.
+- **Booking or reservation:** حجز
+- **Dashboard:** لوحة التحكم
+- **Content management system (CMS):** نظام إدارة المحتوى
+- **Tenant in a software context:** مستأجر داخل النظام; clarify the context so it is not mistaken for a renter.
+- **Multi-tenant:** متعدد المستأجرين; use for software that separates customer organizations.
+- **Smart building:** مبنى ذكي
+- **Lead:** عميل محتمل; keep distinct from استفسار, which is the enquiry/message.
+- **Deployment:** نشر; distinguish software deployment from publishing content when context is unclear.
+- **Release:** إصدار
+
 ## Style checks
 
 - Arabic and English should preserve the same facts and commitments, while using natural phrasing in each language.
