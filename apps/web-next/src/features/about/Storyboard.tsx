@@ -49,7 +49,7 @@ export function Storyboard() {
     <section id="about" className="relative">
       <div
         ref={frameRef}
-        className="relative overflow-hidden rounded-4xl border border-white/10 bg-[var(--aq-midnight)] text-[var(--aq-ice)] shadow-[var(--shadow-estate)]"
+        className="relative overflow-hidden rounded-4xl bg-card text-card-foreground shadow-[var(--shadow-estate)] edge-card"
       >
         <span
           aria-hidden="true"
@@ -57,7 +57,7 @@ export function Storyboard() {
         />
 
         <div className="relative p-5 sm:p-8 lg:p-10">
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-b border-white/10 pb-6 sm:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-b border-border pb-6 sm:grid-cols-4">
             {board.meta.map((item, index) => (
               <div
                 key={item.label}
@@ -65,21 +65,25 @@ export function Storyboard() {
                 data-visible={visible}
                 style={{ transitionDelay: `${index * META_STAGGER}ms` }}
               >
-                <dt className="text-[0.6rem] tracking-[0.26em] uppercase text-white/40 rtl:tracking-normal rtl:normal-case">
+                <dt className="text-[0.6rem] tracking-[0.26em] uppercase text-muted-foreground rtl:tracking-normal rtl:normal-case">
                   {item.label}
                 </dt>
-                <dd className="mt-2 font-mono text-[0.78rem] text-white/85">{item.value}</dd>
+                <dd className="mt-2 font-mono text-[0.78rem] text-foreground">{item.value}</dd>
               </div>
             ))}
           </dl>
 
           <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] lg:gap-14">
-            <div className="mx-auto w-full max-w-[30rem] lg:mx-0">
+            <div
+              className="storyboard-enter mx-auto w-full max-w-[30rem] lg:mx-0"
+              data-visible={visible}
+              style={{ transitionDelay: "120ms" }}
+            >
               <div
                 ref={tilt.ref}
                 onPointerMove={tilt.onPointerMove}
                 onPointerLeave={tilt.onPointerLeave}
-                className="storyboard-tilt relative overflow-hidden rounded-3xl border border-white/12 bg-[#0a101c]"
+                className="storyboard-tilt relative overflow-hidden rounded-3xl border border-border bg-secondary"
               >
                 <picture className="block h-full w-full">
                   <img
@@ -97,7 +101,7 @@ export function Storyboard() {
                 </picture>
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b1220]/70 via-transparent to-transparent"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--aq-midnight)]/75 via-transparent to-transparent"
                 />
                 <span className="absolute bottom-3 start-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/45 px-2.5 py-1 font-mono text-[0.56rem] tracking-[0.2em] uppercase text-white/75 backdrop-blur">
                   <span
@@ -122,53 +126,55 @@ export function Storyboard() {
                 </span>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center gap-2">
+              <div dir="ltr" className="mt-4 flex flex-wrap items-center gap-2">
                 {board.keycaps.map((key) => (
                   <span key={key} className="storyboard-key">
                     {key}
                   </span>
                 ))}
               </div>
-              <p className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[0.66rem] leading-relaxed text-white/45">
-                <span className="font-display text-sm tabular-nums text-[var(--aq-teal)]">
-                  {years}
-                </span>
+              <p className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[0.66rem] leading-relaxed text-muted-foreground">
+                <span className="font-display text-sm tabular-nums text-primary">{years}</span>
                 <span>{copy.yearsNote}</span>
               </p>
             </div>
 
-            <div className="lg:pt-1">
-              <p className="text-[0.62rem] tracking-[0.3em] uppercase text-[var(--aq-amber)] rtl:tracking-normal rtl:normal-case">
+            <div
+              className="storyboard-enter lg:pt-1"
+              data-visible={visible}
+              style={{ transitionDelay: "220ms" }}
+            >
+              <p className="text-[0.62rem] tracking-[0.3em] uppercase text-accent rtl:tracking-normal rtl:normal-case">
                 {board.eyebrow}
               </p>
               <h1 className="storyboard-serif mt-4 text-balance text-[2.5rem] leading-[1.03] sm:text-[3.3rem] lg:text-[3.6rem]">
                 {board.headline}
               </h1>
 
-              <figure className="mt-7 overflow-hidden rounded-2xl border border-white/12 bg-[#080e18]">
-                <figcaption className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-2.5">
-                  <span className="flex items-center gap-2 font-mono text-[0.64rem] text-white/50">
+              <figure className="mt-7 overflow-hidden rounded-2xl border border-border bg-secondary/45">
+                <figcaption className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5">
+                  <span className="flex items-center gap-2 font-mono text-[0.64rem] text-muted-foreground">
                     <span
                       aria-hidden="true"
-                      className="h-1.5 w-1.5 rounded-full bg-[var(--aq-teal)]"
+                      className="h-1.5 w-1.5 rounded-full bg-primary"
                     />
                     Story_Description.txt
                   </span>
-                  <span aria-hidden="true" className="font-mono text-[0.66rem] text-white/30">
+                  <span aria-hidden="true" className="font-mono text-[0.66rem] text-muted-foreground/60">
                     — ▢ ✕
                   </span>
                 </figcaption>
 
                 {/* The full text stays in the document for screen readers and for the panel's
                     height; the visible copy is the same text, typed. */}
-                <div className="relative p-4 font-mono text-[0.74rem] leading-[1.85] text-white/70 sm:text-[0.78rem]">
+                <div className="relative p-4 font-mono text-[0.74rem] leading-[1.85] text-foreground/85 sm:text-[0.78rem]">
                   <p className="sr-only">{board.story.join(" ")}</p>
                   <div aria-hidden="true" className="invisible space-y-3">
                     {board.story.map((paragraph) => (
                       <p key={paragraph}>{paragraph}</p>
                     ))}
                   </div>
-                  <div aria-hidden="true" className="absolute inset-0 space-y-3">
+                  <div aria-hidden="true" className="absolute inset-0 space-y-3 p-4">
                     {typed.map((text, index) => (
                       <p key={board.story[index]}>
                         {text}
@@ -182,7 +188,7 @@ export function Storyboard() {
               </figure>
 
               <div className="mt-4 flex items-center gap-3">
-                <span className="shrink-0 font-mono text-[0.64rem] tracking-[0.16em] text-[var(--aq-teal)]">
+                <span className="shrink-0 font-mono text-[0.64rem] tracking-[0.16em] text-primary">
                   &gt; {board.progressLabel}
                 </span>
                 <span aria-hidden="true" className="flex flex-1 gap-1">
@@ -195,7 +201,7 @@ export function Storyboard() {
                     />
                   ))}
                 </span>
-                <span className="shrink-0 font-mono text-[0.6rem] text-white/45">
+                <span className="shrink-0 font-mono text-[0.6rem] text-muted-foreground">
                   {board.progressNote}
                 </span>
               </div>

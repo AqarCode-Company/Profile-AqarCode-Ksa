@@ -15,7 +15,7 @@ describe("about storyboard", () => {
       const board = about.storyboard;
       expect(board.meta).toHaveLength(4);
       expect(board.story.length).toBeGreaterThanOrEqual(3);
-      expect(board.keycaps).toEqual(["C", "V", "Ctrl"]);
+      expect(board.keycaps).toEqual(["Ctrl", "C", "V"]);
       // The progress bar draws one segment per build, so the label has to match.
       expect(board.progressNote).toContain("16");
     }

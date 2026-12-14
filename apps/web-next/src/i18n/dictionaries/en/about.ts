@@ -20,7 +20,7 @@ export const about = {
       "Every build is bilingual from the first commit. Arabic and English carry the same content, right to left and left to right, because the market we build for reads in both.",
       "Sixteen builds so far across Egypt, Saudi Arabia and the UAE: hotel suites in Riyadh, stays across Makkah and Jeddah, brokerages in New Cairo and Abu Dhabi, tourism desks in Sharjah and Maadi.",
     ],
-    keycaps: ["C", "V", "Ctrl"],
+    keycaps: ["Ctrl", "C", "V"],
     progressLabel: "pasting",
     progressNote: "16 builds",
     frameLabel: "Shot",

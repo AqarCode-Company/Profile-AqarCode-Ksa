@@ -64,7 +64,7 @@ function StoryFramePanel({
   const sector = locale === "ar" ? frame.sectorAr : frame.sectorEn;
 
   return (
-    <article className="deck-panel relative isolate flex min-h-[20rem] flex-col overflow-hidden rounded-3xl bg-[var(--aq-midnight)] p-5 text-[var(--aq-ice)] shadow-[var(--shadow-soft)] edge-card sm:min-h-[22rem] sm:p-8 lg:p-10">
+    <article className="deck-panel relative isolate flex min-h-[20rem] flex-col overflow-hidden rounded-3xl bg-card p-5 text-card-foreground shadow-[var(--shadow-soft)] edge-card sm:min-h-[22rem] sm:p-8 lg:p-10">
       <span
         aria-hidden="true"
         className="grid-paper pointer-events-none absolute inset-0 opacity-25"
@@ -74,12 +74,12 @@ function StoryFramePanel({
         <bdi className="font-display text-xs text-accent tabular-nums">
           {number(index + 1)} / {number(count)}
         </bdi>
-        <span aria-hidden="true" className="h-3 w-px bg-white/15" />
-        <span className="text-xs font-medium tracking-[0.16em] uppercase text-white/55 rtl:tracking-normal rtl:normal-case">
+        <span aria-hidden="true" className="h-3 w-px bg-border" />
+        <span className="text-xs font-medium tracking-[0.16em] uppercase text-muted-foreground rtl:tracking-normal rtl:normal-case">
           {sector}
         </span>
         {frame.year ? (
-          <bdi className="ms-auto font-mono text-xs text-white/50 tabular-nums">
+          <bdi className="ms-auto font-mono text-xs text-muted-foreground tabular-nums">
             {localizeDigits(frame.year, locale)}
           </bdi>
         ) : null}
@@ -89,13 +89,13 @@ function StoryFramePanel({
         <h3 className="text-balance text-2xl leading-snug sm:text-3xl">
           {locale === "ar" ? frame.titleAr : frame.titleEn}
         </h3>
-        <p className="mt-4 text-sm leading-relaxed text-white/65">
+        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
           {locale === "ar" ? frame.bodyAr : frame.bodyEn}
         </p>
 
         {frame.projects.length > 0 ? (
           <div className="mt-6">
-            <p className="text-[0.56rem] tracking-[0.22em] uppercase text-white/35 rtl:tracking-normal rtl:normal-case">
+            <p className="text-[0.56rem] tracking-[0.22em] uppercase text-muted-foreground/75 rtl:tracking-normal rtl:normal-case">
               {board.projectsLabel}
             </p>
             <ul className="mt-2 flex flex-wrap gap-2">
@@ -103,7 +103,7 @@ function StoryFramePanel({
                 <li key={project.slug}>
                   <Link
                     href={`/${locale}/projects/${project.slug}`}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-1 text-[0.72rem] text-white/75 transition-colors duration-300 hover:border-[var(--aq-teal)]/60 hover:text-white"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary/60 px-2.5 py-1 text-[0.72rem] text-foreground transition-colors duration-300 hover:border-primary hover:text-primary"
                   >
                     {locale === "ar" ? project.nameAr : project.nameEn}
                   </Link>
@@ -114,8 +114,8 @@ function StoryFramePanel({
         ) : null}
 
         {frame.stack.length > 0 ? (
-          <p className="mt-5 font-mono text-[0.64rem] leading-relaxed text-white/40">
-            <span className="text-[var(--aq-teal)]/70">
+          <p className="mt-5 font-mono text-[0.64rem] leading-relaxed text-muted-foreground">
+            <span className="text-primary">
               {board.stackLabel}
               {": "}
             </span>
