@@ -1,5 +1,5 @@
 {
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- .",
+  "ignoreCommand": "ROOT=\"$(git rev-parse --show-toplevel)\" && [ -n \"$VERCEL_GIT_PREVIOUS_SHA\" ] && git -C \"$ROOT\" diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- apps/web-next packages/tokens bun.lock bunfig.toml package.json",
   "headers": [
     {
       "source": "/images/(.*)",
