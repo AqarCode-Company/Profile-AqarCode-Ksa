@@ -18,7 +18,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 const initialState: ChapterFormState = {};
 
 /** One storyboard chapter: the year, the sector, both locales, the projects and the stack. */
-export function ChapterForm({ chapter }: { readonly chapter?: AdminStoryChapter }) {
+export function ChapterForm({ chapter, canDelete = false }: { readonly chapter?: AdminStoryChapter; readonly canDelete?: boolean }) {
   const action = chapter ? updateChapterAction.bind(null, chapter.id) : createChapterAction;
   const [state, formAction] = useActionState(action, initialState);
 
@@ -32,7 +32,7 @@ export function ChapterForm({ chapter }: { readonly chapter?: AdminStoryChapter 
             : "أضف لقطة زي: الضيافة، أو السفر."
         }
         action={
-          chapter ? (
+          chapter && canDelete ? (
             <form action={deleteChapterAction.bind(null, chapter.id)}>
               <ConfirmSubmit
                 message={`تحذف لقطة "${chapter.titleAr}" من الستوري بورد؟`}
