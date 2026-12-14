@@ -9,6 +9,8 @@ import { projectsMetadata } from "@/features/projects/metadata";
 import { ProjectsShell } from "@/features/projects/ProjectsShell";
 import { ServicesPage } from "@/features/services/ServicesPage";
 import { getDictionary, isLocale } from "@/i18n";
+import { getServiceEntriesWithContent, getServiceEntriesForPreview } from "@/lib/services-content";
+import { getCurrentAdmin } from "@/lib/admin-session";
 import { breadcrumbJsonLd } from "@/lib/structured-data";
 
 type Page = "about" | "contact" | "services";
@@ -21,10 +23,27 @@ export async function studioMetadata(params: StudioPageProps["params"], page: Pa
   return projectsMetadata(locale, `/${page}`, title, description);
 }
 
-export async function StudioPage({ params, page }: StudioPageProps & { page: Page }) {
+export async function StudioPage({
+  params,
+  page,
+  searchParams,
+}: StudioPageProps & {
+  page: Page;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const storyboard = page === "about" ? await loadStoryboard() : null;
+
+  // A draft is only ever rendered for a signed-in admin who asked for it with ?preview, and
+  // never on the public path: the same page, one flag, and the flag needs a session.
+  let serviceEntries = page === "services" ? await getServiceEntriesWithContent(locale) : null;
+  if (page === "services" && searchParams) {
+    const query = await searchParams;
+    if (query["preview"] !== undefined && (await getCurrentAdmin())) {
+      serviceEntries = await getServiceEntriesForPreview(locale);
+    }
+  }
 
   const copy = getDictionary(locale);
 
@@ -41,7 +60,7 @@ export async function StudioPage({ params, page }: StudioPageProps & { page: Pag
       ) : page === "contact" ? (
         <Contact />
       ) : page === "services" ? (
-        <ServicesPage locale={locale} />
+        <ServicesPage locale={locale} entries={serviceEntries ?? []} />
       ) : null}
     </ProjectsShell>
   );

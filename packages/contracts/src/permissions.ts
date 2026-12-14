@@ -6,6 +6,10 @@ export const PERMISSIONS = {
   "project:delete": ["OWNER"],
   "message:update": ["OWNER", "EDITOR"],
   "admin:manage": ["OWNER"],
+  // Marketing content - the services catalogue, and later plan descriptions and contact
+  // details. Prices and legal wording are deliberately not covered: they publish only with
+  // the owner's approval, which the dashboard enforces separately.
+  "content:update": ["OWNER", "EDITOR"],
 } as const satisfies Record<string, readonly AdminRole[]>;
 
 export type Permission = keyof typeof PERMISSIONS;
