@@ -13,3 +13,7 @@ The Prisma schema and migrations live in `apps/api/prisma`. The public web app a
 `packages/contracts` compiles to `dist` before the api typechecks, so `bun run --cwd packages/contracts build` is part of the api CI job.
 
 Run `bun run --cwd apps/api db:migrate` before allowing new taxonomy writes in the dashboard. This migration only adds enum values and does not update existing rows. New readers show the new categories even for legacy rows. Do not reseed production to change categories. Do not publish projects stored with a new enum value while an older public web or API deployment still reads this database. After all readers are upgraded, a separate migration can backfill the rows and remove the unused enum values.
+
+## Deployment
+
+Vercel builds this app only when a push touches `apps/api`, `packages/contracts`, the lockfile or the root `package.json`; anything else is skipped by `scripts/vercel-ignore-changed.sh`. A production build runs `prisma migrate deploy` before `tsc`, so the migrations in `prisma/migrations` reach the database with the deploy that needs them.
