@@ -149,13 +149,13 @@ describe("pricing structured data", () => {
   });
 
   test("every plan the site renders gets the same shape", async () => {
-    const { planIds, planPrices, defaultCurrency } = await import("@/features/pricing/prices");
+    const { planIds, defaultCurrency } = await import("@/features/pricing/prices");
     for (const plan of planIds) {
       const node = serviceJsonLd("en", {
         id: plan,
         name: plan,
         description: "plan",
-        price: planPrices[defaultCurrency][plan],
+        price: 12345,
         currency: defaultCurrency,
       });
       assertComplete(node);

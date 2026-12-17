@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "bun test",
     "db:generate": "prisma generate --schema ../../apps/api/prisma/schema.prisma",
-    "postinstall": "prisma generate --schema ../../apps/api/prisma/schema.prisma"
+    "postinstall": "prisma generate --schema ../../apps/api/prisma/schema.prisma",
+    "test:pricing-live": "bun scripts/check-crm-pricing.ts"
   },
   "dependencies": {
     "@fontsource-variable/cairo": "^5.3.0",
