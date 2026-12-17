@@ -68,6 +68,27 @@ const localized = {
           "Practical handover and team guidance",
         ],
       ],
+      [
+        "Social media management",
+        "We run the month for you: the plan, the content, the approval, the publishing and the replies, with a report at the end of it.",
+        [
+          "Monthly content plan and calendar",
+          "Posting on the accounts you already use",
+          "Your approval before anything goes out",
+          "Replies and messages in one inbox",
+          "A monthly report on what the work did",
+        ],
+      ],
+      [
+        "Chatbot and messaging",
+        "Answer customers on WhatsApp, Messenger, Instagram and Telegram, day or night, with the answers your team already gives.",
+        [
+          "One bot across the channels you use",
+          "Answers built from your own services and prices",
+          "Handover to a person when the bot cannot answer",
+          "A record of every conversation",
+        ],
+      ],
     ],
     answers: [
       [
@@ -124,6 +145,22 @@ const localized = {
           "A review of what exists.",
           "A delivery plan with the decisions that need making.",
           "A standing rhythm of review and unblocking.",
+        ],
+      ],
+      [
+        "Businesses whose accounts go quiet for weeks, or that post without a plan and answer messages late.",
+        [
+          "Agree what the month should achieve.",
+          "Build the calendar and write the content.",
+          "Approve, publish, reply, and report at the end of the month.",
+        ],
+      ],
+      [
+        "Businesses that lose enquiries because nobody answers at night or at the weekend.",
+        [
+          "Collect the questions customers actually ask.",
+          "Write and test the answers on your own channels.",
+          "Hand over, then review what it got wrong.",
         ],
       ],
     ],
@@ -191,6 +228,27 @@ const localized = {
           "تسليم عملي وتوجيه للفريق",
         ],
       ],
+      [
+        "إدارة السوشيال ميديا",
+        "نتولّى الشهر كله: الخطة والمحتوى والموافقة والنشر والردود، وتقرير في آخره.",
+        [
+          "خطة محتوى شهرية وجدول نشر",
+          "النشر على الحسابات اللي بتستخدمها بالفعل",
+          "موافقتك قبل أي حاجة تتنشر",
+          "الردود والرسايل في صندوق واحد",
+          "تقرير شهري بنتيجة الشغل",
+        ],
+      ],
+      [
+        "الشات بوت والمراسلة",
+        "ردّ على عملائك على واتساب وماسنجر وإنستجرام وتليجرام، ليل ونهار، بنفس الإجابات اللي فريقك بيديها.",
+        [
+          "بوت واحد على القنوات اللي بتستخدمها",
+          "إجابات مبنية على خدماتك وأسعارك",
+          "تحويل لإنسان لما البوت ميعرفش يرد",
+          "سجل لكل محادثة",
+        ],
+      ],
     ],
     answers: [
       [
@@ -249,6 +307,22 @@ const localized = {
           "إيقاع ثابت من المراجعة وإزالة العوائق.",
         ],
       ],
+      [
+        "شركات حساباتها بتقف أسابيع، أو بتنشر من غير خطة وبتتأخر في الرد على الرسايل.",
+        [
+          "نتفق الشهر هدفه إيه.",
+          "نبني الجدول ونكتب المحتوى.",
+          "موافقة، نشر، ردود، وتقرير آخر الشهر.",
+        ],
+      ],
+      [
+        "شركات بتخسر استفسارات لأن محدش بيرد بالليل أو في الويكند.",
+        [
+          "نجمع الأسئلة اللي العملاء بيسألوها فعلًا.",
+          "نكتب الإجابات ونجربها على قنواتك.",
+          "تسليم، وبعدها مراجعة اللي غلط فيه.",
+        ],
+      ],
     ],
   },
 } as const satisfies Record<
@@ -273,6 +347,8 @@ export const serviceIds = [
   "dashboards-smart-buildings",
   "performance-rescue",
   "fractional-technical-leadership",
+  "social-media",
+  "chatbot-messaging",
 ] as const;
 
 export type ServiceEntry = {
