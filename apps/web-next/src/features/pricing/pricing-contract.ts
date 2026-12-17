@@ -9,9 +9,13 @@ export type PublicPlan = {
   includesEn: string[];
   includesAr: string[];
 };
+export type PublicAddon = { id: string; nameEn: string; nameAr: string; priceEgp: number | null;
+  includesEn: string[]; includesAr: string[]; unit: string; unitSuffixEn: string; unitSuffixAr: string };
+export type LocalAddon = { id: string; title: string; priceEgp: number | null; suffix: string; includes: readonly string[]; includesLang: "en" | "ar" };
 export type PlanPriceTable = Readonly<Record<Currency, Readonly<Record<PlanId, number | null>>>>;
 export type PlanContent = {
   readonly prices: PlanPriceTable;
+  readonly addons: readonly LocalAddon[];
   readonly copy: Readonly<Record<PlanId, { title: string; includes: readonly string[]; deliveryDays: number }>>;
 };
 
@@ -43,7 +47,25 @@ export function decodePricingCatalogue(payload: unknown): Record<PlanId, PublicP
   return { design: plans.get("design")!, start: plans.get("start")!, dashboard: plans.get("dashboard")!, store: plans.get("store")! };
 }
 
-export function planContentFrom(rows: Record<PlanId, PublicPlan>, locale: "ar" | "en"): PlanContent {
+/** Add-on fields are public; editor identity, change history and price floors aren't. */
+export function decodePricingAddons(payload: unknown): PublicAddon[] {
+  if (!object(payload) || !Array.isArray(payload["addons"])) return [];
+  const unique = new Set<string>();
+  return (payload["addons"] as unknown[]).map((row) => {
+    if (!object(row)) throw new Error("Invalid website add-on row.");
+    const { id, nameEn, nameAr, priceEgp, includesEn, includesAr, unit, unitSuffixEn, unitSuffixAr } = row;
+    const items = (value: unknown): value is string[] => Array.isArray(value) && value.length <= 20 && value.every((item) => text(item, 500));
+    if (Object.keys(row).length !== 9 || typeof id !== "string" || !/^addon:[a-z0-9-]{1,70}$/.test(id) || unique.has(id) ||
+      !text(nameEn, 120) || !text(nameAr, 120) || !(priceEgp === null || integer(priceEgp, 100000000)) ||
+      !items(includesEn) || !items(includesAr) || !text(unit, 25) || !text(unitSuffixEn, 50) || !text(unitSuffixAr, 50)) {
+      throw new Error("Invalid website add-on row.");
+    }
+    unique.add(id);
+    return { id, nameEn, nameAr, priceEgp, includesEn, includesAr, unit, unitSuffixEn, unitSuffixAr };
+  });
+}
+
+export function planContentFrom(rows: Record<PlanId, PublicPlan>, locale: "ar" | "en", addons: readonly PublicAddon[] = []): PlanContent {
   const arabic = locale === "ar";
   const local = (id: PlanId) => ({
     title: arabic ? rows[id].nameAr : rows[id].nameEn,
@@ -51,6 +73,10 @@ export function planContentFrom(rows: Record<PlanId, PublicPlan>, locale: "ar" |
     deliveryDays: rows[id].deliveryDays,
   });
   return {
+    addons: addons.map((addon) => ({ id: addon.id, title: arabic ? addon.nameAr : addon.nameEn,
+      priceEgp: addon.priceEgp, suffix: arabic ? addon.unitSuffixAr : addon.unitSuffixEn,
+      includes: arabic || !addon.includesEn.length ? addon.includesAr : addon.includesEn,
+      includesLang: arabic || !addon.includesEn.length ? "ar" : "en" })),
     prices: {
       EGP: { design: rows.design.priceEgp, start: rows.start.priceEgp, dashboard: rows.dashboard.priceEgp, store: rows.store.priceEgp },
       SAR: { design: null, start: null, dashboard: null, store: null },

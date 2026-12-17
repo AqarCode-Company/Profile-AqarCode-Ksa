@@ -11,6 +11,7 @@ import { localizeDigits } from "@/i18n/format";
 import { useI18n } from "@/i18n/use-i18n";
 import type { PlanContent } from "@/lib/plans-content";
 
+import { PricingAddons } from "./PricingAddons";
 import { CurrencySwitcher } from "./CurrencySwitcher";
 import { PlanPrice } from "./PlanPrice";
 import { planIds, type PlanId } from "./prices";
@@ -142,6 +143,7 @@ export function PricingSummary({ planContent }: { planContent: PlanContent | nul
             );
           })}
         </ul>}
+        {planContent?.addons.length ? <PricingAddons addons={planContent.addons} /> : null}
       </div>
     </Band>
   );

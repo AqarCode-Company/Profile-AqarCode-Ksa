@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { decodePricingCatalogue, planContentFrom, type PlanContent } from "@/features/pricing/pricing-contract";
+import { decodePricingAddons, decodePricingCatalogue, planContentFrom, type PlanContent } from "@/features/pricing/pricing-contract";
 import type { Locale } from "@/i18n/locales";
 
 export type { PlanContent, PlanPriceTable } from "@/features/pricing/pricing-contract";
@@ -15,7 +15,10 @@ const getPublicCatalogue = cache(async () => {
       headers: { Accept: "application/json" },
     });
     if (!response.ok) throw new Error(`CRM pricing request failed: HTTP ${response.status}`);
-    return decodePricingCatalogue(await response.json());
+    const payload: unknown = await response.json();
+    const plans = decodePricingCatalogue(payload);
+    try { return { plans, addons: decodePricingAddons(payload) }; }
+    catch (error) { console.error("Website add-ons unavailable", error); return { plans, addons: [] }; }
   } catch (error) {
     console.error("Website pricing unavailable", error);
     return null;
@@ -24,5 +27,5 @@ const getPublicCatalogue = cache(async () => {
 
 export async function getPlanContent(locale: Locale): Promise<PlanContent | null> {
   const rows = await getPublicCatalogue();
-  return rows ? planContentFrom(rows, locale) : null;
+  return rows ? planContentFrom(rows.plans, locale, rows.addons) : null;
 }

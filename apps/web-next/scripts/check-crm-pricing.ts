@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { decodePricingCatalogue, type PublicPlan } from "../src/features/pricing/pricing-contract";
+import { decodePricingAddons, decodePricingCatalogue, type PublicPlan } from "../src/features/pricing/pricing-contract";
 import { planIds } from "../src/features/pricing/prices";
 
 const [, , endpoint, site] = process.argv;
@@ -9,7 +9,10 @@ const fetchPage = async (url: string) => {
   assert.equal(result.status, 200, url);
   return result;
 };
-const plans = decodePricingCatalogue(await (await fetchPage(endpoint)).json());
+const payload: unknown = await (await fetchPage(endpoint)).json();
+const plans = decodePricingCatalogue(payload);
+const addons = decodePricingAddons(payload);
+assert.ok(addons.length > 0, "CRM public add-on catalogue is empty");
 const normalize = (text: string) => text.normalize().replace(/[\p{Cf}]/gu, "").replace(/\s+/g, " ").trim();
 // HTMLRewriter exposes raw text, including React's HTML escapes for these five characters.
 const htmlText = (text: string) => normalize(text).replace(/[&<>"']/g, (character) => ({
@@ -60,5 +63,20 @@ for (const locale of ["en", "ar"] as const) {
   const amounts = await capture(home, "#pricing .flip-back bdi");
   assert.deepEqual(headings.map(normalize), planIds.map((id) => htmlText(locale === "ar" ? plans[id].nameAr : plans[id].nameEn)), `${home}: plan names`);
   assert.deepEqual(amounts.map(digits), planIds.map((id) => String(plans[id].priceEgp)), `${home}: visible prices`);
+  const raw = await (await fetchPage(home)).text();
+  const visible = new Map<string, string>();
+  for (const addon of addons) {
+    const selector = `[data-addon-id="${addon.id}"] [data-addon-price]`;
+    let value = "";
+    await new HTMLRewriter().on(selector, { text(chunk) { value += chunk.text; } }).transform(new Response(raw)).text();
+    assert.ok(normalize(value), `${home}: missing ${addon.id}`);
+    visible.set(addon.id, value);
+    if (addon.priceEgp === null) assert.equal(digits(value), "", `${home}: unquoted price`);
+    else {
+      assert.equal(digits(value), String(addon.priceEgp), `${home}: ${addon.id} amount`);
+      assert.ok(normalize(value).includes(htmlText(locale === "ar" ? addon.unitSuffixAr : addon.unitSuffixEn)), `${home}: ${addon.id} billing unit`);
+    }
+  }
+  assert.equal(visible.size, addons.length);
 }
-console.log("CRM pricing matches both home pages and all eight plan pages, including visible amounts and structured data.");
+console.log("CRM pricing matches both home pages and all eight plan pages, including add-on amounts and billing units, plan amounts and structured data.");

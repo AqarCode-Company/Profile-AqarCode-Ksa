@@ -42,3 +42,15 @@ describe("CRM pricing contract (v1)", () => {
     }
   });
 });
+
+describe("published add-ons", () => {
+  test("uses published unit suffix and says when a price is unquoted", async () => {
+    const { decodePricingAddons } = await import("../src/features/pricing/pricing-contract");
+    const addon = { id:"addon:social-monthly", nameAr:"سوشيال", nameEn:"Social", unit:"per_month", unitSuffixAr:"شهريًا", unitSuffixEn:"per month", includesAr:["تقارير"], includesEn:[], priceEgp:null };
+    const payload = { ...catalogue(), addons:[addon] };
+    const plans = decodePricingCatalogue(payload);
+    expect(planContentFrom(plans,"en",decodePricingAddons(payload)).addons[0]).toMatchObject({ suffix:"per month", priceEgp:null, includesLang:"ar" });
+    expect(planContentFrom(plans,"ar",decodePricingAddons({...payload,addons:[{...addon,priceEgp:15000}]})).addons[0]).toMatchObject({ suffix:"شهريًا",priceEgp:15000 });
+    expect(() => decodePricingAddons({...payload,addons:[{...addon,floorEgp:8000}]})).toThrow();
+  });
+});
