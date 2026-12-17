@@ -90,6 +90,61 @@ const localized = {
         ],
         "Coming soon",
       ],
+      [
+        "E-invoicing",
+        "Issue the tax invoice the moment the deal closes, from the same record the team already works in.",
+        [
+          "Invoices issued from the deal, not typed again",
+          "The format the Egyptian Tax Authority accepts",
+          "Credit notes and cancellations handled",
+          "A monthly log of what was issued",
+        ],
+        "Coming soon",
+      ],
+      [
+        "Review management",
+        "Ask every guest or client at the right moment, and answer the bad reviews before they cost you bookings.",
+        [
+          "Review requests on WhatsApp or by email after the stay",
+          "Google, Booking and Facebook reviews in one place",
+          "Draft replies for the ones that need care",
+          "A monthly read on what moved",
+        ],
+        "Coming soon",
+      ],
+      [
+        "Paid ads",
+        "Run the ads that bring enquiries, and report what each pound bought.",
+        [
+          "Campaigns set up on Meta and Google",
+          "A landing page for each offer",
+          "Weekly spend and cost per enquiry",
+          "Pausing what does not pay for itself",
+        ],
+        "Coming soon",
+      ],
+      [
+        "Appointments and bookings",
+        "Let clients book themselves, and keep the calendar your team actually runs the day from.",
+        [
+          "A booking page per branch or service",
+          "Reminders on WhatsApp",
+          "No-show and cancellation rules",
+          "A calendar the front desk works from",
+        ],
+        "Coming soon",
+      ],
+      [
+        "AI training",
+        "Teach the team to use AI on the work they already do, with their own files and their own cases.",
+        [
+          "A session built on the team's real tasks",
+          "Prompts and checklists they keep",
+          "A written rule for what may not go into a model",
+          "A follow-up session two weeks later",
+        ],
+        "Coming soon",
+      ],
     ],
     answers: [
       [
@@ -162,6 +217,46 @@ const localized = {
           "Collect the questions customers actually ask.",
           "Write and test the answers on your own channels.",
           "Hand over, then review what it got wrong.",
+        ],
+      ],
+      [
+        "Businesses that invoice other businesses in Egypt and key the invoice by hand today.",
+        [
+          "Connect the tax authority credentials.",
+          "Map the services and their tax rates.",
+          "Issue for a month, then reconcile it against the accountant's books.",
+        ],
+      ],
+      [
+        "Hotels, clinics and restaurants whose rating is decided by the last handful of reviews.",
+        [
+          "Pick the moment to ask.",
+          "Collect the reviews in one place.",
+          "Reply, then report what moved.",
+        ],
+      ],
+      [
+        "Businesses already spending on ads without knowing which one pays.",
+        [
+          "Agree the offer and the budget.",
+          "Build the landing page and launch.",
+          "Report weekly and cut what fails.",
+        ],
+      ],
+      [
+        "Clinics, salons and service desks that take bookings by phone today.",
+        [
+          "Map the services and how long each takes.",
+          "Publish the booking page.",
+          "Run it beside the phone for a week, then switch.",
+        ],
+      ],
+      [
+        "Teams that have been told to use AI and have not changed how they work.",
+        [
+          "Look at the work and pick three tasks.",
+          "Train on those three, live, with their own files.",
+          "Follow up on what stuck.",
         ],
       ],
     ],
@@ -251,6 +346,61 @@ const localized = {
         ],
         "قريبًا",
       ],
+      [
+        "الفاتورة الإلكترونية",
+        "طلّع فاتورة الضريبة أول ما الصفقة تقفل، من نفس السجل اللي الفريق شغال عليه.",
+        [
+          "فواتير بتطلع من الصفقة، مش بتتكتب تاني",
+          "الصيغة اللي مصلحة الضرائب المصرية بتقبلها",
+          "إشعارات دائن وإلغاءات متظبطة",
+          "سجل شهري بكل اللي اتطلّع",
+        ],
+        "قريبًا",
+      ],
+      [
+        "إدارة التقييمات",
+        "اطلب التقييم من كل ضيف أو عميل في الوقت الصح، وردّ على التقييمات الوحشة قبل ما تكلفك حجوزات.",
+        [
+          "طلب تقييم على واتساب أو إيميل بعد الإقامة",
+          "تقييمات جوجل وBooking وفيسبوك في مكان واحد",
+          "ردود جاهزة للمراجعة في اللي محتاج",
+          "قراءة شهرية للحاجة اللي اتغيّرت",
+        ],
+        "قريبًا",
+      ],
+      [
+        "الإعلانات المدفوعة",
+        "شغّل الإعلانات اللي بتجيب استفسارات، وقول كل جنيه جاب إيه.",
+        [
+          "حملات متظبطة على ميتا وجوجل",
+          "صفحة هبوط لكل عرض",
+          "تقرير أسبوعي بالمصروف وتكلفة الاستفسار",
+          "وقف اللي مش بيجيب",
+        ],
+        "قريبًا",
+      ],
+      [
+        "المواعيد والحجوزات",
+        "خلّي العميل يحجز بنفسه، والكالندر يبقى اللي الفريق شغال منه فعلًا.",
+        [
+          "صفحة حجز لكل فرع أو خدمة",
+          "تذكير على واتساب",
+          "قواعد للتأخير والإلغاء",
+          "كالندر الاستقبال بيشتغل منه",
+        ],
+        "قريبًا",
+      ],
+      [
+        "تدريب الذكاء الاصطناعي",
+        "درّب الفريق يستخدم الـAI في الشغل اللي بيعمله أصلًا، بملفاته وحالاته.",
+        [
+          "جلسة مبنية على مهام الفريق الحقيقية",
+          "برومبتات وقوايم شغل بيفضلوا معاهم",
+          "قاعدة مكتوبة لإيه اللي مينفعش يدخل موديل",
+          "جلسة متابعة بعد أسبوعين",
+        ],
+        "قريبًا",
+      ],
     ],
     answers: [
       [
@@ -325,6 +475,46 @@ const localized = {
           "تسليم، وبعدها مراجعة اللي غلط فيه.",
         ],
       ],
+      [
+        "شركات بتفوتِر شركات تانية في مصر وبتكتب الفاتورة بإيدها دلوقتي.",
+        [
+          "نوصّل بيانات مصلحة الضرائب.",
+          "نظبط الخدمات ونسب الضريبة.",
+          "نطلّع شهر كامل، وبعدها نطابقه على دفاتر المحاسب.",
+        ],
+      ],
+      [
+        "فنادق وعيادات ومطاعم تقييمها بيتحدد بآخر كام تقييم.",
+        [
+          "نختار اللحظة اللي نطلب فيها التقييم.",
+          "نجمع التقييمات في مكان واحد.",
+          "نرد، وبعدها نوريك اللي اتغيّر.",
+        ],
+      ],
+      [
+        "شركات بتصرف على إعلانات من غير ما تعرف أنهي واحد بيجيب.",
+        [
+          "نتفق على العرض والميزانية.",
+          "نبني صفحة الهبوط ونطلق.",
+          "تقرير أسبوعي ووقف اللي مش نافع.",
+        ],
+      ],
+      [
+        "عيادات وصالونات ومكاتب خدمة بتاخد الحجز بالتليفون دلوقتي.",
+        [
+          "نرسم الخدمات ومدة كل واحدة.",
+          "ننشر صفحة الحجز.",
+          "نشغّلها جنب التليفون أسبوع، وبعدها نحوّل.",
+        ],
+      ],
+      [
+        "فرق اتقالها استخدم الـAI ولسه مغيّرتش طريقة شغلها.",
+        [
+          "نبص على الشغل ونختار ٣ مهام.",
+          "ندرّب على التلاتة دول، لايف، بملفاتهم.",
+          "متابعة على اللي اتمسك بيه.",
+        ],
+      ],
     ],
   },
 } as const satisfies Record<
@@ -351,6 +541,11 @@ export const serviceIds = [
   "fractional-technical-leadership",
   "social-media",
   "chatbot-messaging",
+  "e-invoicing",
+  "review-management",
+  "paid-ads",
+  "appointments",
+  "ai-training",
 ] as const;
 
 export type ServiceEntry = {
