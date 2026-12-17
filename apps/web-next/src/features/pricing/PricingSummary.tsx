@@ -11,9 +11,10 @@ import { localizeDigits } from "@/i18n/format";
 import { useI18n } from "@/i18n/use-i18n";
 import type { PlanContent } from "@/lib/plans-content";
 
+import { PricingAddons } from "./PricingAddons";
 import { CurrencySwitcher } from "./CurrencySwitcher";
 import { PlanPrice } from "./PlanPrice";
-import { deliveryDays, planIds, type PlanId } from "./prices";
+import { planIds, type PlanId } from "./prices";
 
 /**
  * The home page only summarises the plans, and the price sits on the back of each card:
@@ -21,7 +22,7 @@ import { deliveryDays, planIds, type PlanId } from "./prices";
  * it cost and what am I committing to". The card flips on hover with a pointer, on tap with
  * a finger, and while it holds keyboard focus, so the price is never unreachable.
  */
-export function PricingSummary({ planContent }: { planContent?: PlanContent | undefined }) {
+export function PricingSummary({ planContent }: { planContent: PlanContent | null }) {
   const { locale, dir, t } = useI18n();
   const { pricing: copy, pages } = t.studio;
   const Arrow = dir === "rtl" ? ArrowLeft : ArrowRight;
@@ -41,15 +42,15 @@ export function PricingSummary({ planContent }: { planContent?: PlanContent | un
           aside={<CurrencySwitcher label={copy.currencyLabel} tone="dark" />}
         />
 
-        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {planContent === null ? (
+          <p role="status" className="mt-6 text-sm text-primary-foreground/80">{copy.unavailable}</p>
+        ) : <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {planIds.map((id) => {
             const plan = copy.plans[id];
-            const days = deliveryDays[id];
             const flipped = openPlan === id;
-            // A published record takes the plan's place; anything not published keeps the copy here.
-            const record = planContent?.copy[id];
-            const title = record?.title ?? plan.title;
-            const body = record?.body ?? plan.body;
+            const record = planContent.copy[id];
+            const title = record.title;
+            const body = plan.body;
             return (
               <li key={id} className="flip-card">
                 <div
@@ -78,20 +79,13 @@ export function PricingSummary({ planContent }: { planContent?: PlanContent | un
                     <p className="mt-2 min-h-[3.25rem] text-sm leading-relaxed text-primary-foreground/70">
                       {body}
                     </p>
-                    {record?.delivery ? (
-                      <p className="mt-4 text-sm text-primary-foreground/70">
-                        {copy.delivery}:{" "}
-                        <bdi className="font-medium text-primary-foreground">{record.delivery}</bdi>
-                      </p>
-                    ) : days ? (
-                      <p className="mt-4 text-sm text-primary-foreground/70">
-                        {copy.delivery}:{" "}
-                        <bdi className="font-medium text-primary-foreground">
-                          {localizeDigits(days.join("–"), locale)}
-                        </bdi>{" "}
-                        {copy.days}
-                      </p>
-                    ) : null}
+                    <p className="mt-4 text-sm text-primary-foreground/70">
+                      {copy.delivery}:{" "}
+                      <bdi className="font-medium text-primary-foreground">
+                        {localizeDigits(String(record.deliveryDays), locale)}
+                      </bdi>{" "}
+                      {copy.days}
+                    </p>
                     <div className="mt-auto flex items-center justify-between gap-2 pt-6">
                       <button
                         type="button"
@@ -102,6 +96,7 @@ export function PricingSummary({ planContent }: { planContent?: PlanContent | un
                       </button>
                       <Link
                         href={`/${locale}/pricing/${id}`}
+                        prefetch={false}
                         aria-label={`${copy.details}: ${title}`}
                         className="inline-flex items-center gap-2 text-sm font-medium text-primary-foreground/70 transition-colors hover:text-primary-foreground"
                       >
@@ -119,7 +114,7 @@ export function PricingSummary({ planContent }: { planContent?: PlanContent | un
                         plan={id}
                         locale={locale}
                         quotedLabel={copy.quotedPerMarket}
-                        prices={planContent?.prices}
+                        prices={planContent.prices}
                       />
                     </p>
                     <p className="mt-3 text-xs leading-relaxed text-primary-foreground/70">
@@ -135,6 +130,7 @@ export function PricingSummary({ planContent }: { planContent?: PlanContent | un
                       </button>
                       <Link
                         href={`/${locale}/pricing/${id}`}
+                        prefetch={false}
                         className="inline-flex items-center gap-2 text-sm font-medium text-primary-foreground/70 transition-colors hover:text-primary-foreground"
                       >
                         {copy.details}
@@ -146,7 +142,8 @@ export function PricingSummary({ planContent }: { planContent?: PlanContent | un
               </li>
             );
           })}
-        </ul>
+        </ul>}
+        {planContent?.addons.length ? <PricingAddons addons={planContent.addons} /> : null}
       </div>
     </Band>
   );

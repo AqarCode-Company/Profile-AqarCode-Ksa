@@ -29,3 +29,15 @@ bun test --cwd apps/web-next
 Vercel project `ms-real-estate`, Root Directory `apps/web-next`. `vercel.json` in this
 directory holds the build-skip command and the cache headers, because Vercel reads it from the
 Root Directory rather than from the repository root.
+
+### Website pricing
+
+AqarCode CRM owns the public catalogue. The website reads its versioned public endpoint on each page request. If that endpoint is unavailable or returns an incompatible snapshot, the website does not fall back to old numbers or publish a structured-data offer. EGP is the only market with a number. The Services page is not part of this feed.
+
+For a staged rollout, set `CRM_WEBSITE_PRICING_URL` to the staging CRM's public catalogue endpoint. Deploy and check the CRM endpoint before switching the public site's reader. From this directory, verify both home pages and all eight plan detail pages, including visible prices and JSON-LD:
+
+```sh
+bun run test:pricing-live '<CRM public pricing endpoint URL>' '<public site origin>'
+```
+
+Run this against preview/staging before switching production, and again against production after the release. The script is read-only.

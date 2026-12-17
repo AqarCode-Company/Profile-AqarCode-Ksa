@@ -25,7 +25,7 @@ export function HomePage({
   projects: readonly Project[] | null;
   locale: Locale;
   stack: TechStackModel | null;
-  planContent: PlanContent;
+  planContent: PlanContent | null;
 }) {
   // The hero figures follow the catalogue: no published rows means no number to show.
   const covered = new Set((projects ?? []).map((project) => project.category));

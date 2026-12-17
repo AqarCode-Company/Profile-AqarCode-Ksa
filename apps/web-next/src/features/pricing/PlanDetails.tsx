@@ -9,24 +9,20 @@ import type { PlanContent } from "@/lib/plans-content";
 
 import { CurrencySwitcher } from "./CurrencySwitcher";
 import { PlanPrice } from "./PlanPrice";
-import { deliveryDays, type PlanId } from "./prices";
+import type { PlanId } from "./prices";
 
 export function PlanDetails({
   plan,
   planContent,
 }: {
   plan: PlanId;
-  planContent?: PlanContent | undefined;
+  planContent: PlanContent | null;
 }) {
   const { locale, dir, t } = useI18n();
   const { pricing: copy } = t.studio;
   const detail = copy.plans[plan];
-  const days = deliveryDays[plan];
-  // A published record takes the plan's place; anything not published keeps the copy here.
   const record = planContent?.copy[plan];
   const title = record?.title ?? detail.title;
-  const body = record?.body ?? detail.body;
-  const includes = record?.includes.length ? record.includes : detail.includes;
   const Back = dir === "rtl" ? ArrowRight : ArrowLeft;
   const Forward = dir === "rtl" ? ArrowLeft : ArrowRight;
 
@@ -46,13 +42,14 @@ export function PlanDetails({
             {copy.eyebrow}
           </p>
           <h1 className="mt-3 text-balance text-[2.65rem] leading-[1.05] sm:text-6xl">{title}</h1>
-          <p className="mt-4 max-w-prose leading-relaxed text-muted-foreground">{body}</p>
+          <p className="mt-4 max-w-prose leading-relaxed text-muted-foreground">{detail.body}</p>
 
+          {record && <>
           <h2 className="mt-10 text-2xl">{copy.includes}</h2>
           <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-            {includes.map((item) => (
+            {record.includes.map((item, index) => (
               <li
-                key={item}
+                key={index}
                 className="flex items-start gap-3 rounded-2xl bg-card p-4 text-sm leading-relaxed edge-card"
               >
                 <Check className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
@@ -60,30 +57,24 @@ export function PlanDetails({
               </li>
             ))}
           </ul>
+          </>}
         </header>
 
         <aside className="rounded-3xl bg-card p-6 edge-card sm:p-8 lg:sticky lg:top-28">
           <p className="text-[0.72rem] tracking-[0.22em] uppercase text-muted-foreground rtl:tracking-normal rtl:normal-case">
             {copy.eyebrow}
           </p>
-          <p className="mt-3 font-medium">
-            <PlanPrice
-              plan={plan}
-              locale={locale}
-              quotedLabel={copy.quotedPerMarket}
-              prices={planContent?.prices}
-            />
-          </p>
-          <CurrencySwitcher label={copy.currencyLabel} className="mt-5" />
-          {record?.delivery ? (
-            <p className="mt-5 text-sm text-muted-foreground">
-              {copy.delivery}: <bdi>{record.delivery}</bdi>
-            </p>
-          ) : days ? (
-            <p className="mt-5 text-sm text-muted-foreground">
-              {copy.delivery}: <bdi>{localizeDigits(days.join("–"), locale)}</bdi> {copy.days}
-            </p>
-          ) : null}
+          {planContent && record ? (
+            <>
+              <p className="mt-3 font-medium">
+                <PlanPrice plan={plan} locale={locale} quotedLabel={copy.quotedPerMarket} prices={planContent.prices} />
+              </p>
+              <CurrencySwitcher label={copy.currencyLabel} className="mt-5" />
+              <p className="mt-5 text-sm text-muted-foreground">
+                {copy.delivery}: <bdi>{localizeDigits(String(record.deliveryDays), locale)}</bdi> {copy.days}
+              </p>
+            </>
+          ) : <p role="status" className="mt-3 text-sm text-muted-foreground">{copy.unavailable}</p>}
           <Link
             href={`/${locale}/contact`}
             className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-transform duration-300 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -98,7 +89,7 @@ export function PlanDetails({
       </div>
 
       <div className="mt-10 max-w-3xl space-y-3 border-t border-[var(--edge-line)] pt-6 text-xs leading-relaxed text-muted-foreground">
-        {Object.keys(deliveryDays).length ? <p>{copy.timelineNote}</p> : null}
+        {record && <p>{copy.timelineNote}</p>}
         <p>{copy.currencyNote}</p>
       </div>
     </article>
