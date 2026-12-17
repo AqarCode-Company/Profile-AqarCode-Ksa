@@ -28,7 +28,14 @@ export function ServiceList({
               {localizeDigits(String(index + 1).padStart(2, "0"), locale)}
             </bdi>
             <div className="min-w-0 flex-1">
-              <h2 className="text-balance text-2xl leading-tight sm:text-3xl">{service.title}</h2>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <h2 className="text-balance text-2xl leading-tight sm:text-3xl">{service.title}</h2>
+                {service.badge ? (
+                  <span className="rounded-full border border-accent/40 px-3 py-1 text-xs font-medium text-accent">
+                    {service.badge}
+                  </span>
+                ) : null}
+              </div>
               <p className="mt-3 max-w-3xl leading-relaxed text-muted-foreground">
                 {service.description}
               </p>

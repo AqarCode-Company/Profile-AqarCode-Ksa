@@ -60,7 +60,6 @@ export default async function PlanPage({ params }: PlanPageProps) {
           description: planContent.copy[plan]?.body ?? detail.body,
           price: planContent.prices[defaultCurrency][plan],
           currency: defaultCurrency,
-          from: plan === "custom",
         })}
       />
       <PlanDetails plan={plan} planContent={planContent} />

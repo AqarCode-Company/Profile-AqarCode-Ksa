@@ -70,7 +70,7 @@ export function PlanDetails({
             <PlanPrice
               plan={plan}
               locale={locale}
-              fromLabel={copy.from}
+              quotedLabel={copy.quotedPerMarket}
               prices={planContent?.prices}
             />
           </p>

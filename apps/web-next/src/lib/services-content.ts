@@ -53,6 +53,8 @@ export function toServiceEntry(row: ServiceRow, locale: Locale): ServiceEntry | 
     audience: arabic ? clean(row.audienceAr) : clean(row.audienceEn),
     process: listOf(arabic ? row.processAr : row.processEn),
     deliverables: listOf(arabic ? row.deliverablesAr : row.deliverablesEn),
+    // A published record cannot claim a service is ready; the label lives with the code copy.
+    badge: null,
   };
 }
 

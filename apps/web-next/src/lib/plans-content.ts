@@ -39,7 +39,7 @@ export type PlanRow = {
 };
 
 /** Prices per market, in the same shape as the table in code. */
-export type PlanPriceTable = Readonly<Record<Currency, Readonly<Record<PlanId, number>>>>;
+export type PlanPriceTable = Readonly<Record<Currency, Readonly<Record<PlanId, number | null>>>>;
 
 /** One plan as the page shows it, in the reader's language. */
 export type PlanCopy = {
@@ -70,7 +70,7 @@ const listOf = (value: string): string[] =>
  * by the routes, so an unknown row has nowhere to render.
  */
 export function priceTableFrom(rows: readonly PlanRow[]): PlanPriceTable {
-  const table: Record<Currency, Record<PlanId, number>> = {
+  const table: Record<Currency, Record<PlanId, number | null>> = {
     EGP: { ...planPrices.EGP },
     SAR: { ...planPrices.SAR },
     USD: { ...planPrices.USD },

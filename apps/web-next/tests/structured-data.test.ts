@@ -117,44 +117,35 @@ describe("structured data completeness", () => {
 });
 
 describe("pricing structured data", () => {
-  test("a fixed-price plan carries its price in the currency the page shows", () => {
+  test("a priced tier carries its price in the currency the page shows", () => {
     const node = serviceJsonLd("en", {
-      id: "mid",
-      name: "Mid",
-      description: "The plan most projects start on.",
-      price: 20000,
+      id: "dashboard",
+      name: "Site with admin dashboard",
+      description: "The tier most projects start on.",
+      price: 34000,
       currency: "EGP",
-      from: false,
     });
 
     assertComplete(node);
     expect(node["@type"]).toBe("Service");
-    expect(node["url"]).toBe("https://aqarcode.vercel.app/en/pricing/mid");
+    expect(node["url"]).toBe("https://aqarcode.vercel.app/en/pricing/dashboard");
     expect(node["provider"]).toEqual({ "@id": "https://aqarcode.vercel.app/#organization" });
     const offers = node["offers"] as Record<string, unknown>;
-    expect(offers["price"]).toBe(20000);
+    expect(offers["price"]).toBe(34000);
     expect(offers["priceCurrency"]).toBe("EGP");
-    expect("priceSpecification" in offers).toBe(false);
   });
 
-  test("a plan priced from a minimum carries a minimum, not a fixed price", () => {
+  test("a market with no figure carries no offer rather than a zero", () => {
     const node = serviceJsonLd("ar", {
-      id: "custom",
-      name: "خطة مخصصة",
+      id: "store",
+      name: "متجر بحسابات ودفع",
       description: "للمشاريع الكبيرة.",
-      price: 75000,
+      price: null,
       currency: "EGP",
-      from: true,
     });
 
     assertComplete(node);
-    const offers = node["offers"] as Record<string, unknown>;
-    expect("price" in offers).toBe(false);
-    expect(offers["priceSpecification"]).toEqual({
-      "@type": "PriceSpecification",
-      minPrice: 75000,
-      priceCurrency: "EGP",
-    });
+    expect("offers" in node).toBe(false);
   });
 
   test("every plan the site renders gets the same shape", async () => {
@@ -166,7 +157,6 @@ describe("pricing structured data", () => {
         description: "plan",
         price: planPrices[defaultCurrency][plan],
         currency: defaultCurrency,
-        from: plan === "custom",
       });
       assertComplete(node);
     }

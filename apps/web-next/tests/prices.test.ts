@@ -1,40 +1,35 @@
 import { describe, expect, test } from "bun:test";
 
-import { currencies, planIds, planPrices, priceIn } from "../src/features/pricing/prices";
+import { currencies, deliveryDays, planIds, planPrices, priceIn } from "../src/features/pricing/prices";
 
 describe("pricing currencies", () => {
   test("offers the three currencies in a fixed order", () => {
     expect([...currencies]).toEqual(["EGP", "SAR", "USD"]);
   });
 
-  test("pins the approved price table in every market", () => {
-    expect({
-      starter: currencies.map((currency) => priceIn("starter", currency)),
-      mid: currencies.map((currency) => priceIn("mid", currency)),
-      expanded: currencies.map((currency) => priceIn("expanded", currency)),
-      custom: currencies.map((currency) => priceIn("custom", currency)),
-    }).toEqual({
-      starter: [10000, 3500, 500],
-      mid: [20000, 7500, 1000],
-      expanded: [40000, 15000, 2000],
-      custom: [75000, 25000, 3500],
-    });
+  test("pins the Egyptian table to the kit's prices", () => {
+    expect(planIds.map((plan) => priceIn(plan, "EGP"))).toEqual([8500, 12900, 34000, 72000]);
   });
 
-  test("sets each price per market instead of converting", () => {
-    for (const currency of currencies) {
-      expect(priceIn("starter", currency)).toBe(planPrices[currency].starter);
+  test("leaves the Saudi and dollar markets unpriced until they are set", () => {
+    for (const currency of ["SAR", "USD"] as const) {
+      for (const plan of planIds) {
+        expect(priceIn(plan, currency)).toBeNull();
+      }
     }
-    // A converted figure would keep the ratios of the Egyptian table; these do not.
-    const ratio = priceIn("custom", "EGP") / priceIn("starter", "EGP");
-    expect(priceIn("custom", "USD") / priceIn("starter", "USD")).not.toBeCloseTo(ratio, 2);
   });
 
-  test("keeps every plan cheaper in turn and above the previous one in its own currency", () => {
+  test("never quotes a price in a market that has none", () => {
     for (const currency of currencies) {
-      const amounts = planIds.map((plan) => priceIn(plan, currency));
-      const sorted = [...amounts].sort((a, b) => a - b);
-      expect(amounts).toEqual(sorted);
+      for (const plan of planIds) {
+        expect(priceIn(plan, currency)).toBe(planPrices[currency][plan]);
+      }
     }
+  });
+
+  test("keeps the tiers in ascending order and each timeline from the kit", () => {
+    const amounts = planIds.map((plan) => priceIn(plan, "EGP") ?? 0);
+    expect(amounts).toEqual([...amounts].sort((a, b) => a - b));
+    expect(planIds.map((plan) => deliveryDays[plan][0])).toEqual([10, 14, 28, 45]);
   });
 });

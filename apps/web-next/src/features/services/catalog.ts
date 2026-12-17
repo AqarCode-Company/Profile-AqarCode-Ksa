@@ -88,6 +88,7 @@ const localized = {
           "Handover to a person when the bot cannot answer",
           "A record of every conversation",
         ],
+        "Coming soon",
       ],
     ],
     answers: [
@@ -248,6 +249,7 @@ const localized = {
           "تحويل لإنسان لما البوت ميعرفش يرد",
           "سجل لكل محادثة",
         ],
+        "قريبًا",
       ],
     ],
     answers: [
@@ -334,7 +336,7 @@ const localized = {
     process: string;
     details: string;
     cta: string;
-    rows: readonly (readonly [string, string, readonly string[]])[];
+    rows: readonly (readonly [string, string, readonly string[], string?])[];
     answers: readonly (readonly [string, readonly string[]])[];
   }
 >;
@@ -358,12 +360,14 @@ export type ServiceEntry = {
   readonly audience: string;
   readonly process: readonly string[];
   readonly deliverables: readonly string[];
+  /** A short label beside the title when the service is not ready to deliver yet. */
+  readonly badge: string | null;
 };
 
 /** One complete localized entry, shared by the server-rendered page and its JSON-LD. */
 export function getServiceEntries(locale: Locale): readonly ServiceEntry[] {
   const copy = localized[locale];
-  return copy.rows.map(([title, description, deliverables], index) => {
+  return copy.rows.map(([title, description, deliverables, badge], index) => {
     const [audience, process] = copy.answers[index] ?? ["", []];
     return {
       id: serviceIds[index] ?? "service-" + String(index + 1),
@@ -372,6 +376,7 @@ export function getServiceEntries(locale: Locale): readonly ServiceEntry[] {
       audience,
       process,
       deliverables,
+      badge: badge ?? null,
     };
   });
 }

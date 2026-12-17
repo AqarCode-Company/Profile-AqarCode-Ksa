@@ -9,9 +9,23 @@ import type { NextConfig } from "next";
  */
 const standalone = process.env["NEXT_OUTPUT_STANDALONE"] === "1";
 
+/**
+ * The site sells the delivery kit's four tiers, so the plan routes are design, start,
+ * dashboard and store. The four old plan routes stay reachable: they point at the pricing
+ * section rather than at a tier that would be a different product.
+ */
+const legacyPlanRedirects = ["starter", "mid", "expanded", "custom"].map((plan) => ({
+  source: "/:locale(en|ar)/pricing/" + plan,
+  destination: "/:locale#pricing",
+  permanent: true,
+}));
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  async redirects() {
+    return legacyPlanRedirects;
+  },
   ...(standalone
     ? {
         output: "standalone" as const,

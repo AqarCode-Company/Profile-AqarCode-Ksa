@@ -1,70 +1,69 @@
 import { kitTiers, type KitTier } from "./kit-tiers";
 
-export const planIds = ["starter", "mid", "expanded", "custom"] as const;
+/**
+ * The four tiers the studio sells, named as the delivery kit names them. The site has one
+ * price list and it is the kit's: tiers/<slug>/tier.json generates kit.export.json, which
+ * generates kit-tiers.ts, which this module reads. Nothing here restates a number.
+ */
+export const planIds = ["design", "start", "dashboard", "store"] as const;
 export type PlanId = (typeof planIds)[number];
+
+/** The kit tier each plan is sold at. */
+export const planKitTier: Readonly<Record<PlanId, string>> = {
+  design: "t0-design",
+  start: "t1-start",
+  dashboard: "t2-dashboard",
+  store: "t3-store",
+};
 
 export const currencies = ["EGP", "SAR", "USD"] as const;
 export type Currency = (typeof currencies)[number];
 
 export const defaultCurrency: Currency = "EGP";
 
-/** The kit tier a site plan is sold at, where the kit tier covers the same scope. */
-export const planKitTier: Partial<Record<PlanId, string>> = {
-  starter: "t1-start",
-};
-
-/** One kit tier by slug. Throws in development if the slug is not in the generated file. */
+/** One kit tier by slug. Throws when the generated file does not carry it. */
 export function kitTier(slug: string): KitTier {
   const tier = kitTiers.find((entry) => entry.slug === slug);
   if (!tier) throw new Error(`Unknown kit tier: ${slug}`);
   return tier;
 }
 
-/** The kit's Egyptian price for a plan, or null when the plan is not sold at a kit tier. */
-export function kitPriceEgp(plan: PlanId): number | null {
-  const slug = planKitTier[plan];
-  return slug ? kitTier(slug).price : null;
+/** The kit's price for a plan, in the currency the kit prices in. */
+export function planPrice(plan: PlanId): number {
+  return kitTier(planKitTier[plan]).price;
 }
 
 /**
- * The price table, set per market rather than converted between currencies: the Egyptian
- * figure is what the studio charges in Egypt, the Saudi figure what it charges in Saudi
- * Arabia, and the dollar figure what it charges everywhere else.
- *
- * The Egyptian figure of a plan sold at a kit tier is read from the website delivery kit
- * (see kit-tiers.ts, generated from kit.export.json), so the site cannot quote a number the
- * kit does not hold. The kit carries Egyptian prices only, so the Saudi and dollar figures
- * are still kept here and still need setting per market.
+ * Prices per market. The kit prices in Egyptian pounds and nothing else, so the Egyptian
+ * figure is the kit's and the other two are null: a market without a figure shows "quoted per
+ * market at the proposal stage" instead of a number. A published plan row in the dashboard can
+ * still fill either of them, and then that figure is what the page shows.
  */
-export const planPrices: Readonly<Record<Currency, Readonly<Record<PlanId, number>>>> = {
+export const planPrices: Readonly<Record<Currency, Readonly<Record<PlanId, number | null>>>> = {
   EGP: {
-    starter: kitPriceEgp("starter") ?? 10000,
-    mid: 20000,
-    expanded: 40000,
-    custom: 75000,
+    design: planPrice("design"),
+    start: planPrice("start"),
+    dashboard: planPrice("dashboard"),
+    store: planPrice("store"),
   },
-  SAR: { starter: 3500, mid: 7500, expanded: 15000, custom: 25000 },
-  USD: { starter: 500, mid: 1000, expanded: 2000, custom: 3500 },
+  SAR: { design: null, start: null, dashboard: null, store: null },
+  USD: { design: null, start: null, dashboard: null, store: null },
 };
 
-/** What a plan costs in one currency. */
-export function priceIn(plan: PlanId, currency: Currency): number {
+/** What a plan costs in one currency, or null when that market has no figure yet. */
+export function priceIn(plan: PlanId, currency: Currency): number | null {
   return planPrices[currency][plan];
 }
 
-/**
- * How long each plan takes, in business days, counted from the moment scope, content and
- * access are confirmed. A plan sold at a kit tier takes the kit's timeline; the custom plan
- * is a single "from" figure because its first release is agreed per project.
- */
-export const deliveryDays: Readonly<Record<PlanId, readonly [number, number?]>> = {
-  starter: [kitTier("t1-start").timelineDays],
-  mid: [8, 12],
-  expanded: [15, 20],
-  custom: [25],
+/** How long each plan takes, in business days, from the kit's timeline. */
+export const deliveryDays: Readonly<Record<PlanId, readonly [number]>> = {
+  design: [kitTier("t0-design").timelineDays],
+  start: [kitTier("t1-start").timelineDays],
+  dashboard: [kitTier("t2-dashboard").timelineDays],
+  store: [kitTier("t3-store").timelineDays],
 };
 
-/** Whether a value is one of the four plans the site has routes for. */
+/** Whether a value is one of the four tiers the site has routes for. */
 export function isPlanId(value: string): value is PlanId {
   return (planIds as readonly string[]).includes(value);
 }

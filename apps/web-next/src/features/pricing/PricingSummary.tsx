@@ -118,7 +118,7 @@ export function PricingSummary({ planContent }: { planContent?: PlanContent | un
                       <PlanPrice
                         plan={id}
                         locale={locale}
-                        fromLabel={copy.from}
+                        quotedLabel={copy.quotedPerMarket}
                         prices={planContent?.prices}
                       />
                     </p>

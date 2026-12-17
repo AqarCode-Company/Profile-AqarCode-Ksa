@@ -110,9 +110,8 @@ export function serviceJsonLd(
     readonly id: string;
     readonly name: string;
     readonly description: string;
-    readonly price: number;
+    readonly price: number | null;
     readonly currency: string;
-    readonly from: boolean;
   },
 ): JsonLdNode {
   const url = routeUrl(locale, `/pricing/${plan.id}`);
@@ -127,21 +126,18 @@ export function serviceJsonLd(
     inLanguage: intlLocales[locale],
     provider: { "@id": `${siteConfig.url}/#organization` },
     areaServed: ["EG", "SA"],
-    offers: {
-      "@type": "Offer",
-      url,
-      priceCurrency: plan.currency,
-      availability: "https://schema.org/InStock",
-      ...(plan.from
-        ? {
-            priceSpecification: {
-              "@type": "PriceSpecification",
-              minPrice: plan.price,
-              priceCurrency: plan.currency,
-            },
-          }
-        : { price: plan.price }),
-    },
+    // A market with no figure yet carries no offer at all rather than a zero.
+    ...(plan.price === null
+      ? {}
+      : {
+          offers: {
+            "@type": "Offer",
+            url,
+            priceCurrency: plan.currency,
+            availability: "https://schema.org/InStock",
+            price: plan.price,
+          },
+        }),
   };
 }
 

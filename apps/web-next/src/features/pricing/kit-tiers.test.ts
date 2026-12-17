@@ -1,17 +1,29 @@
 import { describe, expect, it } from "bun:test";
 import kit from "./kit.export.json";
 import { kitChecksum, kitTiers } from "./kit-tiers";
-import { deliveryDays, planKitTier, planPrices } from "./prices";
+import { deliveryDays, planIds, planKitTier, planPrices } from "./prices";
+
+/** The generated module is `as const`, so widen it before comparing figures. */
+type Row = {
+  slug: string;
+  price: number;
+  currency: string;
+  timelineDays: number;
+  pagesMin: number;
+  pagesMax: number;
+};
+
+const rows: readonly Row[] = kitTiers;
 
 describe("kit pricing", () => {
   it("is generated from the kit export in this folder", () => {
     expect(kitChecksum).toBe(kit.checksum);
-    expect(kitTiers).toHaveLength(kit.tiers.length);
+    expect(rows).toHaveLength(kit.tiers.length);
   });
 
   it("carries every kit tier's figures unchanged", () => {
     for (const tier of kit.tiers) {
-      const row = kitTiers.find((entry) => entry.slug === tier.slug);
+      const row = rows.find((entry) => entry.slug === tier.slug);
       expect(row).toBeDefined();
       expect(row?.price).toBe(tier.price);
       expect(row?.currency).toBe(tier.currency);
@@ -21,13 +33,20 @@ describe("kit pricing", () => {
     }
   });
 
-  it("quotes the kit's Egyptian price and timeline for every plan sold at a kit tier", () => {
-    for (const [plan, slug] of Object.entries(planKitTier)) {
-      const tier = kit.tiers.find((entry) => entry.slug === slug);
+  it("quotes the kit's price and timeline for every plan", () => {
+    for (const plan of planIds) {
+      const tier = kit.tiers.find((entry) => entry.slug === planKitTier[plan]);
       expect(tier).toBeDefined();
-      const id = plan as keyof typeof planPrices.EGP;
-      expect(planPrices.EGP[id]).toBe(tier?.price as number);
-      expect(deliveryDays[id][0]).toBe(tier?.timeline_days as number);
+      if (!tier) return;
+      expect(planPrices.EGP[plan]).toBe(tier.price);
+      expect(deliveryDays[plan][0]).toBe(tier.timeline_days);
+    }
+  });
+
+  it("leaves a market without a kit figure unpriced rather than guessing", () => {
+    for (const plan of planIds) {
+      expect(planPrices.SAR[plan]).toBeNull();
+      expect(planPrices.USD[plan]).toBeNull();
     }
   });
 });
