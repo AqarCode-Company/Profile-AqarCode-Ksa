@@ -5,6 +5,12 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      # The Node types have to match engines.node. A major @types bump types APIs the
+      # runtime does not have, so the majors are ignored; minor and patch updates still
+      # arrive in the grouped pull request.
+      - dependency-name: "@types/*"
+        update-types: ["version-update:semver-major"]
     groups:
       minor-and-patch:
         patterns: ["*"]
