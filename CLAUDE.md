@@ -6,13 +6,13 @@ Read this before touching anything. It is the short version; `docs/README.md` is
 
 ## The shape
 
-| Workspace | Owns | Must not own |
-| --- | --- | --- |
-| `apps/web-next` | Public pages, i18n, temporary direct-Prisma public routes | Dashboard screens, shared DTOs |
-| `apps/admin` | Dashboard screens, the server-side API client, the bearer session | Site pages, Prisma models |
-| `apps/api` | Controllers, use cases, Prisma schema, migrations, seeds | UI, dashboard code |
-| `packages/contracts` | Types two or more apps exchange, built to `dist` | Business logic, Prisma models |
-| `packages/config`, `packages/tokens` | Shared Prettier config, design tokens | Runtime modules |
+| Workspace                            | Owns                                                              | Must not own                   |
+| ------------------------------------ | ----------------------------------------------------------------- | ------------------------------ |
+| `apps/web-next`                      | Public pages, i18n, temporary direct-Prisma public routes         | Dashboard screens, shared DTOs |
+| `apps/admin`                         | Dashboard screens, the server-side API client, the bearer session | Site pages, Prisma models      |
+| `apps/api`                           | Controllers, use cases, Prisma schema, migrations, seeds          | UI, dashboard code             |
+| `packages/contracts`                 | Types two or more apps exchange, built to `dist`                  | Business logic, Prisma models  |
+| `packages/config`, `packages/tokens` | Shared Prettier config, design tokens                             | Runtime modules                |
 
 Apps may depend on packages. Packages never depend on apps. Apps never import each other's source: `apps/admin` talks to `apps/api` over HTTP and shares types through `packages/contracts`.
 

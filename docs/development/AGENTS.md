@@ -10,14 +10,14 @@ This page is for automated contributors - Claude Code, other coding agents, and 
 
 ## Skills
 
-| Skill | Use it for |
-| --- | --- |
-| `api-resource` | A controller, use case, Prisma access from the API, or the error contract |
-| `admin-screen` | A dashboard screen, server action, or API client call |
-| `public-page` | A public page, section, bilingual copy, metadata |
-| `prisma-migration` | Schema changes, migrations, seeds |
-| `a11y-qa` | Accessibility and responsive checks across viewport, input and locale |
-| `release-verify` | Proving a deployment serves the code you think it does; the #76 cutover |
+| Skill              | Use it for                                                                |
+| ------------------ | ------------------------------------------------------------------------- |
+| `api-resource`     | A controller, use case, Prisma access from the API, or the error contract |
+| `admin-screen`     | A dashboard screen, server action, or API client call                     |
+| `public-page`      | A public page, section, bilingual copy, metadata                          |
+| `prisma-migration` | Schema changes, migrations, seeds                                         |
+| `a11y-qa`          | Accessibility and responsive checks across viewport, input and locale     |
+| `release-verify`   | Proving a deployment serves the code you think it does; the #76 cutover   |
 
 Each skill states its order of work, its verification commands, and the pitfalls that have already cost time here. Read the one that matches the change before writing code, not after.
 
