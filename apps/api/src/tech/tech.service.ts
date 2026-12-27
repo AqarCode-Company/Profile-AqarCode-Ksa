@@ -25,7 +25,9 @@ export class TechService {
       description: resolved === "ar" ? group.descriptionAr : group.descriptionEn,
       items: group.items.map((item) => ({
         id: item.id,
-        name: item.name,
+        // The Arabic name wins when it is set, which is the rule the site's own read applies.
+        name:
+          resolved === "ar" && item.nameAr && item.nameAr.trim() ? item.nameAr.trim() : item.name,
         iconKey: item.iconKey,
         isOther: item.isOther,
       })),

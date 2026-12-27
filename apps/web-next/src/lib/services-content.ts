@@ -3,6 +3,7 @@ import { cache } from "react";
 import { getServiceEntries, type ServiceEntry } from "@/features/services/catalog";
 import type { Locale } from "@/i18n/locales";
 
+import { contentSource, fetchContentJson } from "./content-source";
 import { prisma } from "./prisma";
 import { getContentPreview } from "./content-preview";
 
@@ -63,6 +64,18 @@ export function toServiceEntry(row: ServiceRow, locale: Locale): ServiceEntry | 
  * a database outage means: the page does not change because a table is unreachable.
  */
 export const publishedServiceRows = cache(async (): Promise<readonly ServiceRow[]> => {
+  if (contentSource() === "api") {
+    try {
+      // The API returns the published rows of the same table, so the row shape is unchanged
+      // and the merge below does not need to know which path answered.
+      const body = await fetchContentJson<{ services: readonly ServiceRow[] }>("/services");
+      return body.services;
+    } catch {
+      // An unreachable API is the same as no records: the page shows its code copy.
+      return [];
+    }
+  }
+
   try {
     return await prisma.serviceCopy.findMany({
       where: { status: "PUBLISHED" },

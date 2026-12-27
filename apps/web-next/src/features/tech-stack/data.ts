@@ -1,5 +1,6 @@
 import type { Locale } from "@/i18n/locales";
 
+import { cleanText, contentSource, fetchContentJson } from "@/lib/content-source";
 import { prisma } from "@/lib/prisma";
 
 import {
@@ -121,6 +122,52 @@ async function fromDashboard(locale: Locale): Promise<TechStackModel | null> {
   return { groups: model, source: "dashboard" };
 }
 
+/** One group as `GET /tech-stack` returns it: already resolved to a single locale. */
+type ApiTechGroup = {
+  readonly id: string;
+  readonly title: string;
+  readonly description: string;
+  readonly items: readonly {
+    readonly id: string;
+    readonly name: string;
+    readonly iconKey: string | null;
+    readonly isOther: boolean;
+  }[];
+};
+
+/**
+ * The API's groups, in the shape the section renders. It applies the same rules the direct
+ * read applies: blank titles and blank names are dropped rather than rendered, and a group
+ * with no title is skipped.
+ */
+export function techStackFromApi(body: { groups: readonly ApiTechGroup[] }): TechStackModel | null {
+  const groups: TechGroupModel[] = body.groups
+    .map((group) => ({
+      id: group.id,
+      title: cleanText(group.title) ?? "",
+      detail: cleanText(group.description) ?? "",
+      tools: group.items
+        .filter((item) => !item.isOther)
+        .map((item) => cleanText(item.name))
+        .filter((name): name is string => name !== null),
+      practices: group.items
+        .filter((item) => item.isOther)
+        .map((item) => ({ name: cleanText(item.name) ?? "", iconKey: cleanText(item.iconKey) }))
+        .filter((practice) => practice.name.length > 0),
+    }))
+    .filter((group) => group.title.length > 0);
+
+  return groups.length ? { groups, source: "dashboard" } : null;
+}
+
+/** The same read through `apps/api`, when `PUBLIC_DATA_SOURCE=api`. */
+async function fromApi(locale: Locale): Promise<TechStackModel | null> {
+  const body = await fetchContentJson<{ groups: readonly ApiTechGroup[] }>(
+    `/tech-stack?locale=${locale}`,
+  );
+  return techStackFromApi(body);
+}
+
 /**
  * The dashboard's tables first, then the real union of the published projects' stacks.
  * The fallback is what makes the section safe before the migration lands.
@@ -130,10 +177,12 @@ export async function loadTechStack(
   projects: readonly { readonly stack: readonly string[] }[],
 ): Promise<TechStackModel> {
   try {
-    const fromTables = await fromDashboard(locale);
+    const fromTables =
+      contentSource() === "api" ? await fromApi(locale) : await fromDashboard(locale);
     if (fromTables) return fromTables;
   } catch {
-    // Tables are not there yet: fall through to the projects' own stacks.
+    // Tables are not there yet, or the API is not answering: fall through to the projects'
+    // own stacks, which is what the section shows before the migration lands.
   }
 
   const union: { name: string; group: GroupKey }[] = [];
