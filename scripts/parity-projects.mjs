@@ -146,7 +146,7 @@ for (const locale of locales) {
 }
 
 /** The page that renders each content route, so its text can be read as a visitor sees it. */
-const contentPages = { tech: "/{locale}" };
+const contentPages = { tech: "/{locale}", story: "/{locale}/about" };
 
 /** Tags and entities stripped: what a visitor reads, with the markup taken out. */
 async function pageText(url) {
@@ -193,6 +193,37 @@ for (const locale of locales) {
     }
   }
   console.log(`${locale}: tech-stack checked, ${groups.length} groups`);
+}
+
+for (const locale of locales) {
+  const body = await getJson(`${api}/story-chapters?locale=${locale}`);
+  const chapters = body.chapters ?? [];
+
+  if (chapters.length === 0) {
+    differences.push(`${locale}: the API answered no story chapters, so the tab would fall back`);
+  }
+  for (const chapter of chapters) {
+    for (const field of ["sector", "title", "body"]) {
+      if (!chapter[field] || !String(chapter[field]).trim()) {
+        differences.push(`${locale}: story chapter ${chapter.slug} has an empty ${field}`);
+      }
+    }
+    for (const project of chapter.projects ?? []) {
+      if (!project.nameEn || !project.nameAr) {
+        differences.push(`${locale}: story chapter ${chapter.slug} has a chip with no name`);
+      }
+    }
+  }
+
+  const text = await pageText(`${site}${contentPages.story.replace("{locale}", locale)}`);
+  for (const chapter of chapters) {
+    if (chapter.title && !text.includes(chapter.title.trim())) {
+      differences.push(
+        `${locale}: story chapter "${chapter.title}" is in the API and not on the page`,
+      );
+    }
+  }
+  console.log(`${locale}: story-chapters checked, ${chapters.length} chapters`);
 }
 
 if (differences.length > 0) {

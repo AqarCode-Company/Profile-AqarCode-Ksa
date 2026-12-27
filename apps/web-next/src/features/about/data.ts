@@ -1,3 +1,4 @@
+import { cleanText, contentSource, fetchContentJson } from "@/lib/content-source";
 import { prisma } from "@/lib/prisma";
 
 import { storyboardFrames, type StoryboardFrame, type StoryboardProject } from "./frames";
@@ -80,13 +81,72 @@ async function fromDashboard(): Promise<StoryboardFrame[] | null> {
   }));
 }
 
+/** One chapter as `GET /story-chapters` returns it: one locale, projects already resolved. */
+type ApiChapter = {
+  readonly id: string;
+  readonly slug: string;
+  readonly year: string | null;
+  readonly sector: string;
+  readonly title: string;
+  readonly body: string;
+  readonly projects: readonly {
+    readonly slug: string;
+    readonly nameEn: string;
+    readonly nameAr: string;
+  }[];
+  readonly stack: readonly string[];
+};
+
+/**
+ * The API answers one locale per call, and a frame carries both, so this reads English and
+ * Arabic and pairs them by slug. The API orders chapters oldest first (sortOrder ascending);
+ * the page wants the newest first, so the list is reversed. A chapter missing from the Arabic
+ * answer keeps its English words rather than rendering blank.
+ */
+export function storyboardFromApi(
+  english: readonly ApiChapter[],
+  arabic: readonly ApiChapter[],
+): StoryboardFrame[] | null {
+  if (!english.length) return null;
+  const bySlug = new Map(arabic.map((chapter) => [chapter.slug, chapter]));
+
+  return [...english].reverse().map((chapter) => {
+    const translated = bySlug.get(chapter.slug);
+    return {
+      id: chapter.slug,
+      year: chapter.year,
+      sectorEn: chapter.sector,
+      sectorAr: cleanText(translated?.sector) ?? chapter.sector,
+      titleEn: chapter.title,
+      titleAr: cleanText(translated?.title) ?? chapter.title,
+      bodyEn: chapter.body,
+      bodyAr: cleanText(translated?.body) ?? chapter.body,
+      projects: chapter.projects.map((project) => ({
+        slug: project.slug,
+        nameEn: project.nameEn,
+        nameAr: project.nameAr,
+      })),
+      stack: [...chapter.stack],
+    };
+  });
+}
+
+/** The same read through `apps/api`, when `PUBLIC_DATA_SOURCE=api`. */
+async function fromApi(): Promise<StoryboardFrame[] | null> {
+  const [english, arabic] = await Promise.all([
+    fetchContentJson<{ chapters: readonly ApiChapter[] }>("/story-chapters?locale=en"),
+    fetchContentJson<{ chapters: readonly ApiChapter[] }>("/story-chapters?locale=ar"),
+  ]);
+  return storyboardFromApi(english.chapters, arabic.chapters);
+}
+
 /** The dashboard first, then the frames the page shipped with. */
 export async function loadStoryboard(): Promise<StoryboardModel> {
   try {
-    const chapters = await fromDashboard();
+    const chapters = contentSource() === "api" ? await fromApi() : await fromDashboard();
     if (chapters?.length) return { chapters, source: "dashboard" };
   } catch {
-    // The table is not there yet: fall through to the frames file.
+    // The table is not there yet, or the API is not answering: fall through to the frames file.
   }
   return { chapters: storyboardFrames, source: "fallback" };
 }
