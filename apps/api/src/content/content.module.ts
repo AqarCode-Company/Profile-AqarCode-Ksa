@@ -13,7 +13,10 @@ import {
 import { ContentService } from "./content.service";
 import { PlansService } from "./plans.service";
 import { ContactDetailsService } from "./contact-details.service";
-import { AdminContentPreviewController } from "./content-preview.controller";
+import {
+  AdminContentPreviewController,
+  ContentPreviewSessionsController,
+} from "./content-preview.controller";
 import { ContentPreviewService } from "./content-preview.service";
 
 @Module({
@@ -26,6 +29,7 @@ import { ContentPreviewService } from "./content-preview.service";
     AdminPlansController,
     AdminContactDetailsController,
     AdminContentPreviewController,
+    ContentPreviewSessionsController,
   ],
   providers: [ContentService, PlansService, ContactDetailsService, ContentPreviewService],
 })
