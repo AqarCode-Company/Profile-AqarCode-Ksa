@@ -14,7 +14,10 @@ export default async function PlansPage() {
         title="أسعار الموقع"
         description="تعديل الأسعار والباقات المنشورة بقى في قسم المواقع داخل AqarCode CRM."
       />
-      <a className="text-sm font-semibold text-primary underline underline-offset-4" href="https://aqar-crm-pink.vercel.app/websites/pricing">
+      <a
+        className="text-sm font-semibold text-primary underline underline-offset-4"
+        href="https://aqar-crm-pink.vercel.app/websites/pricing"
+      >
         افتح أسعار الموقع في CRM
       </a>
     </div>
