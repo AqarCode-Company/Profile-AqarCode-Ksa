@@ -1,3 +1,8 @@
+/**
+ * The public project reads. `PUBLIC_DATA_SOURCE=api` sends them through `apps/api` instead of
+ * the site's own Prisma client; anything else, including unset, keeps the direct read. The
+ * returned shapes are the same either way, so the pages do not know which path answered.
+ */
 import { cache } from "react";
 
 import type { Project, ProjectComponent, RelatedProject } from "@/features/projects/types";
@@ -5,6 +10,13 @@ import type { Locale } from "@/i18n/locales";
 
 import { prisma } from "./prisma";
 import { projectExtras, publishedProjectsOrder, toPublicProject } from "./projects-api";
+import {
+  detailFromApi,
+  fetchPublishedProject,
+  fetchPublishedProjects,
+  projectFromApi,
+  projectsSource,
+} from "./projects-source";
 
 type Row = Parameters<typeof toPublicProject>[0];
 
@@ -180,6 +192,11 @@ export async function readPublishedProjects(
 }
 
 export async function listPublishedProjects(locale: Locale): Promise<readonly Project[]> {
+  if (projectsSource() === "api") {
+    const projects = await fetchPublishedProjects(locale);
+    return projects.map((project, index) => projectFromApi(project, index));
+  }
+
   const rows = await prisma.project.findMany({
     where: { status: "PUBLISHED" },
     orderBy: [...publishedProjectsOrder],
@@ -201,6 +218,11 @@ export async function readPublishedProject(locale: Locale, slug: string) {
 
 // Metadata and the page share the same lookup within a request.
 export const findPublishedProject = cache(async (locale: Locale, slug: string) => {
+  if (projectsSource() === "api") {
+    const project = await fetchPublishedProject(locale, slug);
+    return project ? detailFromApi(project) : null;
+  }
+
   const row = await prisma.project.findUnique({ where: { slug, status: "PUBLISHED" } });
   if (!row) return null;
   const publicProject = toPublicProject(row, locale);

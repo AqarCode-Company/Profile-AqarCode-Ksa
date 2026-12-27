@@ -78,3 +78,17 @@ retention and access-control work.
 
 Do not add generic repositories or move simple reads solely to reduce controller line counts. Each
 extraction should create a clear ownership or verification benefit.
+
+## The public site's data source
+
+The public site still reads its own database directly for projects and contact; #76 is the
+cutover to the API and is not finished. While both paths exist, `apps/web-next` chooses between
+them with one server-only variable:
+
+- `PUBLIC_DATA_SOURCE=prisma` (default, and what an unset variable means) keeps the direct read.
+- `PUBLIC_DATA_SOURCE=api` reads `GET /projects` and `GET /projects/:slug` from `apps/api`
+  instead, at `API_BASE_URL`.
+
+The two paths return the same shapes, so a page does not know which one answered, and the flag
+is per deployment rather than per route. `scripts/parity-projects.mjs` compares the two on the
+same database before a flip; it needs a site origin, an API origin and nothing else.
