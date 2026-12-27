@@ -28,6 +28,14 @@ Do not add files under the retired `apps/web` path or restore the removed `apps/
 - Run an app's production build when changing its build path.
 - Database changes must pass the CI scratch-migration workflow.
 
+## Dependency updates
+
+Dependabot opens the dependency pull requests. `.github/dependabot.yml` groups minor and patch updates per ecosystem, and keeps every major update on its own branch.
+
+- Minor and patch updates arrive grouped. The `Dependabot auto-merge` workflow enables auto-merge on them, so a group lands once the required checks pass.
+- A major update is never auto-merged. It waits for a person to read the release notes, write in the pull request what the major changes and what it breaks, and merge it deliberately.
+- A grouped pull request that fails a check does not auto-merge. Fix the failure, or close the group and let the next run open a fresh one.
+
 ## Bilingual content
 
 Arabic and English copy are reviewed together. Read [content ownership](docs/content/COPY-GOVERNANCE.md) before changing public wording. Services, pricing and contact details have CMS records; page-level marketing copy and FAQs remain code-owned pending the rest of the agreed CMS work. Do not invent claims or change business facts without owner review.
