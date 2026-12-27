@@ -36,6 +36,23 @@ export async function fetchContentJson<T>(path: string): Promise<T> {
   return (await response.json()) as T;
 }
 
+/** One JSON post to the API. Throws `ContentApiError` on a non-2xx answer. */
+export async function postContentJson<T>(path: string, body: unknown): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${apiBaseUrl()}${path}`, {
+      method: "POST",
+      cache: "no-store",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch (error) {
+    throw new ContentApiError(`${path} could not be reached: ${(error as Error).message}`);
+  }
+  if (!response.ok) throw new ContentApiError(`${path} answered ${response.status}`);
+  return (await response.json()) as T;
+}
+
 /** Trimmed text, or null when it is missing or blank - the rule every read here applies. */
 export function cleanText(value: string | null | undefined): string | null {
   return value && value.trim() ? value.trim() : null;

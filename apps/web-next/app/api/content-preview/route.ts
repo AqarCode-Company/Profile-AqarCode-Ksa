@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 
 import { NextRequest, NextResponse } from "next/server";
 
+import { contentSource, postContentJson } from "@/lib/content-source";
 import { CONTENT_PREVIEW_COOKIE } from "@/lib/content-preview";
 import { prisma } from "@/lib/prisma";
 
@@ -30,6 +31,37 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   const token = request.nextUrl.searchParams.get("token");
   if (!token || token.length < 32 || token.length > 128) {
     return noStore(NextResponse.redirect(new URL("/ar", request.url), 303));
+  }
+
+  if (contentSource() === "api") {
+    try {
+      // The API claims the token and mints the session; the cookie and the destination stay here.
+      const redeemed = await postContentJson<{
+        session: string;
+        contentType: string;
+        contentId: string;
+        expiresAt: string;
+      }>("/content-preview/sessions", { token });
+
+      const path = target(redeemed.contentType, redeemed.contentId);
+      const expires = new Date(redeemed.expiresAt);
+      if (!path || Number.isNaN(expires.getTime()) || expires.getTime() <= Date.now()) {
+        return noStore(NextResponse.redirect(new URL("/ar", request.url), 303));
+      }
+
+      const response = noStore(NextResponse.redirect(new URL(path, request.url), 303));
+      response.cookies.set(CONTENT_PREVIEW_COOKIE, redeemed.session, {
+        httpOnly: true,
+        secure: process.env["NODE_ENV"] === "production",
+        sameSite: "lax",
+        path: "/",
+        expires,
+        maxAge: Math.max(1, Math.floor((expires.getTime() - Date.now()) / 1000)),
+      });
+      return response;
+    } catch {
+      return noStore(NextResponse.redirect(new URL("/ar", request.url), 303));
+    }
   }
 
   const now = new Date();
