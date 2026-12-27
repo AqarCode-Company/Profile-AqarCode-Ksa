@@ -33,13 +33,16 @@ The API needs `DATABASE_URL` and `CORS_ORIGINS`. The dashboard needs `API_BASE_U
 
 ## Verification
 
-The root package provides formatting scripts only; it does not define a `check` command. Run the checks for each affected workspace:
+One command runs the repository gate:
 
-- `bun run format:check`
-- `bun run --cwd packages/contracts build`
-- `bun run --cwd apps/api typecheck` and `bun run --cwd apps/api test`
-- `bun run --cwd apps/admin typecheck` and `bun run --cwd apps/admin test`
-- `bun run --cwd apps/web-next typecheck` and `bun run --cwd apps/web-next test`
+```bash
+bun install --frozen-lockfile
+bun run check
+```
+
+`bun run check` runs formatting, builds `packages/contracts`, then typechecks and tests each app in turn, and stops at the first failure with the workspace named. CI runs the same script, so a local pass and a green pipeline mean the same checks.
+
+It does not replace an app's production build, the scratch-database migration workflow or anything that needs a deployed host.
 
 GitHub Actions also checks each app's build, security/dependency changes and Prisma migrations against a scratch database. See [testing](docs/development/testing.md).
 
