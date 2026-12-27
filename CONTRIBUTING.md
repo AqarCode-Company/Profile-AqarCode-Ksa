@@ -35,6 +35,10 @@ Dependabot opens the dependency pull requests. `.github/dependabot.yml` groups m
 - A major update is never auto-merged. It waits for a person to read the release notes, write in the pull request what the major changes and what it breaks, and merge it deliberately.
 - A grouped pull request that fails a check does not auto-merge. Fix the failure, or close the group and let the next run open a fresh one.
 
+## Review
+
+`.github/CODEOWNERS` names the reviewer for the security-sensitive paths: the admin API, the rate limiter, the Prisma migrations, the workflows and the shared packages. A change to any of those needs a code owner's review before it merges, so do not merge your own change there without one. Everything else needs a review from whoever is available, and the checks in CI are the floor for both.
+
 ## Bilingual content
 
 Arabic and English copy are reviewed together. Read [content ownership](docs/content/COPY-GOVERNANCE.md) before changing public wording. Services, pricing and contact details have CMS records; page-level marketing copy and FAQs remain code-owned pending the rest of the agreed CMS work. Do not invent claims or change business facts without owner review.

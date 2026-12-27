@@ -1,0 +1,14 @@
+# Review ownership.
+#
+# Every path falls back to the maintainer. The security-sensitive paths are listed on their
+# own so a change there always reaches a named reviewer rather than whoever looks first:
+# the admin API, the rate limiter, the Prisma migrations, the workflows themselves and the
+# shared packages that every app imports.
+
+*                                @Mostafa-SAID7
+
+/apps/api/src/admin/             @Mostafa-SAID7 @aqarcode
+/apps/api/src/rate-limit/        @Mostafa-SAID7 @aqarcode
+/apps/api/prisma/migrations/     @Mostafa-SAID7 @aqarcode
+/.github/workflows/              @Mostafa-SAID7 @aqarcode
+/packages/                       @Mostafa-SAID7 @aqarcode
