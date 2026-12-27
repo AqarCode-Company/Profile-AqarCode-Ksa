@@ -44,20 +44,22 @@ export function PlanDetails({
           <h1 className="mt-3 text-balance text-[2.65rem] leading-[1.05] sm:text-6xl">{title}</h1>
           <p className="mt-4 max-w-prose leading-relaxed text-muted-foreground">{detail.body}</p>
 
-          {record && <>
-          <h2 className="mt-10 text-2xl">{copy.includes}</h2>
-          <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-            {record.includes.map((item, index) => (
-              <li
-                key={index}
-                className="flex items-start gap-3 rounded-2xl bg-card p-4 text-sm leading-relaxed edge-card"
-              >
-                <Check className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-          </>}
+          {record && (
+            <>
+              <h2 className="mt-10 text-2xl">{copy.includes}</h2>
+              <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+                {record.includes.map((item, index) => (
+                  <li
+                    key={index}
+                    className="flex items-start gap-3 rounded-2xl bg-card p-4 text-sm leading-relaxed edge-card"
+                  >
+                    <Check className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </header>
 
         <aside className="rounded-3xl bg-card p-6 edge-card sm:p-8 lg:sticky lg:top-28">
@@ -67,14 +69,24 @@ export function PlanDetails({
           {planContent && record ? (
             <>
               <p className="mt-3 font-medium">
-                <PlanPrice plan={plan} locale={locale} quotedLabel={copy.quotedPerMarket} prices={planContent.prices} />
+                <PlanPrice
+                  plan={plan}
+                  locale={locale}
+                  quotedLabel={copy.quotedPerMarket}
+                  prices={planContent.prices}
+                />
               </p>
               <CurrencySwitcher label={copy.currencyLabel} className="mt-5" />
               <p className="mt-5 text-sm text-muted-foreground">
-                {copy.delivery}: <bdi>{localizeDigits(String(record.deliveryDays), locale)}</bdi> {copy.days}
+                {copy.delivery}: <bdi>{localizeDigits(String(record.deliveryDays), locale)}</bdi>{" "}
+                {copy.days}
               </p>
             </>
-          ) : <p role="status" className="mt-3 text-sm text-muted-foreground">{copy.unavailable}</p>}
+          ) : (
+            <p role="status" className="mt-3 text-sm text-muted-foreground">
+              {copy.unavailable}
+            </p>
+          )}
           <Link
             href={`/${locale}/contact`}
             className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-transform duration-300 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"

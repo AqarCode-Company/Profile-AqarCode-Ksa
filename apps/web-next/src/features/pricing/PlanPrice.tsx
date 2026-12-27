@@ -41,7 +41,9 @@ export function PlanPrice({
   );
 
   if (formatted === null) {
-    return <span className="block text-sm leading-relaxed text-muted-foreground">{quotedLabel}</span>;
+    return (
+      <span className="block text-sm leading-relaxed text-muted-foreground">{quotedLabel}</span>
+    );
   }
 
   return <bdi className="font-display text-2xl tabular-nums">{formatted}</bdi>;
