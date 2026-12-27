@@ -46,9 +46,7 @@ export default async function EditProjectPage({
         <Card className="p-4">
           <EmptyState
             icon={<ArrowRight className="size-5" />}
-            title={
-              result.failure === "unreachable" ? "تعذّر الوصول إلى الـAPI" : "المشروع مش موجود"
-            }
+            title={result.failure === "unreachable" ? "تعذّر الوصول إلى الـAPI" : "المشروع مش موجود"}
             description={
               result.failure === "unreachable"
                 ? "راجع إعداد API_BASE_URL على الاستضافة وجرّب تاني."
