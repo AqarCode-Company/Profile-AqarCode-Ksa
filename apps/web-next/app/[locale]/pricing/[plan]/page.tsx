@@ -19,7 +19,12 @@ export async function generateMetadata({ params }: PlanPageProps) {
   if (!isLocale(locale) || !isPlanId(plan)) notFound();
   const detail = getDictionary(locale).studio.pricing.plans[plan];
   const planContent = await getPlanContent(locale);
-  return projectsMetadata(locale, `/pricing/${plan}`, planContent?.copy[plan].title ?? detail.title, detail.body);
+  return projectsMetadata(
+    locale,
+    `/pricing/${plan}`,
+    planContent?.copy[plan].title ?? detail.title,
+    detail.body,
+  );
 }
 
 export default async function PlanPage({ params }: PlanPageProps) {
