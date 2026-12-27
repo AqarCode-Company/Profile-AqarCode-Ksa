@@ -19,6 +19,12 @@
  *    the fields the page renders: the title and summary of the card, each component's name,
  *    and each related entry's title. A field the API drops shows up here.
  *
+ * 3. The content routes. `GET {api}/tech-stack` must answer every group with a non-empty
+ *    title and every tool with a non-empty name, and what the section renders first must be
+ *    present in the site's own page HTML. Only the open tab is in the HTML, so the check
+ *    covers the first group; a group that only appears behind a tab is compared by payload
+ *    shape alone.
+ *
  * What it cannot prove: the rendered HTML of the detail page, and the contact write. Those
  * are separate checks - see the plan on #76.
  */
@@ -137,6 +143,56 @@ for (const locale of locales) {
     }
   }
   console.log(`${locale}: detail payload checked for ${candidate.size} slugs`);
+}
+
+/** The page that renders each content route, so its text can be read as a visitor sees it. */
+const contentPages = { tech: "/{locale}" };
+
+/** Tags and entities stripped: what a visitor reads, with the markup taken out. */
+async function pageText(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${url} answered ${response.status}`);
+  return (await response.text())
+    .replace(/<script[\s\S]*?<\/script>/g, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&#x27;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ");
+}
+
+for (const locale of locales) {
+  const body = await getJson(`${api}/tech-stack?locale=${locale}`);
+  const groups = body.groups ?? [];
+
+  if (groups.length === 0) {
+    differences.push(`${locale}: the API answered no tech groups, so the section would fall back`);
+  }
+  for (const group of groups) {
+    if (!group.title || !group.title.trim()) {
+      differences.push(`${locale}: tech group ${group.id} has an empty title`);
+    }
+    for (const item of group.items ?? []) {
+      if (!item.name || !item.name.trim()) {
+        differences.push(`${locale}: tech item ${item.id} in group ${group.id} has an empty name`);
+      }
+    }
+  }
+
+  const first = groups[0];
+  if (first) {
+    const rendered = [
+      first.title,
+      ...(first.items ?? []).filter((i) => !i.isOther).map((i) => i.name),
+    ];
+    const text = await pageText(`${site}${contentPages.tech.replace("{locale}", locale)}`);
+    for (const value of rendered) {
+      if (value && value.trim() && !text.includes(value.trim())) {
+        differences.push(`${locale}: tech "${value}" is in the API payload and not on the page`);
+      }
+    }
+  }
+  console.log(`${locale}: tech-stack checked, ${groups.length} groups`);
 }
 
 if (differences.length > 0) {
