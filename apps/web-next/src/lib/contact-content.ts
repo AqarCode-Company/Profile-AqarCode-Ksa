@@ -4,6 +4,7 @@ import type { ContactDetails } from "@/features/contact/content";
 import { siteContactDetails } from "@/features/contact/content";
 import type { Locale } from "@/i18n/locales";
 
+import { contentSource, fetchContentJson } from "./content-source";
 import { prisma } from "./prisma";
 import { getContentPreview } from "./content-preview";
 
@@ -44,6 +45,18 @@ export function toContactDetails(row: ContactRow | null, locale: Locale): Contac
 }
 
 export const publishedContactRow = cache(async (): Promise<ContactRow | null> => {
+  if (contentSource() === "api") {
+    try {
+      // The API answers the same row, and null when it is not published, which is the rule
+      // this read applies today.
+      const body = await fetchContentJson<{ details: ContactRow | null }>("/contact-details");
+      return body.details ?? null;
+    } catch {
+      // An unreachable API is the same as no published record: the page shows its own copy.
+      return null;
+    }
+  }
+
   try {
     const row = await prisma.contactDetail.findUnique({ where: { id: "site" } });
     return row && row.status === "PUBLISHED" ? row : null;

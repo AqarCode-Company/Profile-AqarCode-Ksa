@@ -259,6 +259,35 @@ for (const locale of locales) {
   console.log(`services checked, ${services.length} published rows`);
 }
 
+{
+  const body = await getJson(`${api}/contact-details`);
+  const details = body.details ?? null;
+
+  if (!details) {
+    differences.push(
+      "the API answers no published contact details, so the page would show code copy",
+    );
+  } else {
+    for (const field of ["email", "phone", "phoneHref"]) {
+      if (!details[field] || !String(details[field]).trim()) {
+        differences.push(`contact details have an empty ${field}`);
+      }
+    }
+    for (const locale of locales) {
+      const text = await pageText(`${site}${contentPages.contact.replace("{locale}", locale)}`);
+      for (const field of ["email", "phone"]) {
+        const value = details[field];
+        if (value && value.trim() && !text.includes(value.trim())) {
+          differences.push(
+            `${locale}: contact ${field} "${value}" is in the API and not on the page`,
+          );
+        }
+      }
+    }
+  }
+  console.log("contact-details checked");
+}
+
 if (differences.length > 0) {
   console.error(`\n${differences.length} difference(s):`);
   for (const line of differences) console.error(`  ${line}`);
