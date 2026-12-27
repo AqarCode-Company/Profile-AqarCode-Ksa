@@ -25,9 +25,16 @@
  *    covers the first group; a group that only appears behind a tab is compared by payload
  *    shape alone.
  *
- * What it cannot prove: the rendered HTML of the detail page, and the contact write. Those
- * are separate checks - see the plan on #76.
+ * 4. The contact write. It posts one submission through the site's own `/api/contact` and
+ *    then reads the scratch database with `psql`: exactly one row must appear, with the
+ *    marker and the fields that were sent. That is the check that a flip cannot lose or
+ *    duplicate a message. Needs `--database-url` (or `DATABASE_URL`), and writes one row to
+ *    that database - point it at a scratch branch, never production.
+ *
+ * What it cannot prove: the rendered HTML of the detail page, and the API's own rate limiter
+ * under a real visitor's address. Those are separate checks - see the plan on #76.
  */
+import { spawnSync } from "node:child_process";
 import { parseArgs } from "node:util";
 
 const { values } = parseArgs({
@@ -35,6 +42,9 @@ const { values } = parseArgs({
     site: { type: "string" },
     api: { type: "string" },
     locales: { type: "string", default: "en,ar" },
+    "database-url": { type: "string" },
+    write: { type: "boolean", default: true },
+    "no-write": { type: "boolean", default: false },
   },
 });
 
@@ -286,6 +296,57 @@ for (const locale of locales) {
     }
   }
   console.log("contact-details checked");
+}
+
+const databaseUrl = values["database-url"] ?? process.env["DATABASE_URL"] ?? "";
+const runWrite = values.write && !values["no-write"];
+
+if (runWrite) {
+  if (!databaseUrl) {
+    differences.push("the contact write check needs --database-url or DATABASE_URL");
+  } else {
+    const marker = `parity-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const submission = {
+      name: "Parity check",
+      email: "parity@example.com",
+      phone: null,
+      subject: marker,
+      message: `Automated parity check ${marker}`,
+      locale: "en",
+      sourcePage: "/parity-check",
+    };
+
+    const response = await fetch(`${site}/api/contact`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(submission),
+    });
+    if (response.status !== 201) {
+      differences.push(`the contact form answered ${response.status}, expected 201`);
+    } else {
+      const query = `select count(*), min("sourcePage"), min(message) from "ContactMessage" where subject = '${marker}'`;
+      const result = spawnSync("psql", [databaseUrl, "-tAc", query], { encoding: "utf8" });
+      if (result.status !== 0) {
+        differences.push(`psql could not read the database: ${(result.stderr ?? "").trim()}`);
+      } else {
+        const [count, sourcePage, message] = (result.stdout ?? "").trim().split("|");
+        if (count !== "1") {
+          differences.push(
+            `the contact write left ${count} rows for the marker, expected exactly 1`,
+          );
+        }
+        if (sourcePage !== submission.sourcePage) {
+          differences.push(
+            `the stored sourcePage is ${sourcePage}, expected ${submission.sourcePage}`,
+          );
+        }
+        if (message !== submission.message) {
+          differences.push("the stored message does not match what was submitted");
+        }
+        console.log(`contact write checked: ${count} row, marker ${marker}`);
+      }
+    }
+  }
 }
 
 if (differences.length > 0) {
