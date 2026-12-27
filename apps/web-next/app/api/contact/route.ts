@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 
+import { contentSource } from "@/lib/content-source";
 import { parseContactPayload } from "@/lib/contact-input";
+import { submitContact } from "@/lib/contact-write";
 import { consumeContactSubmission } from "@/lib/contact-rate-limit";
 import { prisma } from "@/lib/prisma";
 
@@ -64,6 +66,37 @@ export async function POST(request: Request) {
       { error: "rate_limited" },
       { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } },
     );
+  }
+
+  if (contentSource() === "api") {
+    const result = await submitContact(
+      {
+        name: parsed.value.name,
+        email: parsed.value.email,
+        phone: parsed.value.phone,
+        subject: parsed.value.subject,
+        message: parsed.value.message,
+        locale: parsed.value.locale,
+        sourcePage: parsed.value.sourcePage,
+      },
+      request.headers,
+    );
+
+    if (result.ok) return NextResponse.json({ ok: true }, { status: 201 });
+
+    // The visitor is told exactly what this route tells them when the database is down. A
+    // message is never answered with a success it did not get.
+    console.error("[contact] API submission failed", {
+      status: result.status,
+      error: result.error,
+    });
+    if (result.status === 429) {
+      return NextResponse.json(
+        { error: "rate_limited" },
+        { status: 429, headers: { "Retry-After": "600" } },
+      );
+    }
+    return NextResponse.json({ error: "storage_failed" }, { status: 500 });
   }
 
   try {
