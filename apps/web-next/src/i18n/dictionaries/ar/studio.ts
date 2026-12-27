@@ -46,8 +46,7 @@ export const studio: Dictionary["studio"] = {
   },
   pricing: {
     eyebrow: "خطط المشاريع",
-    description:
-      "اختار الباقة الأقرب لاحتياجك. افتح تفاصيلها عشان تشوف بتشمل إيه.",
+    description: "اختار الباقة الأقرب لاحتياجك. افتح تفاصيلها عشان تشوف بتشمل إيه.",
     details: "اعرض تفاصيل الخطة",
     backToPricing: "ارجع للأسعار",
     includes: "الخطة بتشمل إيه",
