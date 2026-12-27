@@ -16,7 +16,7 @@ export default async function PlansPage() {
       />
       <a
         className="text-sm font-semibold text-primary underline underline-offset-4"
-        href="https://aqar-crm-pink.vercel.app/websites/pricing"
+        href="https://aqar-crm-eg.vercel.app/websites/pricing"
       >
         افتح أسعار الموقع في CRM
       </a>

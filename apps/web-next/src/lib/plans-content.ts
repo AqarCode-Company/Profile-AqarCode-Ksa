@@ -9,7 +9,7 @@ import type { Locale } from "@/i18n/locales";
 
 export type { PlanContent, PlanPriceTable } from "@/features/pricing/pricing-contract";
 
-const productionEndpoint = "https://aqar-crm-pink.vercel.app/api/db/website-pricing-public";
+const productionEndpoint = "https://api-aqar-crm.vercel.app/api/db/website-pricing-public";
 
 // React cache deduplicates metadata and page work within a request. Next/CDN caching is disabled:
 // an edit in CRM must be visible on the next public page request without a build or revalidation.
