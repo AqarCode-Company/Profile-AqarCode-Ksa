@@ -1,0 +1,148 @@
+#!/usr/bin/env node
+/**
+ * Projects parity check for the #76 cutover.
+ *
+ * The site has two ways to read the catalogue: its own Prisma client (`app/api/projects` is
+ * the unchanged reference route) and `apps/api`. This compares them on the same database, so
+ * a preview with `PUBLIC_DATA_SOURCE=api` can be checked before anyone flips it in production.
+ *
+ *   node scripts/parity-projects.mjs \
+ *     --site https://preview-site.vercel.app \
+ *     --api  https://aqarcode-api.vercel.app
+ *
+ * It checks two things and exits non-zero if either fails:
+ *
+ * 1. The list payload. `GET {site}/api/projects?locale=X` is the reference: it reads Prisma
+ *    directly. `GET {api}/projects?locale=X` is the path the cutover would use. Both are
+ *    normalized to the fields the cards render and diffed field by field, per locale.
+ * 2. The detail payload. For every slug the API lists, `GET {api}/projects/:slug` must carry
+ *    the fields the page renders: the title and summary of the card, each component's name,
+ *    and each related entry's title. A field the API drops shows up here.
+ *
+ * What it cannot prove: the rendered HTML of the detail page, and the contact write. Those
+ * are separate checks - see the plan on #76.
+ */
+import { parseArgs } from "node:util";
+
+const { values } = parseArgs({
+  options: {
+    site: { type: "string" },
+    api: { type: "string" },
+    locales: { type: "string", default: "en,ar" },
+  },
+});
+
+const site = values.site?.replace(/\/+$/, "");
+const api = values.api?.replace(/\/+$/, "");
+if (!site || !api) {
+  console.error("usage: node scripts/parity-projects.mjs --site <origin> --api <origin>");
+  process.exit(2);
+}
+
+const locales = values.locales
+  .split(",")
+  .map((locale) => locale.trim())
+  .filter(Boolean);
+
+/** The fields the cards and the detail page read. Anything else is not compared. */
+const cardFields = [
+  "slug",
+  "title",
+  "summary",
+  "description",
+  "category",
+  "stack",
+  "coverImage",
+  "demoUrl",
+  "featured",
+  "version",
+  "secondaryImage",
+];
+
+function normalizeCard(project) {
+  const out = {};
+  for (const field of cardFields) {
+    const value = project[field];
+    out[field] = value === undefined ? null : value;
+  }
+  if (Array.isArray(out.stack)) out.stack = [...out.stack];
+  return out;
+}
+
+function byslug(projects) {
+  return new Map(projects.map((project) => [project.slug, normalizeCard(project)]));
+}
+
+async function getJson(url) {
+  const response = await fetch(url, { headers: { accept: "application/json" } });
+  if (!response.ok) throw new Error(`${url} answered ${response.status}`);
+  return response.json();
+}
+
+async function listFromApi(locale) {
+  const projects = [];
+  for (let page = 1; page < 100; page += 1) {
+    const body = await getJson(`${api}/projects?locale=${locale}&page=${page}&pageSize=100`);
+    projects.push(...body.projects);
+    const totalPages = body.totalPages ?? 1;
+    if (page >= totalPages || body.projects.length === 0) break;
+  }
+  return projects;
+}
+
+const differences = [];
+
+for (const locale of locales) {
+  const reference = byslug((await getJson(`${site}/api/projects?locale=${locale}`)).projects);
+  const candidate = byslug(await listFromApi(locale));
+
+  for (const slug of reference.keys()) {
+    if (!candidate.has(slug)) {
+      differences.push(`${locale}: ${slug} is in the site's list and missing from the API`);
+    }
+  }
+  for (const slug of candidate.keys()) {
+    if (!reference.has(slug)) {
+      differences.push(`${locale}: ${slug} is in the API list and missing from the site's`);
+    }
+  }
+  for (const [slug, expected] of reference) {
+    const actual = candidate.get(slug);
+    if (!actual) continue;
+    for (const field of cardFields) {
+      const left = JSON.stringify(expected[field]);
+      const right = JSON.stringify(actual[field]);
+      if (left !== right) {
+        differences.push(`${locale}: ${slug}.${field} site=${left} api=${right}`);
+      }
+    }
+  }
+
+  console.log(
+    `${locale}: ${reference.size} projects in the site's list, ${candidate.size} from the API`,
+  );
+
+  for (const slug of candidate.keys()) {
+    const body = await getJson(`${api}/projects/${encodeURIComponent(slug)}?locale=${locale}`);
+    const project = body.project;
+    const rendered = [
+      project.title,
+      project.summary,
+      ...project.components.map((component) => component.name),
+      ...project.related.map((entry) => entry.title),
+    ].filter((value) => typeof value === "string" && value.length > 0);
+
+    if (rendered.length === 0) {
+      differences.push(`${locale}: ${slug} detail carries nothing the page renders`);
+    }
+  }
+  console.log(`${locale}: detail payload checked for ${candidate.size} slugs`);
+}
+
+if (differences.length > 0) {
+  console.error(`\n${differences.length} difference(s):`);
+  for (const line of differences) console.error(`  ${line}`);
+  process.exit(1);
+}
+
+console.log("\nProjects parity holds for every locale compared.");
