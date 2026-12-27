@@ -146,7 +146,11 @@ for (const locale of locales) {
 }
 
 /** The page that renders each content route, so its text can be read as a visitor sees it. */
-const contentPages = { tech: "/{locale}", story: "/{locale}/about" };
+const contentPages = {
+  tech: "/{locale}",
+  story: "/{locale}/about",
+  services: "/{locale}/services",
+};
 
 /** Tags and entities stripped: what a visitor reads, with the markup taken out. */
 async function pageText(url) {
@@ -224,6 +228,35 @@ for (const locale of locales) {
     }
   }
   console.log(`${locale}: story-chapters checked, ${chapters.length} chapters`);
+}
+
+{
+  const body = await getJson(`${api}/services`);
+  const services = body.services ?? [];
+  if (!services.length) {
+    differences.push(
+      "the API answered no published services, so the page would show code copy only",
+    );
+  }
+  for (const service of services) {
+    if (!service.titleEn || !service.titleEn.trim()) {
+      differences.push(`service ${service.id} has an empty English title`);
+    }
+    if (!service.descriptionEn || !service.descriptionEn.trim()) {
+      differences.push(`service ${service.id} has an empty English description`);
+    }
+  }
+
+  for (const locale of locales) {
+    const text = await pageText(`${site}${contentPages.services.replace("{locale}", locale)}`);
+    for (const service of services) {
+      const title = locale === "ar" ? service.titleAr || service.titleEn : service.titleEn;
+      if (title && title.trim() && !text.includes(title.trim())) {
+        differences.push(`${locale}: service "${title}" is in the API and not on the page`);
+      }
+    }
+  }
+  console.log(`services checked, ${services.length} published rows`);
 }
 
 if (differences.length > 0) {
